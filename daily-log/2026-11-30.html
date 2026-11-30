@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>组织情报信息</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f1;
+      --paper: #fffdf8;
+      --ink: #172033;
+      --muted: #697181;
+      --line: #ded8c9;
+      --soft: #ece6d7;
+      --accent: #1f6f68;
+      --accent-2: #b45a34;
+      --code: #f1eee6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.75;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 22px;
+      border-right: 1px solid var(--line);
+      background: #ebe5d7;
+      overflow: auto;
+    }
+    main {
+      max-width: 1040px;
+      width: 100%;
+      padding: 56px 56px 90px;
+    }
+    .eyebrow {
+      color: var(--accent-2);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+    h1 {
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.12;
+      margin: 0 0 18px;
+      letter-spacing: 0;
+    }
+    h2 {
+      font-size: 26px;
+      line-height: 1.32;
+      margin: 48px 0 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    h3 {
+      font-size: 20px;
+      margin: 34px 0 10px;
+      color: #23314d;
+    }
+    h4 {
+      font-size: 17px;
+      margin: 26px 0 8px;
+    }
+    p, li {
+      font-size: 16px;
+      color: #2b3343;
+    }
+    p { margin: 10px 0; }
+    ul { padding-left: 1.2rem; }
+    li { margin: 7px 0; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    code {
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: .92em;
+    }
+    pre {
+      overflow: auto;
+      background: #fff9ec;
+      color: #202838;
+      border: 1px solid #d8ccb8;
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: inset 4px 0 0 var(--accent);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    pre code {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    blockquote {
+      margin: 24px 0;
+      padding: 14px 18px;
+      border-left: 4px solid var(--accent);
+      background: #eef4ee;
+      color: #344033;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0 26px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+      font-size: 14px;
+    }
+    th {
+      background: #e7e0cf;
+      color: #26324a;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .topbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--paper);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 750;
+      font-size: 14px;
+    }
+    .primary { background: var(--accent); border-color: var(--accent); color: white; }
+    .toc-title {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 850;
+      color: #273247;
+    }
+    .toc a {
+      display: block;
+      padding: 7px 0;
+      color: #465064;
+      text-decoration: none;
+      font-size: 14px;
+      line-height: 1.45;
+      border-bottom: 1px solid rgba(23,32,51,.08);
+    }
+    .toc a.level-3 { padding-left: 14px; font-size: 13px; color: #626b78; }
+    .meta {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) {
+      .shell { display: block; }
+      aside { position: relative; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      main { padding: 34px 20px 70px; }
+      .toc { columns: 1; }
+      table { min-width: 640px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <p class="toc-title">目录</p>
+      <nav class="toc">
+        <a class="level-2" href="#今日结论">今日结论</a>
+        <a class="level-2" href="#今日组织机制信号">今日组织机制信号</a>
+        <a class="level-2" href="#传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</a>
+        <a class="level-2" href="#高价值变化卡片">高价值变化卡片</a>
+        <a class="level-3" href="#anthropic-股权授予与上市后流动性">Anthropic 股权授予与上市后流动性</a>
+        <a class="level-2" href="#不是新闻而是机制">不是新闻而是机制</a>
+        <a class="level-2" href="#组织情报结论卡">组织情报结论卡</a>
+        <a class="level-3" href="#交付规模取决于可复用的客户工作与持续维护责任">交付规模取决于可复用的客户工作与持续维护责任</a>
+        <a class="level-2" href="#证据链与可信度">证据链与可信度</a>
+        <a class="level-2" href="#去伪存真记录">去伪存真记录</a>
+        <a class="level-2" href="#渠道索引补充">渠道索引补充</a>
+        <a class="level-2" href="#观察池-待核验池">观察池 / 待核验池</a>
+        <a class="level-3" href="#mistral-印度伙伴解决方案岗位">Mistral 印度伙伴解决方案岗位</a>
+        <a class="level-3" href="#有赞提出以项目组织协作-72-小时补漏-名单外">有赞提出以项目组织协作（72 小时补漏，名单外）</a>
+        <a class="level-3" href="#京东零售人力职能承接">京东零售人力职能承接</a>
+        <a class="level-2" href="#公开知识库入库判断">公开知识库入库判断</a>
+      </nav>
+    </aside>
+    <main>
+      <div class="topbar">
+        <a class="btn primary" href="../index.html">返回研究源</a>
+        <a class="btn" href="./2026-11-30.md">查看 Markdown 原文</a>
+      </div>
+      <p class="eyebrow">Daily Scan</p>
+      <h1>2026-11-30 组织情报信息</h1>
+      <p class="meta">本页面由本地 Markdown 自动渲染生成，仍保留原始 md 文件作为知识库源文档。</p>
+      <article>
+        <blockquote>严格扫描窗口为 2026-11-29 08:25:47 至 2026-11-30 08:25:41（北京时间）。从上一期扫描终点接续，缺失自然日 0 天。72 小时补漏从 11 月 27 日 08:25:41 起算。事件、披露、转载、招聘字段各按原始时间记录。</blockquote>
+<h2 id="今日结论">今日结论</h2>
+<ul>
+<li><strong>严格窗口内没有达到 L3 的新增组织机制结论。</strong> 固定名单仍缺足以确认新绩效、晋升、职级规则或效率变化的证据。Mistral 的印度伙伴解决方案岗位是本期较清晰的新职责信号，放在观察池。</li>
+<li><strong>Anthropic 股权激励的补漏证据明确了兑现条件。</strong> 招股文件已经披露部分限制性股票单位须同时满足服务和上市相关条件，股份转让还有分段限制。本期补查的采访反映部分持有者开始处理流动性问题，未提供员工普遍收益或上市后留才证据。<a href="https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm">SEC 最终招股书</a> · <a href="https://www.theinformation.com/articles/lotto-ticket-fortunes-scramble-manage-anthropic-employees-wealth">The Information 报道</a></li>
+<li><strong>企业 AI 交付有直接驻场和伙伴交付两类公开职责。</strong> 上期的驻场工程规模估计仍为单源，本期补齐报道时间和官方职责基线。Mistral 新岗位显示当地伙伴交付的质量和反馈接口，适用范围限岗位说明。<a href="https://openai.com/business/forward-deployed-engineering/">OpenAI 职责</a> · <a href="https://jobs.ashbyhq.com/mistral.ai/9a116f63-5aaa-4ee7-ae0a-4d70dfcdcfcb">Mistral 新岗位</a></li>
+</ul>
+<h2 id="今日组织机制信号">今日组织机制信号</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>对象</th>
+<th>时间和范围</th>
+<th>机制变量</th>
+<th>证据置信度及阅读价值</th>
+</tr></thead><tbody>
+<tr>
+<td>Anthropic</td>
+<td>11 月 28 日美西时间媒体报道，72 小时补漏</td>
+<td>服务归属、上市条件、分段转让、既有与后续股权激励</td>
+<td>A+B／L2 限已披露条款及报道范围，高／背景参考；留才效应未证</td>
+</tr>
+<tr>
+<td>Mistral</td>
+<td>11 月 30 日 07:47 北京时间招聘发布字段，印度</td>
+<td>伙伴技术赋能、交付质量与产品反馈</td>
+<td>A／L1，职责高置信、实际权责低置信／持续观察</td>
+</tr>
+<tr>
+<td>OpenAI、Anthropic、ElevenLabs</td>
+<td>历史官方职责，11 月 27 日数量估计已入上期观察池</td>
+<td>直接驻场交付、产品研发反馈和跨客户复用</td>
+<td>A／历史背景。规模估计 B／L1、中置信／持续观察</td>
+</tr>
+<tr>
+<td>有赞（邻近样本）</td>
+<td>11 月 27 日活动与 28 日采访，72 小时补漏</td>
+<td>项目协作、知识访问、旧考核工具变动</td>
+<td>B／L1，管理层自述中置信／持续观察</td>
+</tr>
+<tr>
+<td>京东零售</td>
+<td>11 月 28 日旧线索，严格窗内再传播</td>
+<td>人力负责人更替、临时代管与正式授权区别</td>
+<td>B／L1、中低置信／持续观察</td>
+</tr>
+</tbody></table></div>
+<h2 id="传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</h2>
+<ul>
+<li><strong>国内传统大厂。</strong> 查询腾讯、阿里、字节、美团、百度、京东、快手、小米、华为、网易、拼多多、蚂蚁、飞书／火山、B 站、滴滴、携程。复查携程体验事业部和技术双线、快手生活服务及京东零售人力消息。美团高管晋升稿可追溯到 10 月 30 日，阿里回流政策命中早于本期窗口。</li>
+<li><strong>海外传统大厂。</strong> 查询 Amazon、Google、Meta、Microsoft、Apple、Netflix、Salesforce、Adobe、NVIDIA、Shopify、Atlassian、GitLab、Stripe、Canva、Zapier。跟进 NVIDIA 治理、Microsoft 365 整改、Amazon／Decart 协议及 SAP 邻近样本，仍缺新的任命、交割或实施证据。</li>
+<li><strong>国内 AI 原生。</strong> 查询 DeepSeek、Kimi／月之暗面、智谱 AI、MiniMax、百川智能、阶跃星辰、零一万物、商汤日日新、面壁智能、昆仑万维／天工、秘塔 AI、无问芯穹、硅基流动。复查招聘页、岗位职责与阶跃星辰历史采访。产品、牌照、活动和融资线索各按实际证据纳入背景。</li>
+<li><strong>海外 AI 原生。</strong> 查询 OpenAI、Anthropic、Perplexity、Mistral AI、Cohere、xAI、Character.AI、Inflection、Adept、Runway、Midjourney、ElevenLabs、Harvey、Cursor／Anysphere、Replit、Scale AI。11 家公开招聘板按前期口径由 3,128 至 3,129，严格窗见 3 条发布和 2 条更新字段。3 条新发布中 Mistral 印度伙伴岗进入观察池。两条 Anthropic 更新已有历史索引，ElevenLabs 撤页未用于推断编制。</li>
+</ul>
+<h2 id="高价值变化卡片">高价值变化卡片</h2>
+<h3 id="anthropic-股权授予与上市后流动性">Anthropic 股权授予与上市后流动性</h3>
+<ul>
+<li><strong>L1 事实层。</strong> The Information 对部分财富顾问和接触员工客户的机构做采访，发布时间为美西 11 月 28 日 11:21，即北京时间 11 月 29 日 03:21，早于严格窗。公司 11 月 19 日向 SEC 提交的最终招股文件披露，部分限制性股票单位涉及服务归属和上市相关条件，股东转让有锁定期、分批释放与例外。公司另向 SEC 登记 2026 股权激励计划及员工购股计划。<a href="https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm">最终招股文件</a> · <a href="https://www.sec.gov/Archives/edgar/data/2130357/000162828026074931/anthropicpbc-formsx8.htm">S-8 登记</a> · <a href="https://www.theinformation.com/articles/lotto-ticket-fortunes-scramble-manage-anthropic-employees-wealth">媒体报道</a></li>
+<li><strong>L2 机制判断层。</strong> 员工股权从授予到可出售，分别经过服务归属、上市条件和交易约束。兑现窗口分布可能影响留任和流动的时点。持股集中、股价变化和不同入职批次也可能扩大激励感受差异。锁定安排可同时反映承销与市场流动性管理，留才目标不能仅凭条款反推。</li>
+<li><strong>L3 组织判断层。</strong> A+B／L2 支持条款事实及出现财富管理咨询的观察，阅读价值为背景参考。条款置信度高，访谈代表性低。监管文件未披露不同职级的实际到账分布，顾问客户具有样本选择偏差。待核归属和解锁前后的分职能人才流动、继任安排与协作连续性。适用限该公司和所披露计划，公开范围限制度及来源。实际留才、绩效压力和生产率均待验证。</li>
+</ul>
+<h2 id="不是新闻而是机制">不是新闻而是机制</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>信号</th>
+<th>组织机制</th>
+<th>效率与风险边界</th>
+</tr></thead><tbody>
+<tr>
+<td>股权进入分段兑现</td>
+<td>授予、归属、可售和继续服务是不同约束</td>
+<td>归属及转让时点可能影响流动，市场涨跌和样本选择也可解释观察</td>
+</tr>
+<tr>
+<td>直接驻场与伙伴技术岗位</td>
+<td>交付责任落在模型公司、伙伴和客户之间</td>
+<td>就近解决可能减少解释往返，权限审查、定制维护和跨伙伴支持也可能增加工作量</td>
+</tr>
+<tr>
+<td>有赞公开谈项目制与数据权限</td>
+<td>协作单元、绩效记录工具及业务知识访问发生变化的自述</td>
+<td>隐藏组织图可以是呈现变化，正式汇报和考核权另有证据口径</td>
+</tr>
+<tr>
+<td>京东零售人力交接线索</td>
+<td>临时代管、继任入池与正式任命各需明确证据</td>
+<td>授权不清可能影响待批事项，接手状态与制度规则未获确认</td>
+</tr>
+</tbody></table></div>
+<h2 id="组织情报结论卡">组织情报结论卡</h2>
+<h3 id="交付规模取决于可复用的客户工作与持续维护责任">交付规模取决于可复用的客户工作与持续维护责任</h3>
+<p>OpenAI、Anthropic 和 ElevenLabs 的历史公开材料中可见，将工程职责放到客户环境、完成系统集成并向产品或研究反馈。Mistral 当期岗位把部分接口放在合作伙伴体系，职责包括机会判断、方案标准和交付反馈。两类职责可作为事实对照。它们能支持交付边界的比较，效率仍取决于客户数据访问、异常处理、返工和上线后的维护由谁承担。上期媒体的约 800 人估计没有能覆盖两家公司的可比官方编制，未升级为规模趋势。<a href="https://openai.com/business/forward-deployed-engineering/">OpenAI</a> · <a href="https://job-boards.greenhouse.io/anthropic/jobs/5391016008">Anthropic 历史岗位</a> · <a href="https://elevenlabs.io/agents/forward-deployed-engineers">ElevenLabs</a> · <a href="https://jobs.ashbyhq.com/mistral.ai/9a116f63-5aaa-4ee7-ae0a-4d70dfcdcfcb">Mistral</a></p>
+<h2 id="证据链与可信度">证据链与可信度</h2>
+<ul>
+<li><strong>事实验证。</strong> AnySearch 首轮及定向反查覆盖四组名单，回查公司、SEC、官方招聘与案卷。首次公开、镜像、字段修改和报道再传播分别记录。</li>
+<li><strong>机制验证。</strong> 股权条款、咨询样本、实际兑现和留任分开。岗位职责、正式授权、实际到岗与交付结果分开。</li>
+<li><strong>趋势验证。</strong> 用前期日报、官方服务职责和招聘板历史比对。可见案例缺同口径的实际部署周期、客诉回流、定制维护、人员工作量和员工留任结果。</li>
+<li><strong>覆盖边界。</strong> 部分媒体只能读到公开摘录，动态招聘页面需以官方板面响应复查。官网及媒体索引更新时间、未公开的公司制度和案件单件的可见性限制本期判断。</li>
+</ul>
+<h2 id="去伪存真记录">去伪存真记录</h2>
+<ul>
+<li><strong>京东零售。</strong> 11 月 29 日汇编指向 11 月 28 日社交帖。新浪科技新闻同样回到市场消息，称已向公司求证、发稿时未获回应。社交文本附带的储备及接手细节没有公司或第二条独立来源依据。本期只保留有公开报道的观察，不录入身份细节及传闻规则。<a href="https://wap.cj.sina.cn/pc/7x24/5244897">新浪科技求证</a></li>
+<li><strong>携程与快手。</strong> 携程沿用上期两条报道与直接询证，尚无新增预算、汇报生效和绩效证据。快手多家转载沿用同一首报，内容生态治理所披露的处置量属于运营指标。<a href="https://finance.eastmoney.com/a/202611283942352441.html">携程核实报道</a> · <a href="https://wap.cj.sina.cn/7x24/5241842">快手首报</a></li>
+<li><strong>既有晋升与招聘。</strong> 美团报道对应 10 月 30 日的任用消息，快手“职级字节化”命中为 2023 年，不作为本期制度变化。Anthropic 两条更新的职位 ID 已在前期可见。<a href="https://www.ithome.com/1/020/876.htm">美团旧报道</a> · <a href="https://m.huxiu.com/article/1965687.html">快手历史职级报道</a></li>
+<li><strong>Anthropic 员工与客户证据。</strong> 前期《财富》文化调查已收录。媒体关于企业监控顾虑的报道指向 11 月 23 日发布的 58 家客户访谈。两组样本的问题、范围和证据根不同，不能合并为 Anthropic 员工后果。<a href="https://www.anthropic.com/research/working-with-ai">公司客户访谈</a> · <a href="https://fortune.com/2026/11/28/anthropic-ipo-culture-clash-ai-safety-effective-altruism/">前期文化调查</a></li>
+<li><strong>海外前期事件。</strong> NVIDIA 11 月 29 日分析仍回顾复任与出口管制，没有新合规任用。Microsoft 事故治理目标仍待验证，Amazon／Decart 未取得新交割披露。Character.AI 未核实新裁定或运营承接。涉及未核实的社交平台人员消息不入库。<a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nvda-20261122.htm">NVIDIA SEC</a> · <a href="https://www.reuters.com/business/microsoft-declares-code-red-after-historic-outage-internal-memos-show-2026-11-24/">Microsoft 前期报道</a> · <a href="https://www.aboutamazon.com/news/company-news/amazon-decart-ai-optimization">Amazon 协议</a> · <a href="https://cases.stretto.com/chartech/">Character.AI 案卷</a></li>
+</ul>
+<ul>
+<li><strong>千问人员消息。</strong> 11 月 27 日千问官方账号公开否认一条关于后训练负责人的离职消息，范围限该条主张。其他岗位流动传闻仍缺独立证据。本次反查记录官方否认，未将多条传闻拼为团队变化。<a href="https://finance.sina.com.cn/stock/t/2026-11-27/doc-inkaeneh5549711.shtml">媒体核对的官方回应</a></li>
+<li><strong>Canva 与 Character.AI。</strong> Canva 的重组回到 11 月 3 日正式披露。Character.AI 案件入口与案卷摘要所列听证时间有出入，待签署文书核对，未将通知、排期或索引更新当作交易完成。</li>
+</ul>
+<h2 id="渠道索引补充">渠道索引补充</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>公开渠道</th>
+<th>可核范围</th>
+<th>使用边界</th>
+</tr></thead><tbody>
+<tr>
+<td><a href="https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm">Anthropic 最终招股书</a> · <a href="https://www.sec.gov/Archives/edgar/data/2130357/000162828026074931/anthropicpbc-formsx8.htm">S-8 登记</a></td>
+<td>股权计划、归属、股份可售条件及公司披露</td>
+<td>具体员工分布与实际结果另核</td>
+</tr>
+<tr>
+<td><a href="https://openai.com/business/forward-deployed-engineering/">OpenAI 企业交付</a> · <a href="https://elevenlabs.io/agents/forward-deployed-engineers">ElevenLabs 直接交付</a> · <a href="https://jobs.ashbyhq.com/mistral.ai/9a116f63-5aaa-4ee7-ae0a-4d70dfcdcfcb">Mistral 岗位</a></td>
+<td>官方职责与交付角色</td>
+<td>招聘与客户服务描述不能证明团队实际规模</td>
+</tr>
+<tr>
+<td><a href="https://www.blackstone.com/news/press/anthropic-partners-with-blackstone-hellman-friedman-and-goldman-sachs-to-launch-enterprise-ai-services-firm/">公司合作方治理公告</a></td>
+<td>企业交付实体与母公司资源接口</td>
+<td>历史共发公告，与人数估计使用不同证据口径</td>
+</tr>
+</tbody></table></div>
+<ul>
+</ul>
+<h2 id="观察池-待核验池">观察池 / 待核验池</h2>
+<h3 id="mistral-印度伙伴解决方案岗位">Mistral 印度伙伴解决方案岗位</h3>
+<ul>
+<li><strong>L1 事实层。</strong> 官方招聘发布字段为北京时间 11 月 30 日 07:47。岗位位于伙伴团队，职责涵盖伙伴技术发现、机会评估、技术赋能、参考架构、云部署质量和问题反馈。A／L1，岗位存在置信度高，阅读价值为持续观察。<a href="https://jobs.ashbyhq.com/mistral.ai/9a116f63-5aaa-4ee7-ae0a-4d70dfcdcfcb">官方岗位</a></li>
+<li><strong>L2 机制判断层。</strong> 模型公司保留质量、参考架构及产品反馈接口，伙伴承担部分客户发现和交付，是一种可能的分工。可减少直接驻场覆盖压力，也可能因伙伴能力不一、反馈失真或售后权责交叉带来协调成本。替代解释是当地市场的临时售前补位。</li>
+<li><strong>L3 组织判断层。</strong> 公开资料没有到岗、伙伴实际授权、预算和质量责任。待验证哪些故障由谁接手、方案复用率及本地响应时间。适用范围限印度伙伴岗位的公开设计。</li>
+</ul>
+<h3 id="有赞提出以项目组织协作-72-小时补漏-名单外">有赞提出以项目组织协作（72 小时补漏，名单外）</h3>
+<ul>
+<li><strong>L1 事实层。</strong> 11 月 27 日有赞周年活动及采访中，管理层描述此前改用项目协作、停用旧考核工具、隐藏组织图和整理按权限访问的知识。多家媒体可核叙述，所述经营机制仍来自同一管理层。B／L1，置信度中，阅读价值为持续观察。<a href="https://news.sina.cn/ai/2026-11-27/detail-inkaewua5386739.d.html">智东西采访</a> · <a href="https://www.jiemian.com/article/15385946.html">电厂报道</a></li>
+<li><strong>L2 机制判断层。</strong> 项目目标与组织知识可能成为团队协调的依据，减少跨部门找人和重复维护。旧工具下线和组织图隐藏也可能只改变软件或入口。多个项目争用人员时，谁裁决优先级和绩效归属仍不明。</li>
+<li><strong>L3 组织判断层。</strong> 尚缺新考核、晋升与预算权的正式口径，也缺授权、访问审计、保留期限、员工负担和实际交付结果。企业工作材料能被整理只是自述，是否取得明确授权、员工是否受益另待验证。适用限报道所述范围。</li>
+</ul>
+<h3 id="京东零售人力职能承接">京东零售人力职能承接</h3>
+<ul>
+<li><strong>L1 事实层。</strong> 新浪报道了关于零售人力负责人变动的市场消息，截至发稿未获公司回应。保持 B／L1、中低置信、持续观察。<a href="https://wap.cj.sina.cn/pc/7x24/5244897">新浪科技</a></li>
+<li><strong>L2 机制判断层。</strong> 如有交接，关键变量为人力审批授权、人才盘点与业务线的接口是否由继任者、临时代管者或现团队承接。替代解释为局部调岗或职责代理。</li>
+<li><strong>L3 组织判断层。</strong> 正式任命和生效时间、离任与否以及继任制度均待核。公开范围限报道与证据边界。</li>
+</ul>
+<h2 id="公开知识库入库判断">公开知识库入库判断</h2>
+<p>公开事实观察可补充 Anthropic 已披露股权条款和公开来源。FDE 只补足上期来源与不同交付角色的历史职责，人数及结果维持观察。Mistral、有赞与京东保留证据边界，无新增 L3 或 L4。原始搜索、媒体提取、职位差分及反证记录留在本地。</p>
+      </article>
+    </main>
+  </div>
+</body>
+</html>
