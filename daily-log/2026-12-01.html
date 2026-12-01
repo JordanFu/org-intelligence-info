@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>组织情报信息</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f1;
+      --paper: #fffdf8;
+      --ink: #172033;
+      --muted: #697181;
+      --line: #ded8c9;
+      --soft: #ece6d7;
+      --accent: #1f6f68;
+      --accent-2: #b45a34;
+      --code: #f1eee6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.75;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 22px;
+      border-right: 1px solid var(--line);
+      background: #ebe5d7;
+      overflow: auto;
+    }
+    main {
+      max-width: 1040px;
+      width: 100%;
+      padding: 56px 56px 90px;
+    }
+    .eyebrow {
+      color: var(--accent-2);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+    h1 {
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.12;
+      margin: 0 0 18px;
+      letter-spacing: 0;
+    }
+    h2 {
+      font-size: 26px;
+      line-height: 1.32;
+      margin: 48px 0 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    h3 {
+      font-size: 20px;
+      margin: 34px 0 10px;
+      color: #23314d;
+    }
+    h4 {
+      font-size: 17px;
+      margin: 26px 0 8px;
+    }
+    p, li {
+      font-size: 16px;
+      color: #2b3343;
+    }
+    p { margin: 10px 0; }
+    ul { padding-left: 1.2rem; }
+    li { margin: 7px 0; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    code {
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: .92em;
+    }
+    pre {
+      overflow: auto;
+      background: #fff9ec;
+      color: #202838;
+      border: 1px solid #d8ccb8;
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: inset 4px 0 0 var(--accent);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    pre code {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    blockquote {
+      margin: 24px 0;
+      padding: 14px 18px;
+      border-left: 4px solid var(--accent);
+      background: #eef4ee;
+      color: #344033;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0 26px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+      font-size: 14px;
+    }
+    th {
+      background: #e7e0cf;
+      color: #26324a;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .topbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--paper);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 750;
+      font-size: 14px;
+    }
+    .primary { background: var(--accent); border-color: var(--accent); color: white; }
+    .toc-title {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 850;
+      color: #273247;
+    }
+    .toc a {
+      display: block;
+      padding: 7px 0;
+      color: #465064;
+      text-decoration: none;
+      font-size: 14px;
+      line-height: 1.45;
+      border-bottom: 1px solid rgba(23,32,51,.08);
+    }
+    .toc a.level-3 { padding-left: 14px; font-size: 13px; color: #626b78; }
+    .meta {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) {
+      .shell { display: block; }
+      aside { position: relative; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      main { padding: 34px 20px 70px; }
+      .toc { columns: 1; }
+      table { min-width: 640px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <p class="toc-title">目录</p>
+      <nav class="toc">
+        <a class="level-2" href="#今日结论">今日结论</a>
+        <a class="level-2" href="#今日组织机制信号">今日组织机制信号</a>
+        <a class="level-2" href="#传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</a>
+        <a class="level-2" href="#高价值变化卡片">高价值变化卡片</a>
+        <a class="level-3" href="#anthropic-将安全要求用于一次前沿模型的开训决定">Anthropic 将安全要求用于一次前沿模型的开训决定</a>
+        <a class="level-3" href="#nvidia-将合规-内部安全及对外交付验证连接到经营层">NVIDIA 将合规、内部安全及对外交付验证连接到经营层</a>
+        <a class="level-2" href="#不是新闻而是机制">不是新闻而是机制</a>
+        <a class="level-2" href="#组织情报结论卡">组织情报结论卡</a>
+        <a class="level-3" href="#关键节点比职称更能显示风险职能的实际权力">关键节点比职称更能显示风险职能的实际权力</a>
+        <a class="level-2" href="#证据链与可信度">证据链与可信度</a>
+        <a class="level-2" href="#去伪存真记录">去伪存真记录</a>
+        <a class="level-2" href="#渠道索引补充">渠道索引补充</a>
+        <a class="level-2" href="#观察池-待核验池">观察池 / 待核验池</a>
+        <a class="level-3" href="#海外-ai-原生招聘职责">海外 AI 原生招聘职责</a>
+        <a class="level-2" href="#公开知识库入库判断">公开知识库入库判断</a>
+      </nav>
+    </aside>
+    <main>
+      <div class="topbar">
+        <a class="btn primary" href="../index.html">返回研究源</a>
+        <a class="btn" href="./2026-12-01.md">查看 Markdown 原文</a>
+      </div>
+      <p class="eyebrow">Daily Scan</p>
+      <h1>2026-12-01 组织情报信息</h1>
+      <p class="meta">本页面由本地 Markdown 自动渲染生成，仍保留原始 md 文件作为知识库源文档。</p>
+      <article>
+        <blockquote>严格扫描窗口为 2026-11-30 08:25:41 至 2026-12-01 08:32:32（北京时间）。从上一期扫描终点接续，缺失自然日 0 天。72 小时补漏从 11 月 28 日 08:32:32 起算。按事件、披露、法院材料和招聘字段分别记录时间。</blockquote>
+<h2 id="今日结论">今日结论</h2>
+<ul>
+<li><strong>Anthropic 把安全要求用在一次预训练启动决策上。</strong> 公司负责人披露，将下一代模型预训练从 11 月推迟到次年 1 月，至少六周，小规模内部研究继续。既有政策已允许主动暂停，本期披露了具体决定、负责人签核和研发人员转向安全相关项目的安排。安排的实际覆盖及效果仍待验证。<a href="https://darioamodei.com/post/we-must-pace-the-frontier-part-2">一手声明</a> · <a href="https://apnews.com/article/ef0593546fb705014b86591e35887f81">美联社报道</a></li>
+<li><strong>NVIDIA 更新合规负责人的拟汇报线。</strong> 11 月 23 日口径为向提名与公司治理委员会汇报，11 月 30 日公告改为向 CEO 和董事会汇报，并将安全与全球情报职责直接接到 CEO。两期官方文件与路透核对支持 L3 的设计变化结论。合规负责人尚未公布人选，实际例外裁量、监督独立性和效果尚未公开。<a href="https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Expanded-National-Security-and-Export-Controls-Compliance-Programs/default.aspx">NVIDIA 新公告</a> · <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nov23pressrelease.htm">11 月 23 日 SEC 附件</a> · <a href="https://uk.marketscreener.com/news/nvidia-to-deploy-tracking-tech-appoint-security-executives-to-tighten-chip-oversight-ce7851dede8bf12c">路透报道</a></li>
+</ul>
+<h2 id="今日组织机制信号">今日组织机制信号</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>对象</th>
+<th>公开时间与范围</th>
+<th>对应机制</th>
+<th>证据置信度与阅读价值</th>
+</tr></thead><tbody>
+<tr>
+<td>Anthropic</td>
+<td>美国当地 11 月 30 日，下一代模型的一次预训练</td>
+<td>安全要求进入启动决策，区分大型训练和小规模研究</td>
+<td>A+B／L2，高限公开决定／核心结论；长期规则和成效待核</td>
+</tr>
+<tr>
+<td>NVIDIA</td>
+<td>美国当地 11 月 30 日，全球合规与安全职责</td>
+<td>CEO 与董事会汇报，技术和交付验证进入合规工作</td>
+<td>A+B／L3，高限公告中的正式设计／核心结论；人员到岗和独立性待核</td>
+</tr>
+<tr>
+<td>Character.AI</td>
+<td>美国当地 11 月 30 日，破产出售程序</td>
+<td>竞价程序推进，经营与用户数据的承接尚未确定</td>
+<td>A／L2，高限程序／持续观察</td>
+</tr>
+</tbody></table></div>
+<h2 id="传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</h2>
+<ul>
+<li><strong>国内传统大厂。</strong> 查询腾讯、阿里、字节、美团、百度、京东、快手、小米、华为、网易、拼多多、蚂蚁、飞书／火山、B 站、滴滴、携程。对照携程技术双线、快手生活服务以及京东零售人力前期证据，区分通报、任命、实际权限与效果。本期未取得可升级的国内组织或人才制度证据。</li>
+<li><strong>海外传统大厂。</strong> 查询 Amazon、Google、Meta、Microsoft、Apple、Netflix、Salesforce、Adobe、NVIDIA、Shopify、Atlassian、GitLab、Stripe、Canva、Zapier。NVIDIA 有正式公告增量。Microsoft 事故治理与 Amazon／Decart 继续核查；SAP 是固定名单以外的人员机制样本。</li>
+<li><strong>国内 AI 原生。</strong> 查询 DeepSeek、Kimi／月之暗面、智谱 AI、MiniMax、百川智能、阶跃星辰、零一万物、商汤日日新、面壁智能、昆仑万维／天工、秘塔 AI、无问芯穹、硅基流动。模型发布、融资、资质及历史岗位分别核验。DeepSeek 办公 Agent 岗位本期再次传播，同一岗位 ID 已见历史记录。</li>
+<li><strong>海外 AI 原生。</strong> 查询 OpenAI、Anthropic、Perplexity、Mistral AI、Cohere、xAI、Character.AI、Inflection、Adept、Runway、Midjourney、ElevenLabs、Harvey、Cursor／Anysphere、Replit、Scale AI。重点核对预训练与评估、企业交付岗位、案卷与前期招聘基线。10 家可访问招聘板的同口径公开职位由 3,042 至 3,006。Cursor 的原端点无法访问，从本期可比样本剔除。Anthropic 628 条岗位同秒刷新，不能用来判断岗位新增。</li>
+</ul>
+<h2 id="高价值变化卡片">高价值变化卡片</h2>
+<h3 id="anthropic-将安全要求用于一次前沿模型的开训决定">Anthropic 将安全要求用于一次前沿模型的开训决定</h3>
+<ul>
+<li><strong>L1 事实层。</strong> 11 月 30 日，Anthropic CEO 在署名文章中披露，下一代模型的预训练已决定从 11 月推迟至次年 1 月，至少六周。公开理由是为模型权重安全和对齐工作留出时间。他称这是主动措施，未由已知事故触发，小规模内部研发继续，进度不满足预期则可能继续延迟。Axios、TechCrunch 与美联社在严格窗内报道，核心描述均追溯至同一公开决定。同一声明称，数十名技术人员已从能力研发转向对齐、安全、监测及防护，另有逾百人正在调整。其所述风险报告由负责任扩展负责人签核，适用于能力显著更强的训练或内部部署。人数及执行状态为公司自报，未见独立人事记录。公开材料未给出新模型名称或确认重启日期。<a href="https://darioamodei.com/post/we-must-pace-the-frontier-part-2">一手声明</a> · <a href="https://www.axios.com/2026/11/30/amodei-new-essay-pacing-ai-delay">Axios</a> · <a href="https://apnews.com/article/ef0593546fb705014b86591e35887f81">美联社</a></li>
+<li><strong>L2 机制判断层。</strong> 变化落在批准投入大型训练的时点。既有负责任扩展政策允许在特定条款未触发时主动暂停，外部评估机制也已有公开基线。本次能看到训练排期给安全与对齐工作让出时间，可能提高安全职能对里程碑的影响，同时增加算力窗口调整、产品预期协调和重新开训复核。外部评估有权观察的范围与内部签核权是两个问题。<a href="https://www.anthropic.com/responsible-scaling-policy">负责任扩展政策</a> · <a href="https://www.anthropic.com/news/an-update-on-independent-evaluators">外部评估安排</a></li>
+<li><strong>L3 组织判断层。</strong> 本期可核实是一项公开的单次排期决策。跨项目资源已按公开声明发生转向，实际投入及持续性尚无可独立核验的记录。另一种解释是产品及算力计划本来就有调整空间，公开倡议也可能影响披露时点。现有资料无法拆分原因或证明独立否决权。待核实际复工门槛、审核人、资源重配范围和下游节奏。A+B／L2，高置信限所披露决定，阅读价值为核心结论，公开范围限治理事实。</li>
+</ul>
+<h3 id="nvidia-将合规-内部安全及对外交付验证连接到经营层">NVIDIA 将合规、内部安全及对外交付验证连接到经营层</h3>
+<ul>
+<li><strong>L1 事实层。</strong> 11 月 30 日官方公布，新设首席合规官岗位，拟向 CEO 和董事会汇报，公开口径较 11 月 23 日的提名与公司治理委员会汇报安排发生变化。首席安全官改为直报 CEO，新设全球情报与国家安全副总裁亦直报 CEO，并负责新的国家安全团队。公告还提出非美相关云客户使用 Fleet Intelligence 验证设备身份与位置，延续交付后现场核查。公司称已核查逾 10 万块数据中心 GPU，该数字为公司自报，未给出适用客户总量。11 月 17 日成立的董事会国家安全与出口管制监督委员会是既有基线。<a href="https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Expanded-National-Security-and-Export-Controls-Compliance-Programs/default.aspx">NVIDIA 新公告</a> · <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nov23pressrelease.htm">11 月 23 日 SEC 附件</a> · <a href="https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Board-of-Directors-Establishes-National-Security-and-Export-Control-Oversight-Committee/default.aspx">11 月 17 日公告</a></li>
+<li><strong>L2 机制判断层。</strong> 经营层有更明确的合规、安全与情报接口，董事会仍有监督触点，部分验证从销售审批延伸到客户部署和交付后。接口缩短可能加快证据流转，CEO 直接管理的职责增多也可能扩大管理跨度。遇到商业交付与合规意见冲突时，能否独立升级取决于董事会访问、任免、预算和裁决权。另一种解释是监管问询前加强正式表述及工具要求，日常权限和做法可能只部分变化。<a href="https://uk.marketscreener.com/news/nvidia-to-deploy-tracking-tech-appoint-security-executives-to-tighten-chip-oversight-ce7851dede8bf12c">路透核对</a></li>
+<li><strong>L3 组织判断层。</strong> 公告确认职责与汇报设计，CCO 候选仍在评估，无到岗或实施成效证据。待核委员会章程、两条汇报线处理分歧的方式、客户验证覆盖率、异常处置和交付等待。A+B／L3 限已宣布的汇报与控制设计，置信度高，阅读价值为核心结论。11 月 23 日与 30 日一手文件显示差异，路透独立核对变化并采访治理人士，支持窄化判断。工具覆盖与风险降低使用不同指标，暂无 L3 结果判断。公开范围限公司披露及分析边界。</li>
+</ul>
+<h2 id="不是新闻而是机制">不是新闻而是机制</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>公开线索</th>
+<th>组织变量</th>
+<th>效率与风险</th>
+</tr></thead><tbody>
+<tr>
+<td>次代模型预训练推迟</td>
+<td>安全标准影响训练启动，部分研发延续</td>
+<td>可增加风险处置时间，也会带来排期和资源协调</td>
+</tr>
+<tr>
+<td>NVIDIA 更新合规汇报线并扩大验证</td>
+<td>经营责任、董事会监督及客户验证</td>
+<td>可能缩短证据流转，也可能增加裁决冲突与管理跨度</td>
+</tr>
+<tr>
+<td>招聘页发布和刷新</td>
+<td>公开职责边界、地理覆盖及分工意向</td>
+<td>同岗位复制、重发和撤页不说明实际管理结构</td>
+</tr>
+</tbody></table></div>
+<h2 id="组织情报结论卡">组织情报结论卡</h2>
+<h3 id="关键节点比职称更能显示风险职能的实际权力">关键节点比职称更能显示风险职能的实际权力</h3>
+<p>Anthropic 的公开决定把一项安全判断放到训练启动前，提供了观察研发节奏和风险约束的具体事件。NVIDIA 把拟汇报线与客户验证要求写进公告，提供了观察经营层与监督层分工的依据。两者共通的待验证问题是发生进度或商业冲突时，规则会否被执行、由谁处理例外，以及减少的风险是否与等待、返工和协调负担相称。NVIDIA 的公开设计变化达到 L3，Anthropic 单次决定保留 L2。实际权限运行与效果均待核。</p>
+<h2 id="证据链与可信度">证据链与可信度</h2>
+<ul>
+<li><strong>事实验证。</strong> AnySearch 首轮及定向批次覆盖四组公司，重要候选打开公司公告、监管文件、法院公开入口及媒体。</li>
+<li><strong>机制验证。</strong> 回查合规汇报线基线、客户验证工具、训练要求和外部评估历史。所披露的职能界面、单次决定和实际执行各采用不同证据。</li>
+<li><strong>趋势验证。</strong> 对照已有正式材料、前期日报与岗位历史。不同公司的治理安排不能直接横比，缺稳定的异常处理、交付、员工负担与效率数据。</li>
+<li><strong>可见范围。</strong> 披露时刻、实质发生时刻、媒体更新和时区分别判断。部分法院单件、招聘页和媒体全文受限，核心主张以能够直接核对的公开内容为边界。</li>
+</ul>
+<h2 id="去伪存真记录">去伪存真记录</h2>
+<ul>
+<li><strong>Anthropic 的行动范围。</strong> 已披露的是一次下一代预训练决定。小规模内部研究继续，通用模型发布、内部部署与大型训练的口径不同。公司称此项决定并非由安全事件触发，外部报道未提供独立的内部时序审计。文中政策倡议单独处理。<a href="https://darioamodei.com/post/we-must-pace-the-frontier-part-2">一手声明</a></li>
+<li><strong>NVIDIA 时间与岗位。</strong> 11 月 17 日委员会成立、11 月 23 日提出合规官招聘、11 月 30 日更新汇报设计。新闻稿的合规岗位仍未确认任命，董事会其他调整的报道没有获正式公告。公司自报验证覆盖未用于推断客户合规率。<a href="https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Expanded-National-Security-and-Export-Controls-Compliance-Programs/default.aspx">公司公告</a></li>
+<li><strong>国内旧闻及前期跟进。</strong> 早期职级改革和旧薪酬新闻按原始时间排除。快手单根转载及携程前期确认沿用原证据。前期报道中的京东零售人力传闻与组织制度分开判断。</li>
+<li><strong>Character.AI 出售程序。</strong> 公开案卷镜像新增 Dkt. 265 与 269。前者涉及批准补充领跑竞买人，后者是听证改期。Stretto 日期栏和旧正文不一致，具体程序以签署文件为准。竞买资格与出售完成、数据实际移交或团队承接各需单独证据。<a href="https://cases.stretto.com/chartech/">官方案件入口</a> · <a href="https://elevenflo.com/cases/character-technologies-inc-20283">案卷镜像</a></li>
+<li><strong>DeepSeek 和人才流动报道。</strong> DeepSeek 当期公开的办公 Agent 岗位与历史索引同 ID。职责涉及工作流、数据策略和评测，岗位是否更名及时间待证。11 月 30 日行业人才报道的样本跨越一年，数量和薪酬个案缺分母与可审计统计，不作为新趋势。<a href="https://talent.deepseek.com/">DeepSeek 官方招聘</a> · <a href="https://www.ithome.com/1/034/703.htm">当期报道</a> · <a href="https://www.tmtpost.com/8222565.html">行业综述</a></li>
+<li><strong>招聘差分边界。</strong> Mistral 的模型行为岗位曾有同名旧版，OpenAI 有相邻的既有安全训练岗位。月份交接的撤页、地区复制和批量改写按板面事实处理。</li>
+<li><strong>其他前期事件。</strong> Amazon／Decart 仍待实际交割和团队承接，Microsoft 365 的公开整改目标仍缺可比较的达成证据。SAP 媒体讨论不作为已批准的人员方案。<a href="https://www.aboutamazon.com/news/company-news/amazon-decart-ai-optimization">Amazon 原公告</a> · <a href="https://www.reuters.com/business/microsoft-declares-code-red-after-historic-outage-internal-memos-show-2026-11-24/">Microsoft 既有报道</a></li>
+</ul>
+<h2 id="渠道索引补充">渠道索引补充</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>公开渠道</th>
+<th>可核范围</th>
+<th>使用边界</th>
+</tr></thead><tbody>
+<tr>
+<td><a href="https://investor.nvidia.com/">NVIDIA 投资者关系</a> · <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nov23pressrelease.htm">NVIDIA SEC</a></td>
+<td>公开汇报线、治理与人员公告</td>
+<td>实际授权、任免和执行需分别核验</td>
+</tr>
+<tr>
+<td><a href="https://www.anthropic.com/responsible-scaling-policy">Anthropic 负责任扩展政策</a> · <a href="https://www.anthropic.com/news/an-update-on-independent-evaluators">独立评估安排</a></td>
+<td>政策版本、评估及公开接口</td>
+<td>内部签核和执行不由政策文本自动证明</td>
+</tr>
+<tr>
+<td><a href="https://cases.stretto.com/chartech/">Character.AI 案件入口</a></td>
+<td>破产程序、案卷和听证入口</td>
+<td>摘要及旧页面日期可能滞后</td>
+</tr>
+</tbody></table></div>
+<ul>
+</ul>
+<h2 id="观察池-待核验池">观察池 / 待核验池</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>对象</th>
+<th>证据与阅读价值</th>
+<th>待验证问题</th>
+</tr></thead><tbody>
+<tr>
+<td>Anthropic</td>
+<td>启动决定 A+B／L2，高／持续观察</td>
+<td>由谁认定重启要求满足，实际等待、返工与安全结果如何</td>
+</tr>
+<tr>
+<td>NVIDIA</td>
+<td>公开岗位设计 A+B／L3，高／持续观察实施</td>
+<td>人选、预算和例外裁决，客户验证覆盖分母和升级处理</td>
+</tr>
+<tr>
+<td>京东零售、快手、携程</td>
+<td>前期报道及确认维持原等级／持续观察</td>
+<td>已确认的组织配置何时生效，管理授权与办事周期是否有变化</td>
+</tr>
+<tr>
+<td>Character.AI</td>
+<td>案卷程序 A／L2，高／持续观察</td>
+<td>最终裁定、用户数据的处理范围及新运营主体</td>
+</tr>
+<tr>
+<td>SAP</td>
+<td>公开回应已有历史材料，中／持续观察</td>
+<td>区域协议及正式批准，实际转岗、离开和后续招聘</td>
+</tr>
+</tbody></table></div>
+<h3 id="海外-ai-原生招聘职责">海外 AI 原生招聘职责</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>L1 事实层</th>
+<th>L2 机制判断层</th>
+<th>L3 组织判断层与待验证</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>OpenAI 安全训练评测。</strong> 严格窗公开职位职责涉及评测结果与训练回归、后训练和发布准备的衔接。A／L1，岗位高置信／持续观察。<a href="https://jobs.ashbyhq.com/openai/99d92063-fe22-45ba-a5a1-1cca05b9ab88">官方岗位</a></td>
+<td>共享评测可能减少后段返工，也可能增加训练阶段的复核负担。已有相邻岗位，或为职责细分、补位或改名</td>
+<td>是否新增授权或团队、评测信号如何影响发布决定，均待核</td>
+</tr>
+<tr>
+<td><strong>ElevenLabs 银行金融与医疗行业负责人。</strong> 两条同日岗位涉及行业策略、重点客户及监管需求向产品工程回传。A／L1，岗位高置信／持续观察。<a href="https://jobs.ashbyhq.com/elevenlabs/8087977b-f97b-489e-b144-c9444e3d04ad">金融岗位</a> · <a href="https://jobs.ashbyhq.com/elevenlabs/0a4415c0-d16e-4ae2-9e65-1c77f9dbdedf">医疗岗位</a></td>
+<td>行业负责人可把定制要求沉淀为可复用方案，也可能是既有大客户销售加行业标签，增加与销售和产品的职责重叠</td>
+<td>同一官方招聘根。资源归属、实际到岗、项目复用与合规效果均未验证</td>
+</tr>
+</tbody></table></div>
+<h2 id="公开知识库入库判断">公开知识库入库判断</h2>
+<p>NVIDIA 的官方汇报设计变化可作为 L3 窄化结论。Anthropic 披露的单次训练决定与 Character.AI 程序增量为 L2 事实观察，保留披露时间、历史材料与机制边界。尚无达到 L3 的运行成效或跨公司趋势，也没有新增 L4 方法。公开镜像保留脱敏正文和可公开出处，原始检索、提取及核验材料留在本地。</p>
+      </article>
+    </main>
+  </div>
+</body>
+</html>
