@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>组织情报信息</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f1;
+      --paper: #fffdf8;
+      --ink: #172033;
+      --muted: #697181;
+      --line: #ded8c9;
+      --soft: #ece6d7;
+      --accent: #1f6f68;
+      --accent-2: #b45a34;
+      --code: #f1eee6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.75;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 22px;
+      border-right: 1px solid var(--line);
+      background: #ebe5d7;
+      overflow: auto;
+    }
+    main {
+      max-width: 1040px;
+      width: 100%;
+      padding: 56px 56px 90px;
+    }
+    .eyebrow {
+      color: var(--accent-2);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+    h1 {
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.12;
+      margin: 0 0 18px;
+      letter-spacing: 0;
+    }
+    h2 {
+      font-size: 26px;
+      line-height: 1.32;
+      margin: 48px 0 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    h3 {
+      font-size: 20px;
+      margin: 34px 0 10px;
+      color: #23314d;
+    }
+    h4 {
+      font-size: 17px;
+      margin: 26px 0 8px;
+    }
+    p, li {
+      font-size: 16px;
+      color: #2b3343;
+    }
+    p { margin: 10px 0; }
+    ul { padding-left: 1.2rem; }
+    li { margin: 7px 0; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    code {
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: .92em;
+    }
+    pre {
+      overflow: auto;
+      background: #fff9ec;
+      color: #202838;
+      border: 1px solid #d8ccb8;
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: inset 4px 0 0 var(--accent);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    pre code {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    blockquote {
+      margin: 24px 0;
+      padding: 14px 18px;
+      border-left: 4px solid var(--accent);
+      background: #eef4ee;
+      color: #344033;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0 26px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+      font-size: 14px;
+    }
+    th {
+      background: #e7e0cf;
+      color: #26324a;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .topbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--paper);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 750;
+      font-size: 14px;
+    }
+    .primary { background: var(--accent); border-color: var(--accent); color: white; }
+    .toc-title {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 850;
+      color: #273247;
+    }
+    .toc a {
+      display: block;
+      padding: 7px 0;
+      color: #465064;
+      text-decoration: none;
+      font-size: 14px;
+      line-height: 1.45;
+      border-bottom: 1px solid rgba(23,32,51,.08);
+    }
+    .toc a.level-3 { padding-left: 14px; font-size: 13px; color: #626b78; }
+    .meta {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) {
+      .shell { display: block; }
+      aside { position: relative; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      main { padding: 34px 20px 70px; }
+      .toc { columns: 1; }
+      table { min-width: 640px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <p class="toc-title">目录</p>
+      <nav class="toc">
+        <a class="level-2" href="#今日结论">今日结论</a>
+        <a class="level-2" href="#今日组织机制信号">今日组织机制信号</a>
+        <a class="level-2" href="#传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</a>
+        <a class="level-2" href="#高价值变化卡片">高价值变化卡片</a>
+        <a class="level-3" href="#amazon-零售与人力职能同时削减岗位">Amazon｜零售与人力职能同时削减岗位</a>
+        <a class="level-2" href="#不是新闻而是机制">不是新闻而是机制</a>
+        <a class="level-2" href="#组织情报结论卡">组织情报结论卡</a>
+        <a class="level-2" href="#证据链与可信度">证据链与可信度</a>
+        <a class="level-2" href="#去伪存真记录">去伪存真记录</a>
+        <a class="level-2" href="#渠道索引补充">渠道索引补充</a>
+        <a class="level-2" href="#观察池-待核验池">观察池 / 待核验池</a>
+        <a class="level-2" href="#公开知识库入库判断">公开知识库入库判断</a>
+      </nav>
+    </aside>
+    <main>
+      <div class="topbar">
+        <a class="btn primary" href="../index.html">返回研究源</a>
+        <a class="btn" href="./2026-12-02.md">查看 Markdown 原文</a>
+      </div>
+      <p class="eyebrow">Daily Scan</p>
+      <h1>2026-12-02 组织情报信息</h1>
+      <p class="meta">本页面由本地 Markdown 自动渲染生成，仍保留原始 md 文件作为知识库源文档。</p>
+      <article>
+        <ul>
+<li><strong>扫描窗口（北京时间）</strong>：2026-12-01 08:32:32 至 2026-12-02 11:06:58，接续上期截止时间。72 小时补漏自 11 月 29 日 11:06:58 起，与上期去重。缺失日报日期 0 天。</li>
+</ul>
+<h2 id="今日结论">今日结论</h2>
+<p><strong>新增一条可入库的组织事实，零条 L3 组织结论。</strong> Amazon 确认 12 月 1 日取消了部分零售业务及人力职能岗位。本轮同时触及业务团队与支持职能，因此判断组织效率时，业务交付与内部人力服务的工作量和质量都相关。公开材料能确认削减范围，职责如何承接、员工实际离开人数和工作负担变化仍未知。B／L2，高，持续观察。 <a href="https://www.geekwire.com/2026/amazon-cuts-hundreds-more-corporate-jobs-in-hr-and-retail/">GeekWire 独立取得公司回应</a> · <a href="https://www.investing.com/news/stock-market-news/amazon-cuts-whitecollar-jobs-across-units-as-company-hosts-flashy-aws-show-5059496">路透首报授权转载</a></p>
+<p>AI 原生侧出现两条明确的岗位设计信号。Anthropic 在企业销售一侧公开招聘负责人与 Agent 的分工、交接和效果衡量，OpenAI 公开招聘负责 Agent 部署安全进入产品路线和评估流程。岗位发布及描述可核，任职、制度运行和效果仍待验证。本期未取得新的可互证绩效、晋升、职级或激励机制。72 小时补漏未增加 L2 组织事实。 <a href="https://job-boards.greenhouse.io/anthropic/jobs/5497327008">Anthropic 官方岗位</a> · <a href="https://openai.com/careers/product-manager-agent-safety-san-francisco/">OpenAI 官方岗位</a></p>
+<h2 id="今日组织机制信号">今日组织机制信号</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>对象与信号</th>
+<th>效率相关变量及证据边界</th>
+<th>置信度与阅读价值</th>
+</tr></thead><tbody>
+<tr>
+<td>Amazon 取消 Stores 与 PXT 部分岗位</td>
+<td>业务产能与人力支持能力同时调整。岗位取消已获公司证实，职责承接、审批层级和服务速度待核。</td>
+<td>B／L2，高（事实），持续观察</td>
+</tr>
+<tr>
+<td>NVIDIA 就出口合规接受闭门问询</td>
+<td>外部问责进展。新设合规岗的选任和实际升级权限仍缺本期实施证据。</td>
+<td>A+B／L2，高（问询），背景参考</td>
+</tr>
+<tr>
+<td>Anthropic 销售 Agent 与 OpenAI Agent Safety 产品岗</td>
+<td>分别为人与 Agent 的工作交接、产品部署安全指定岗位职责。实际授权范围、使用覆盖和运行成效仍待核。</td>
+<td>A／L1，中（机制），持续观察</td>
+</tr>
+<tr>
+<td>DeepSeek 与腾讯光子公开岗位职责</td>
+<td>能看见训练、评测与场景数据之间的分工接口。岗位首发、到岗时间和组织效果无可比基线。</td>
+<td>A/B（页面及报道），中（职责），背景参考</td>
+</tr>
+</tbody></table></div>
+<h2 id="传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</h2>
+<ul>
+<li><strong>国内传统大厂</strong>：腾讯光子游戏模型的研发数据与运营数据岗位分别面向研发过程和上线后反馈，数据方向负责人岗位描述了统一训练数据标准等职责。运营数据岗同一岗位编号在 8 月已有历史镜像，研发数据岗也有 10 月索引。12 月的“更新于”不能确定新增岗位。京东、携程和快手的前期线索未取得足以改变既有等级的新材料。A／L2（历史岗位存在），中，背景参考。 <a href="https://careers.tencent.com/jobdesc.html?postId=2059914523263021056">腾讯研发数据岗</a> · <a href="https://careers.tencent.com/zh-cn/jobdesc.html?postId=2059914525578276864">腾讯运营数据岗</a> · <a href="https://jobs.ultraai.site/jobs/tencent/2059914525578276864">运营数据岗历史镜像</a></li>
+<li><strong>国外传统大厂</strong>：Amazon 的岗位削减为本期新增事实。NVIDIA 于美国当地 12 月 1 日接受众议院委员会闭门问询。其准备陈述公开，合规部门的实际升级、否决或独立复核权仍缺运行证据。上期已经记录合规汇报线设计。A+B／L2（外部监督事件），高，背景参考。 <a href="https://intelligence.house.gov/2026/11/17/jensen-huang-and-nvidia-agree-to-appear-before-congress/">众议院情报委员会预告</a> · <a href="https://www.pbs.org/newshour/politics/read-nvidia-ceo-jensen-huangs-full-prepared-statement-for-closed-door-session-with-lawmakers">PBS 刊载准备陈述</a> · <a href="https://www.wunc.org/national/2026-12-01/nvidia-ceo-huang-tells-congress-he-didnt-compromise-national-security">WUNC／NPR 报道</a></li>
+<li><strong>国内 AI 原生</strong>：DeepSeek 官网把具身与其他应用领域列入 Agent 数据策略岗位，第一财经另报道多模态研究岗位的具身职责。官网当前岗位列表使用的多模态岗位标题与报道用语有差异，历史报道也显示 10 月已有多模态岗位。岗位文本支持关注研究与场景数据的接口，发布时间、独立团队和招聘规模仍缺证据。A+B／L2（公开职责的窄事实），中，背景参考。 <a href="https://talent.deepseek.com/">DeepSeek 招聘官网</a> · <a href="https://www.yicai.com/brief/103463040.html">第一财经官网查阅报道</a> · <a href="https://www.ithome.com/1/035/296.htm">10 月岗位历史线索</a></li>
+<li><strong>国外 AI 原生</strong>：Anthropic 与 OpenAI 当窗发布了带明确协作和度量责任的 Agent 产品岗。九家同口径可访问招聘板从 2,708 条变为 2,721 条，统计对象是公开职位记录。xAI 与 Cursor 招聘板接口未能访问。Anthropic 部分页面的批量更新时间、Perplexity 的同编号重发及 Mistral 招聘活动的多地页均单独排查。A／L1（新岗位判断），中，持续观察。 <a href="https://job-boards.greenhouse.io/anthropic">Anthropic 招聘板</a> · <a href="https://openai.com/careers/search/">OpenAI 招聘页</a></li>
+<li><strong>国外 AI 原生前期跟踪</strong>：Character.AI 的交易程序继续公开可查。窗口内媒体报道使用的是拟出售表述，复核的公开案卷尚无中标结果通知。Anthropic 延迟高风险功能发布的实验提议沿用上一期状态，窗口内转述未提供实施数据。中，持续观察。 <a href="https://cases.stretto.com/chartech/">Character.AI 公开案件入口</a> · <a href="https://elevenflo.com/cases/character-technologies-inc-20283">案卷目录</a> · <a href="https://www.axios.com/2026/11/30/new-essay-pacing-ai-delay">Axios 对 Anthropic 提议的报道</a></li>
+</ul>
+<h2 id="高价值变化卡片">高价值变化卡片</h2>
+<h3 id="amazon-零售与人力职能同时削减岗位">Amazon｜零售与人力职能同时削减岗位</h3>
+<ul>
+<li><strong>L1 事实</strong>：美国当地 12 月 1 日，Amazon 确认在 Stores 与 People Experience and Technology（PXT）调整部分团队并取消岗位。路透报道涉及 Books、Kindle、Amazon Business 和 HR，知情人士口径为少于 1,000 个。GeekWire 报道为数百个，发言人仅确认相对少量岗位，未给总数。两家报道描述同一轮事件。未内部转岗的受影响员工可获遣散、转职服务及医疗福利，具体随地区而异。 <a href="https://www.geekwire.com/2026/amazon-cuts-hundreds-more-corporate-jobs-in-hr-and-retail/">GeekWire 公司回应</a> · <a href="https://www.investing.com/news/stock-market-news/amazon-cuts-whitecollar-jobs-across-units-as-company-hosts-flashy-aws-show-5059496">路透首报授权转载</a></li>
+<li><strong>L2 机制判断</strong>：公司给出的设计逻辑是按业务优先级调整团队。能够确认的机制动作是局部岗位削减覆盖业务及支持职能。从组织接口看，零售的工作交接与 PXT 的内部服务承接相互关联。汇报关系、预算、审批权限、共享服务流程及具体工具均未公开。</li>
+<li><strong>L3 组织判断</strong>：现有证据不足以形成效率方向判断。可能减少的是岗位成本，可能增加的是交接、等待及留任人员的工作负担。若部分任务同时取消，影响会不同。尚无同口径的交付周期、工单质量、员工负担、决策速度或管理跨度数据。</li>
+<li><strong>历史基线和反向解释</strong>：年初已发生范围更广的企业岗位削减，秋季另有零售局部调整。现有资料也支持业务优先级变化、成本纪律或前几轮之后的局部收尾等解释。AWS 大会及同期 AI 投入与此次削减之间缺少直接因果证据。 <a href="https://apnews.com/article/74387fae2313ff7b0b1e638c00863443">年初历史基线</a> · <a href="https://www.geekwire.com/2026/amazon-cuts-hundreds-more-corporate-jobs-in-hr-and-retail/">秋季零售历史基线</a></li>
+<li><strong>证据、适用边界与待验证问题</strong>：B／L2，高（发生与公司确认的范围），中（人数估计），持续观察。适用范围限本轮公开涉及单元。减少的工作去了哪里？员工实际转岗与离开各有多少？业务和内部服务的时效、质量与员工负担如何变化？公开镜像可展示事实、证据边界和公开来源。</li>
+</ul>
+<h2 id="不是新闻而是机制">不是新闻而是机制</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>可见动作</th>
+<th>机制证据所及</th>
+<th>尚缺的组织结果</th>
+</tr></thead><tbody>
+<tr>
+<td>同轮削减业务与支持岗位</td>
+<td>两类团队同期调整人员配置</td>
+<td>工作被取消、移交、合并或积压的比例，内部服务和业务交付的变化</td>
+</tr>
+<tr>
+<td>岗位分别定义研究、场景数据与评测职责</td>
+<td>招聘文本写明跨职能输入和交付边界</td>
+<td>职位首发、编制变化、到岗、日常决策权及协作成本</td>
+</tr>
+<tr>
+<td>国会问询、拟出售程序</td>
+<td>外部监督与交易程序存在可追溯节点</td>
+<td>内部权限使用、正式成交与用户数据处理条件</td>
+</tr>
+</tbody></table></div>
+<h2 id="组织情报结论卡">组织情报结论卡</h2>
+<p><strong>本期暂无达到 L3 的新增组织情报结论。</strong> Amazon 事实卡支持一个组织效率观察问题：当业务线与支持职能同时减少岗位，固定成本、跨团队等待、服务质量和员工负担可能沿不同方向变化。现有证据只能确认人员配置动作，效果判断保留在待验证范围。B／L2，高（事实），持续观察。 <a href="https://www.geekwire.com/2026/amazon-cuts-hundreds-more-corporate-jobs-in-hr-and-retail/">Amazon 对本轮调整的公开回应</a></p>
+<h2 id="证据链与可信度">证据链与可信度</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>信号</th>
+<th>事实验证</th>
+<th>机制验证</th>
+<th>趋势验证与入库等级</th>
+</tr></thead><tbody>
+<tr>
+<td>Amazon</td>
+<td>路透原创报道与 GeekWire 独立取证，同一公司回应证实岗位取消</td>
+<td>公司回应解释业务优先级，实际职责流向和权限无独立验证</td>
+<td>有历轮缩减可比背景，各轮单元不同。B／L2，事实观察</td>
+</tr>
+<tr>
+<td>NVIDIA</td>
+<td>委员会预告、公开准备陈述、独立媒体确认问询发生</td>
+<td>与上期公告对读，尚无任命或新增内部权限证据</td>
+<td>问询仅作外部监督节点。A+B／L2，背景参考</td>
+</tr>
+<tr>
+<td>DeepSeek、腾讯光子</td>
+<td>现行官网文本与历史材料交叉核对</td>
+<td>支持岗位职责接口，组织设计尚缺实施证据</td>
+<td>留作基线。首发、招聘完成及效率方向不评级为结论</td>
+</tr>
+<tr>
+<td>Character.AI</td>
+<td>交易听证安排和案卷目录与媒体拟议表述相容</td>
+<td>售权、数据治理和履约条款仍待正式文件</td>
+<td>当前仅有程序跟踪，持续观察</td>
+</tr>
+</tbody></table></div>
+<h2 id="去伪存真记录">去伪存真记录</h2>
+<ul>
+<li>反查 Amazon 裁员的 AI 替代、融资与交易关联。公开报道显示这些事件时间接近，发言人说明仅涉及结构和业务优先级，未给出本轮 AI 替岗归因。往期裁员数字与本期数字分列。 <a href="https://www.geekwire.com/2026/amazon-cuts-hundreds-more-corporate-jobs-in-hr-and-retail/">GeekWire 公司回应及历史报道</a></li>
+<li>反查 DeepSeek、腾讯岗位首发。DeepSeek 办公 Agent 上期已记录，媒体再引用未增加新事实。腾讯同一岗位编号的历史镜像早于 ATS 更新。具身相关研究覆盖范围保留为当前职责观察。 <a href="https://jobs.ultraai.site/jobs/tencent/2059914525578276864">腾讯运营数据岗历史镜像</a> · <a href="https://talent.deepseek.com/">DeepSeek 招聘官网</a></li>
+<li>反查 NVIDIA 的 CCO 任命和调查结论。公司公告显示已设岗位并开展候选评估，问询与任职、日常治理运行分别核验。Character.AI 案卷中“唯一公开披露竞买方”只描述披露范围，拍卖结果、法院批准、交割和数据处理各有证据节点。 <a href="https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Expanded-National-Security-and-Export-Controls-Compliance-Programs/default.aspx">NVIDIA 公告</a> · <a href="https://blog.character.ai/chapter-11-update-and-transaction-notice/">Character.AI 官方交易通知</a></li>
+<li>招聘页反查。Anthropic 整板批量更新时间、Product Risk 旧岗重发及 Perplexity 伦敦岗位同编号重发均剔除。Mistral 的招聘活动入口与不同地点页面分开核读。两家招聘板访问失败，空白不参加差分。</li>
+<li>排除日期错配的 2025 年 Apple AI 管理交接和 OpenAI Code Red，以及仅更新页面日期的岗位、产品发布和转述。AWS re:Invent 产品发布属于产品信息，现有资料缺少配套的组织权责变化。 <a href="https://www.aboutamazon.com/aws-reinvent-news-updates">AWS 大会官方更新</a></li>
+</ul>
+<h2 id="渠道索引补充">渠道索引补充</h2>
+<ul>
+<li>岗位版本与职责交叉核对。 <a href="https://careers.tencent.com/">腾讯招聘</a> · <a href="https://talent.deepseek.com/">DeepSeek 招聘</a></li>
+<li>问询、治理设计与正式交易进展。 <a href="https://intelligence.house.gov/">美国众议院情报委员会</a> · <a href="https://investor.nvidia.com/">NVIDIA 投资者关系</a> · <a href="https://cases.stretto.com/chartech/">Character.AI 案件公告</a></li>
+<li>公司公开回应与媒体原始采访。 <a href="https://www.geekwire.com/2026/amazon-cuts-hundreds-more-corporate-jobs-in-hr-and-retail/">GeekWire 本轮报道</a> · <a href="https://www.investing.com/news/stock-market-news/amazon-cuts-whitecollar-jobs-across-units-as-company-hosts-flashy-aws-show-5059496">路透首报授权转载</a></li>
+</ul>
+<h2 id="观察池-待核验池">观察池 / 待核验池</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>信号</th>
+<th>证据及价值</th>
+<th>待验证问题与反向解释</th>
+</tr></thead><tbody>
+<tr>
+<td>Apple 在线零售探索 Agent 渠道相关职责</td>
+<td>B／L1，低，持续观察。媒体引述两条官网职位及一条历史镜像，官网职位此次直接提取未成功。 <a href="https://www.axios.com/2026/12/01/apple-retail-products-agentic-commerce">Axios 原报道</a></td>
+<td>职位何时首发，属于渠道试验、长期补员还是与外部平台的正式分工？官网职位页超时。</td>
+</tr>
+<tr>
+<td>Anthropic 销售 Agent 产品经理</td>
+<td>A／L1，官网职责高、组织实现中，持续观察。12 月 2 日 07:01 北京时间首次公开记录。企业增长产品团队的岗位定义涵盖销售与 Claude 的任务分配、交接责任、客户披露及效率和体验指标。 <a href="https://job-boards.greenhouse.io/anthropic/jobs/5497327008">官方职位</a></td>
+<td>是否为局部试验？若分工和交接边界实际生效，可能节省跟进和协调时间，也可能增加例外处理。销售人员负担、周期与客户体验缺少可比数据。</td>
+</tr>
+<tr>
+<td>OpenAI Agent Safety 产品经理</td>
+<td>A／L1，官网职责高、组织实现中，持续观察。12 月 2 日 03:02 北京时间发布记录。岗位连接研究、工程、数据与政策，并对应安全路线和评估。 <a href="https://openai.com/careers/product-manager-agent-safety-san-francisco/">官方职位</a></td>
+<td>可能是既有 Safety Systems 的职责细分。产品风险如何升级，岗位能否影响发布决定，风险和发布时效如何联动？</td>
+</tr>
+<tr>
+<td>Anthropic 行业 FDE 与 Mistral 亚太 Applied AI</td>
+<td>A／L1，高（岗位），持续观察。前者描述垂直行业专家、通用 FDE 与部署负责人组成的交付小组，后者描述区域交付技术负责人的职责。 <a href="https://job-boards.greenhouse.io/anthropic/jobs/5495262008">Anthropic 官方职位</a> · <a href="https://jobs.ashbyhq.com/mistral.ai/e84a6a9e-1e0b-4e69-9a78-24211001cff9">Mistral 官方职位</a></td>
+<td>是常规招聘、补员还是持续的行业与区域分层？行业专长可能减少需求翻译，定制和资深人力也可能增加交付成本。存量及活动职位不能估算实际新增编制。</td>
+</tr>
+<tr>
+<td>OpenAI 敏感研究范围报道</td>
+<td>B／L1，低，持续观察。原报道在严格窗口之前、72 小时内，窗口中后续传播依赖同一事实源。 <a href="https://www.theinformation.com/articles/openai-tells-researchers-steer-clear-cryptography-breaking-math/">The Information 原报道</a></td>
+<td>涉及局部研究判断还是正式且持续的审查权限？缺公开制度和实际执行证据。</td>
+</tr>
+<tr>
+<td>Character.AI 出售程序</td>
+<td>A+B／程序事实，中，持续观察。案卷和公司通知可追溯。 <a href="https://blog.character.ai/chapter-11-update-and-transaction-notice/">公司交易通知</a> · <a href="https://cases.stretto.com/chartech/">公开案件入口</a></td>
+<td>中标情况、法院批准条件及数据处理义务仍待公开文件。结果缺席也可能来自入卷延迟。</td>
+</tr>
+</tbody></table></div>
+<h2 id="公开知识库入库判断">公开知识库入库判断</h2>
+<p>Amazon 的岗位削减按 <strong>B／L2 公开事实观察</strong>呈现，限公司确认范围和来源标注的人数口径。本期无 L3 或 L4 可沉淀的主题结论或组织方法。NVIDIA、DeepSeek 与腾讯仅留公开渠道及限定事实作为基线。观察池题项维持各自证据等级。</p>
+      </article>
+    </main>
+  </div>
+</body>
+</html>
