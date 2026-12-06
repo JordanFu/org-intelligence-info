@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>组织情报信息</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f1;
+      --paper: #fffdf8;
+      --ink: #172033;
+      --muted: #697181;
+      --line: #ded8c9;
+      --soft: #ece6d7;
+      --accent: #1f6f68;
+      --accent-2: #b45a34;
+      --code: #f1eee6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.75;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 22px;
+      border-right: 1px solid var(--line);
+      background: #ebe5d7;
+      overflow: auto;
+    }
+    main {
+      max-width: 1040px;
+      width: 100%;
+      padding: 56px 56px 90px;
+    }
+    .eyebrow {
+      color: var(--accent-2);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+    h1 {
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.12;
+      margin: 0 0 18px;
+      letter-spacing: 0;
+    }
+    h2 {
+      font-size: 26px;
+      line-height: 1.32;
+      margin: 48px 0 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    h3 {
+      font-size: 20px;
+      margin: 34px 0 10px;
+      color: #23314d;
+    }
+    h4 {
+      font-size: 17px;
+      margin: 26px 0 8px;
+    }
+    p, li {
+      font-size: 16px;
+      color: #2b3343;
+    }
+    p { margin: 10px 0; }
+    ul { padding-left: 1.2rem; }
+    li { margin: 7px 0; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    code {
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: .92em;
+    }
+    pre {
+      overflow: auto;
+      background: #fff9ec;
+      color: #202838;
+      border: 1px solid #d8ccb8;
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: inset 4px 0 0 var(--accent);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    pre code {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    blockquote {
+      margin: 24px 0;
+      padding: 14px 18px;
+      border-left: 4px solid var(--accent);
+      background: #eef4ee;
+      color: #344033;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0 26px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+      font-size: 14px;
+    }
+    th {
+      background: #e7e0cf;
+      color: #26324a;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .topbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--paper);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 750;
+      font-size: 14px;
+    }
+    .primary { background: var(--accent); border-color: var(--accent); color: white; }
+    .toc-title {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 850;
+      color: #273247;
+    }
+    .toc a {
+      display: block;
+      padding: 7px 0;
+      color: #465064;
+      text-decoration: none;
+      font-size: 14px;
+      line-height: 1.45;
+      border-bottom: 1px solid rgba(23,32,51,.08);
+    }
+    .toc a.level-3 { padding-left: 14px; font-size: 13px; color: #626b78; }
+    .meta {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) {
+      .shell { display: block; }
+      aside { position: relative; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      main { padding: 34px 20px 70px; }
+      .toc { columns: 1; }
+      table { min-width: 640px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <p class="toc-title">目录</p>
+      <nav class="toc">
+        <a class="level-2" href="#今日结论">今日结论</a>
+        <a class="level-2" href="#今日组织机制信号">今日组织机制信号</a>
+        <a class="level-2" href="#传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</a>
+        <a class="level-2" href="#高价值变化卡片">高价值变化卡片</a>
+        <a class="level-3" href="#腾讯-用量单位-额度试点暂停与预算治理回滚">腾讯 用量单位 额度试点暂停与预算治理回滚</a>
+        <a class="level-3" href="#character-ai-销售听证延期申请与隐私治理门槛">Character.AI 销售听证延期申请与隐私治理门槛</a>
+        <a class="level-3" href="#跨公司后量子加密标准声明">跨公司后量子加密标准声明</a>
+        <a class="level-3" href="#anthropic-官方就业研究作为-ai-原生组织背景">Anthropic 官方就业研究作为 AI 原生组织背景</a>
+        <a class="level-2" href="#不是新闻而是机制">不是新闻而是机制</a>
+        <a class="level-2" href="#组织情报结论卡">组织情报结论卡</a>
+        <a class="level-2" href="#证据链与可信度">证据链与可信度</a>
+        <a class="level-2" href="#去伪存真记录">去伪存真记录</a>
+        <a class="level-2" href="#渠道索引补充">渠道索引补充</a>
+        <a class="level-2" href="#观察池-待核验池">观察池 / 待核验池</a>
+        <a class="level-2" href="#公开知识库入库判断">公开知识库入库判断</a>
+      </nav>
+    </aside>
+    <main>
+      <div class="topbar">
+        <a class="btn primary" href="../index.html">返回研究源</a>
+        <a class="btn" href="./2026-12-06.md">查看 Markdown 原文</a>
+      </div>
+      <p class="eyebrow">Daily Scan</p>
+      <h1>2026-12-06 组织情报信息</h1>
+      <p class="meta">本页面由本地 Markdown 自动渲染生成，仍保留原始 md 文件作为知识库源文档。</p>
+      <article>
+        <ul>
+<li><strong>扫描窗口（北京时间）</strong>：2026-12-06 08:27:05 至 2026-12-06 08:25:55，接续 12 月 5 日日报终点。缺失自然日为 0 天。72 小时补漏起点为 2026-12-03 08:25:55。</li>
+</ul>
+<h2 id="今日结论">今日结论</h2>
+<ul>
+<li><strong>严格窗口没有新增独立 L2 国内组织事实</strong>。腾讯暂停 用量单位 额度比例试点，自 12 月 7 日起取消外部模型额度比例限制，转为各部门在总预算内按业务和员工实际分配。内部帖承认前期调研不充分，并承认限制模型类别不尊重员工选择权。B／L2，中高，核心结论。 <a href="https://www.ithome.com/1/037/284.htm">IT之家报道</a> · <a href="https://tech.ifeng.com/c/8yaa9TSz0vG">凤凰网转述</a> · <a href="https://finance.eastmoney.com/a/202612053948147432.html">东方财富转述</a></li>
+<li><strong>新增一条 L2 程序事实</strong>。Character.AI 的 40 个州、哥伦比亚特区和消费者隐私监察员申请把销售听证从 12 月 7—8 日推迟到 12 月 14 日所在周或更晚。法院尚未裁定，交易尚未交割。A／B，L2，高，核心结论。 <a href="https://ppc.land/40-states-ask-court-to-push-character-ais-sale-hearing-back-a-week/">程序报道</a> · <a href="https://cases.stretto.com/chartech/">案件入口</a></li>
+<li><strong>补录一条 L2 外部协作事实</strong>。Amazon、Anthropic、Apple、Cloudflare、Google、Microsoft、OpenAI、Oracle 联合支持迁移到 NIST 后量子加密标准。公开材料支持跨公司公共标准协作，尚未支持各公司内部迁移完成、预算、负责人或组织重构。A／L2，高，背景参考。 <a href="https://openai.com/index/joint-statement-post-quantum-cryptography/">OpenAI 联合声明</a> · <a href="https://www.anthropic.com/news/joint-statement-post-quantum-cryptography">Anthropic 联合声明</a></li>
+<li>NVIDIA 连续国会问询仍是外部监督背景，未发现内部合规权责落地的新证据。Amazon、Google、Meta、Microsoft、Apple 等固定名单未发现可互证的新绩效、晋升、薪酬或组织重组实施事实。</li>
+</ul>
+<h2 id="今日组织机制信号">今日组织机制信号</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>信号</th>
+<th>机制判断</th>
+<th>证据与阅读价值</th>
+</tr></thead><tbody>
+<tr>
+<td>腾讯取消外部模型额度比例限制</td>
+<td>从统一岗位比例转向部门总预算和实际任务分配，属于试点回滚与治理口径修正</td>
+<td>B／L2，中高，核心结论</td>
+</tr>
+<tr>
+<td>Character.AI 延期申请</td>
+<td>用户数据、模型、隐私核验和交易交割被放在同一销售审批链中</td>
+<td>A／B，L2，高，核心结论</td>
+</tr>
+<tr>
+<td>八家公司支持 PQC 迁移</td>
+<td>外部安全标准成为跨公司协作接口，竞争关系下保留共同实施口径</td>
+<td>A／L2，高，背景参考</td>
+</tr>
+<tr>
+<td>NVIDIA 连续问询</td>
+<td>外部问责从 CEO 延伸至总法律顾问和参议院公开听证</td>
+<td>B／L2，高，背景参考</td>
+</tr>
+</tbody></table></div>
+<h2 id="传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</h2>
+<ul>
+<li><strong>国内传统科技</strong>。腾讯 用量单位 额度试点回滚是本恢复窗口唯一新的国内组织事实。华为鸿蒙专项奖励、字节剪映整合和腾讯回滚属于前期观察，未发现窗口内新的公司制度文件。</li>
+<li><strong>海外传统科技</strong>。八家公司联合支持 PQC 迁移属于外部安全协作设计。NVIDIA 连续问询未形成内部治理实施证据。固定名单未见新增组织机制事实。</li>
+<li><strong>国内 AI 原生</strong>。DeepSeek 具身岗位已有 10 月历史版本。MiniMax、Kimi 和 DeepSeek 具身招聘并列报道缺少三家公司官方岗位或回应，维持 L1 观察。</li>
+<li><strong>海外 AI 原生</strong>。OpenAI、Anthropic、Mistral、Replit、Scale AI 的招聘与 FDE 结果主要是职责设计或历史岗位。Character.AI 程序治理是本恢复窗口唯一可升级的 AI 原生治理事实。Anthropic 官方就业研究作为背景材料，不能外推到其他公司。</li>
+</ul>
+<h2 id="高价值变化卡片">高价值变化卡片</h2>
+<h3 id="腾讯-用量单位-额度试点暂停与预算治理回滚">腾讯 用量单位 额度试点暂停与预算治理回滚</h3>
+<ul>
+<li><strong>L1 事实</strong>。腾讯 12 月 4 日内部帖宣布暂停 用量单位 额度试点，自 12 月 7 日起取消外部模型额度比例限制。后续 用量单位 管理以合理预算为基础，由各部门结合业务特征和员工实际情况分配额度，不限制模型类别。内部帖仍鼓励优先使用混元并与混元团队共建。 <a href="https://www.ithome.com/1/037/284.htm">IT之家</a> · <a href="https://tech.ifeng.com/c/8yaa9TSz0vG">凤凰网</a></li>
+<li><strong>L2 机制判断</strong>。治理约束从统一岗位比例转为部门预算与实际需求。前者降低预算解释复杂度，可能增加任务适配和例外申请成本。后者把额度解释、分配和效果复盘责任下沉到部门。内部帖承认调研不足和员工选择权问题，并澄清试点由 HR 项目组主导。</li>
+<li><strong>L3 组织判断、反向解释与边界</strong>。证据不足以判断这是稳定的快速反馈机制，也可能是成本、容量、安全、试点反馈或执行阻力带来的纠偏。尚无使用率、任务完成时间、模型质量、预算变化、等待和返工数据。适用范围限此次 用量单位 试点，不外推到腾讯常态绩效、模型路线或采购治理。B／L2，中高，核心结论。</li>
+<li><strong>待验证问题</strong>。12 月 7 日是否按时取消比例限制？部门预算如何审批、复盘和设定合规门槛？员工选择、等待、返工和任务交付是否变化？</li>
+</ul>
+<h3 id="character-ai-销售听证延期申请与隐私治理门槛">Character.AI 销售听证延期申请与隐私治理门槛</h3>
+<ul>
+<li><strong>L1 事实</strong>。12 月 3 日联合动议 Dkt. 298/299 申请将销售听证从 12 月 7—8 日推迟到 12 月 14 日所在周或更晚。动议由 40 个州、哥伦比亚特区和消费者隐私监察员提出，理由包括证人取证未完、公司临时新增技术专家和隐私监察员报告未提交。Dkt. 304 安排 12 月 4 日远程听证，Dkt. 313 为公司反对，检索时最新入口为 Dkt. 315。法院尚未批准延期。 <a href="https://ppc.land/40-states-ask-court-to-push-character-ais-sale-hearing-back-a-week/">程序报道</a> · <a href="https://cases.stretto.com/chartech/">案件入口</a></li>
+<li><strong>L2 机制判断</strong>。资产交易的审查链把隐私监察、州方、债权人、买方及技术证据纳入同一销售批准节点。用户数据、模型与持续运营责任仍需通过取证、专家意见和隐私报告确定。</li>
+<li><strong>L3 组织判断、反向解释与边界</strong>。暂无 L3 效率结论。延期可能增加程序成本，也可能降低证据不足时转移敏感数据的治理风险。仅适用于本案破产销售。不能写成延期已获批、交易取消、数据已移交或员工已转移。A／B，L2，高，核心结论。</li>
+<li><strong>待验证问题</strong>。法院是否批准延期？隐私监察员报告和销售令何时公开？数据处理、用户通知、支持责任和交割条件如何落地？</li>
+</ul>
+<h3 id="跨公司后量子加密标准声明">跨公司后量子加密标准声明</h3>
+<ul>
+<li><strong>L1 事实</strong>。12 月 2 日，Amazon、Anthropic、Apple、Cloudflare、Google、Microsoft、OpenAI、Oracle 发布联合声明，支持政府推动组织迁移到 NIST 后量子加密标准。 <a href="https://openai.com/index/joint-statement-post-quantum-cryptography/">OpenAI</a> · <a href="https://www.anthropic.com/news/joint-statement-post-quantum-cryptography">Anthropic</a> · <a href="https://apnews.com/article/a3b2a091e71e6ab8c166fe07f1cbe0cf">AP报道</a></li>
+<li><strong>L2 机制判断</strong>。跨公司通过外部安全标准建立共同实施口径，公共风险议题被置于竞争关系之上。</li>
+<li><strong>L3 组织判断、反向解释与边界</strong>。声明支持的是外部标准与政府实施，不能证明任何一家公司的内部工程迁移、预算、负责人、审批权或完成时间。联合声明也可能是风险沟通和政策协调，不等于内部安全组织重构。A／L2，高，背景参考。</li>
+<li><strong>待验证问题</strong>。各家公司是否公开迁移路线、内部负责人、系统盘点、预算和验收节点？</li>
+</ul>
+<h3 id="anthropic-官方就业研究作为-ai-原生组织背景">Anthropic 官方就业研究作为 AI 原生组织背景</h3>
+<ul>
+<li><strong>L1 事实</strong>。Anthropic 的公开研究使用公司内部就业、AI 使用、产出指标、员工调查、内部沟通、日历和招聘记录，并辅以员工访谈。报告称代理时长、技术岗位初级员工占比、初级技术招聘占比和内部转岗机制均发生变化，页面只标注 2026 年报告，精确首发时刻不明。 <a href="https://www.anthropic.com/research/employment-at-anthropic">官方研究</a></li>
+<li><strong>L2 机制判断</strong>。报告把工作内容变化描述为员工管理代理、构建可观测性工具、处理战略与治理任务，并把自主判断、跨领域迁移和 AI 工具使用纳入招聘评价。</li>
+<li><strong>L3 组织判断、反向解释与边界</strong>。该研究只覆盖 Anthropic 内部样本，业务增长和工具采用并非随机，不能把相关性写成纯 AI 因果，也不能外推行业生产率或初级岗位变化。A／L2，中高，背景参考。</li>
+<li><strong>待验证问题</strong>。正式发布日期、指标定义和外部同期比较是什么？内部转岗与岗位风险预警如何运行？其他 AI 公司是否出现相似结构变化？</li>
+</ul>
+<h2 id="不是新闻而是机制">不是新闻而是机制</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>事件</th>
+<th>机制观察</th>
+<th>效率与风险仍缺什么</th>
+</tr></thead><tbody>
+<tr>
+<td>腾讯回滚模型额度比例</td>
+<td>统一约束被实际反馈修正，预算责任下沉</td>
+<td>反馈是否持续、部门差异和交付数据</td>
+</tr>
+<tr>
+<td>Character.AI 延期申请</td>
+<td>数据治理、取证和交易批准进入同一审批链</td>
+<td>法院裁定、交割责任和用户数据执行条件</td>
+</tr>
+<tr>
+<td>PQC 联合声明</td>
+<td>外部标准成为跨公司安全协作接口</td>
+<td>各公司内部迁移和资源配置</td>
+</tr>
+<tr>
+<td>NVIDIA 连续问询</td>
+<td>外部监管提高合规责任可见度</td>
+<td>内部权责、独立复核和整改机制</td>
+</tr>
+</tbody></table></div>
+<h2 id="组织情报结论卡">组织情报结论卡</h2>
+<p><strong>本窗口新增一条 L2 程序事实，并补充一项 L2 组织背景，暂无 L3 或 L4 组织结论。</strong> 腾讯案例涉及员工工具资源的治理回滚，Character.AI 涉及数据资产交易的程序治理，PQC 体现跨公司外部标准协作。三者都能确认公开动作和机制边界，无法确认效率结果、内部长期制度或可迁移方法。</p>
+<h2 id="证据链与可信度">证据链与可信度</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>信号</th>
+<th>事实验证</th>
+<th>机制验证</th>
+<th>趋势与入库</th>
+</tr></thead><tbody>
+<tr>
+<td>腾讯 用量单位 回滚</td>
+<td>三家媒体指向同一内部帖</td>
+<td>帖文明确暂停、取消比例、部门预算、调研反思和 HR 责任</td>
+<td>B／L2，中高，事实观察</td>
+</tr>
+<tr>
+<td>Character.AI 延期申请</td>
+<td>Dkt. 298/299、Dkt. 304、Dkt. 313/315 与程序报道</td>
+<td>隐私核验与销售审批被同一程序节点吸收</td>
+<td>A/B／L2，高，事实观察</td>
+</tr>
+<tr>
+<td>PQC 联合声明</td>
+<td>两家官方发文和 AP 独立报道</td>
+<td>支持外部标准协作，内部实施未知</td>
+<td>A／L2，高，背景参考</td>
+</tr>
+<tr>
+<td>NVIDIA 问询</td>
+<td>AP/CNBC/Politico 对公开和闭门程序报道</td>
+<td>外部问责节点，不等于内部机制</td>
+<td>B／L2，高，背景参考</td>
+</tr>
+</tbody></table></div>
+<h2 id="去伪存真记录">去伪存真记录</h2>
+<ul>
+<li>反查腾讯“全员默认混元”说法。内部帖撤回外部模型比例试点，转为部门预算与实际需求分配。仍鼓励优先使用混元，不能写为外部模型禁用或组织已实现自由选择。</li>
+<li>反查 Character.AI 时间线。中标、延期申请、远程听证、法院裁定和交割分别核验。Dkt. 298/299 是申请，Dkt. 304 是程序安排，Dkt. 313 是公司反对，Dkt. 315 是检索时最新入口。</li>
+<li>反查 PQC 声明。八家公司支持政府标准迁移，没有工程预算、负责人或完成证据。</li>
+<li>反查 NVIDIA。CEO 公开听证与总法律顾问闭门问询均属于外部程序，未找到内部调查、CCO 任命或独立权限文件。</li>
+<li>排除 Amazon 12 月 1 日旧裁员、华为专项激励、字节剪映整合、DeepSeek 旧岗位、ATS 刷新、产品发布和无一手来源的匿名材料。</li>
+<li>AnySearch CLI 连接失败，网页检索作为回退，未把搜索空白写成组织无变化。</li>
+</ul>
+<h2 id="渠道索引补充">渠道索引补充</h2>
+<ul>
+<li>腾讯内部政策。 <a href="https://www.ithome.com/1/037/284.htm">IT之家</a> · <a href="https://tech.ifeng.com/c/8yaa9TSz0vG">凤凰网</a> · <a href="https://finance.eastmoney.com/a/202612053948147432.html">东方财富</a></li>
+<li>Character.AI 程序。 <a href="https://cases.stretto.com/chartech/">案件入口</a> · <a href="https://ppc.land/40-states-ask-court-to-push-character-ais-sale-hearing-back-a-week/">延期动议报道</a></li>
+<li>跨公司标准声明。 <a href="https://openai.com/index/joint-statement-post-quantum-cryptography/">OpenAI</a> · <a href="https://www.anthropic.com/news/joint-statement-post-quantum-cryptography">Anthropic</a></li>
+<li>NVIDIA 外部问询。 <a href="https://www.cnbc.com/2026/12/03/nvidia-jensen-huang-testimony-live-updates.html">CNBC</a> · <a href="https://www.politico.com/live-updates/2026/12/03/congress/round-2-for-jensen-huang-01191886">Politico</a></li>
+</ul>
+<h2 id="观察池-待核验池">观察池 / 待核验池</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>信号</th>
+<th>证据与阅读价值</th>
+<th>待验证问题</th>
+</tr></thead><tbody>
+<tr>
+<td>腾讯部门预算治理</td>
+<td>B／L2，中高，持续观察</td>
+<td>12 月 7 日实际执行、部门预算、例外和合规边界</td>
+</tr>
+<tr>
+<td>Character.AI 延期申请</td>
+<td>A/B／L2，高，持续观察</td>
+<td>法院是否批准延期，销售令、隐私报告、用户通知和交割条件</td>
+</tr>
+<tr>
+<td>PQC 迁移协作</td>
+<td>A／L2，高，背景参考</td>
+<td>各家公司内部路线、预算、负责人和完成节点</td>
+</tr>
+<tr>
+<td>NVIDIA 连续问询</td>
+<td>B／L2，高，背景参考</td>
+<td>合规官任命、内部调查、独立复核和升级权限</td>
+</tr>
+<tr>
+<td>MiniMax、Kimi 具身招聘</td>
+<td>L1，低，持续观察</td>
+<td>官方岗位、团队归属、汇报线和到岗</td>
+</tr>
+</tbody></table></div>
+<h2 id="公开知识库入库判断">公开知识库入库判断</h2>
+<p>公开镜像保留 Character.AI Dkt.322 排期、Anthropic 官方就业研究背景和前期腾讯回滚事实观察。NVIDIA 仅作背景参考。暂无达到 L3 或 L4 的组织效率结论或方法。</p>
+      </article>
+    </main>
+  </div>
+</body>
+</html>
