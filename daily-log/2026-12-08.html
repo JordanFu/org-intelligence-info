@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>组织情报信息</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f1;
+      --paper: #fffdf8;
+      --ink: #172033;
+      --muted: #697181;
+      --line: #ded8c9;
+      --soft: #ece6d7;
+      --accent: #1f6f68;
+      --accent-2: #b45a34;
+      --code: #f1eee6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.75;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 22px;
+      border-right: 1px solid var(--line);
+      background: #ebe5d7;
+      overflow: auto;
+    }
+    main {
+      max-width: 1040px;
+      width: 100%;
+      padding: 56px 56px 90px;
+    }
+    .eyebrow {
+      color: var(--accent-2);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+    h1 {
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.12;
+      margin: 0 0 18px;
+      letter-spacing: 0;
+    }
+    h2 {
+      font-size: 26px;
+      line-height: 1.32;
+      margin: 48px 0 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    h3 {
+      font-size: 20px;
+      margin: 34px 0 10px;
+      color: #23314d;
+    }
+    h4 {
+      font-size: 17px;
+      margin: 26px 0 8px;
+    }
+    p, li {
+      font-size: 16px;
+      color: #2b3343;
+    }
+    p { margin: 10px 0; }
+    ul { padding-left: 1.2rem; }
+    li { margin: 7px 0; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    code {
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: .92em;
+    }
+    pre {
+      overflow: auto;
+      background: #fff9ec;
+      color: #202838;
+      border: 1px solid #d8ccb8;
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: inset 4px 0 0 var(--accent);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    pre code {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    blockquote {
+      margin: 24px 0;
+      padding: 14px 18px;
+      border-left: 4px solid var(--accent);
+      background: #eef4ee;
+      color: #344033;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0 26px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+      font-size: 14px;
+    }
+    th {
+      background: #e7e0cf;
+      color: #26324a;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .topbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--paper);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 750;
+      font-size: 14px;
+    }
+    .primary { background: var(--accent); border-color: var(--accent); color: white; }
+    .toc-title {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 850;
+      color: #273247;
+    }
+    .toc a {
+      display: block;
+      padding: 7px 0;
+      color: #465064;
+      text-decoration: none;
+      font-size: 14px;
+      line-height: 1.45;
+      border-bottom: 1px solid rgba(23,32,51,.08);
+    }
+    .toc a.level-3 { padding-left: 14px; font-size: 13px; color: #626b78; }
+    .meta {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) {
+      .shell { display: block; }
+      aside { position: relative; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      main { padding: 34px 20px 70px; }
+      .toc { columns: 1; }
+      table { min-width: 640px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <p class="toc-title">目录</p>
+      <nav class="toc">
+        <a class="level-2" href="#今日结论">今日结论</a>
+        <a class="level-2" href="#今日组织机制信号">今日组织机制信号</a>
+        <a class="level-2" href="#传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</a>
+        <a class="level-2" href="#高价值变化卡片">高价值变化卡片</a>
+        <a class="level-3" href="#nvidia-风险升级与下游通知如何接续">NVIDIA｜风险升级与下游通知如何接续</a>
+        <a class="level-3" href="#openai-与-anthropic-共同风险披露与各自的内部迁移">OpenAI 与 Anthropic｜共同风险披露与各自的内部迁移</a>
+        <a class="level-3" href="#腾讯-部门预算与员工模型选择">腾讯｜部门预算与员工模型选择</a>
+        <a class="level-2" href="#不是新闻而是机制">不是新闻而是机制</a>
+        <a class="level-2" href="#组织情报结论卡">组织情报结论卡</a>
+        <a class="level-2" href="#证据链与可信度">证据链与可信度</a>
+        <a class="level-2" href="#去伪存真记录">去伪存真记录</a>
+        <a class="level-2" href="#渠道索引补充">渠道索引补充</a>
+        <a class="level-2" href="#观察池-待核验池">观察池／待核验池</a>
+        <a class="level-2" href="#公开知识库入库判断">公开知识库入库判断</a>
+      </nav>
+    </aside>
+    <main>
+      <div class="topbar">
+        <a class="btn primary" href="../index.html">返回研究源</a>
+        <a class="btn" href="./2026-12-08.md">查看 Markdown 原文</a>
+      </div>
+      <p class="eyebrow">Daily Scan</p>
+      <h1>组织情报信息｜2026-12-08</h1>
+      <p class="meta">本页面由本地 Markdown 自动渲染生成，仍保留原始 md 文件作为知识库源文档。</p>
+      <article>
+        <ul>
+<li><strong>扫描窗口（北京时间）</strong>：2026-12-07 08:32:29 至 2026-12-08 08:32:19，接续上一期扫描终点。缺失自然日 0 天。72 小时补漏起点为 2026-12-05 08:32:19。</li>
+<li><strong>证据口径</strong>：A/B/C 表示来源质量，L0–L4 表示互证与入库等级。变化卡中的 L1、L2、L3 标明事实、机制判断与组织判断三个叙述层次；每张卡另行标注其证据达到的等级。</li>
+</ul>
+<h2 id="今日结论">今日结论</h2>
+<ul>
+<li><strong>严格窗口新增 1 条证据升级，核实的新机制实施为 0。</strong> NVIDIA 国会证词公开后，出口限制信息传递的缺口有了更具体的证据。证词、公司监管申报与独立报道支持一条窄范围结论：既有的披露、风险升级和下游通知存在不同层面的断点。整改效果、决策时长和实际风险变化仍未知。A+A+B／L3，高置信度，核心结论。<a href="https://foreignaffairs.house.gov/news/press-releases/chairmen-mast-and-moolenaar-release-complete-transcript-of-tim-teter-transcribed-interview">众议院公开证词</a> · <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000095/q3fy27nt10-q.htm">SEC 申报</a> · <a href="https://apnews.com/article/61bd6158b61db4a93d3865bf7333578f">美联社</a></li>
+<li><strong>72 小时补漏补入 1 条 L2 事实观察。</strong> OpenAI 和 Anthropic 发布共同披露与各自加快内部迁移的声明。腾讯补充两家原创媒体核实，仍沿用前期已披露决定，实际执行待核。固定样本没有达到门槛的新绩效、晋升、职级或薪酬制度事实。<a href="https://openai.com/index/joint-statement-recent-advances-cryptography/">OpenAI</a> · <a href="https://www.anthropic.com/news/joint-statement-cryptography">Anthropic</a> · <a href="https://apnews.com/article/bd8ee8d5cfe695f147b2acd85f62b592">美联社</a> · <a href="https://m.sfccn.com/2026/12-5/1OMDE0MDdfMjMyODQ1OQ.html">21 世纪经济报道</a> · <a href="https://www.thepaper.cn/newsDetail_forward_34632767">澎湃新闻</a></li>
+</ul>
+<h2 id="今日组织机制信号">今日组织机制信号</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>信号</th>
+<th>可观察到的变化</th>
+<th>证据与阅读价值</th>
+</tr></thead><tbody>
+<tr>
+<td>NVIDIA 风险升级与下游通知</td>
+<td>证词首次完整公开，揭示对代工合作伙伴的通知缺少自动触发。早先监管申报另行确认公司内部披露与举报升级有缺陷</td>
+<td>严格窗证据升级，A+A+B／L3，仅覆盖既有断点，高，核心结论</td>
+</tr>
+<tr>
+<td>OpenAI 与 Anthropic 共同风险披露</td>
+<td>两家分别通报政府、协调公开，并分别披露加快内部工程迁移的计划</td>
+<td>72 小时补漏，A+B／L2，高，持续观察</td>
+</tr>
+<tr>
+<td>腾讯 AI 工具用量治理</td>
+<td>取消外部模型用量比例限制到了原定生效日。部门按实际需求在总预算内分配的口径获补充核实</td>
+<td>既有决定，B／L2，中，持续观察</td>
+</tr>
+</tbody></table></div>
+<h2 id="传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</h2>
+<ul>
+<li><strong>国内传统科技。</strong> 腾讯有前期工具预算试点回滚的补充核实，严格窗口内未找到独立执行回执。字节剪映系的早前任职与业务归属调整获另一家媒体核实，但两篇报道都早于本轮补漏起点，且模型技术线汇报关系仍未获独立确认。其余固定名单未发现可纳入严格窗口的 L2 新机制事实。<a href="https://m.sfccn.com/2026/12-5/1OMDE0MDdfMjMyODQ1OQ.html">21 世纪经济报道</a> · <a href="https://www.thepaper.cn/newsDetail_forward_34632767">澎湃新闻</a> · <a href="https://www.36kr.com/p/4094470921847554">36 氪</a> · <a href="https://companies.caixin.com/2026-12-04/102511900.html">财新</a></li>
+<li><strong>海外传统科技。</strong> NVIDIA 是严格窗口内唯一达到 L2 及以上的证据增量。Amazon 个别岗位调整到达此前备案的拟生效日期，未见单独的新决定。其他固定名单的命中主要为产品消息、既有事件与时点不明的转载。<a href="https://foreignaffairs.house.gov/news/press-releases/chairmen-mast-and-moolenaar-release-complete-transcript-of-tim-teter-transcribed-interview">美国众议院</a> · <a href="https://fortress.wa.gov/esd/file/WARN/Public/DownloadFile.aspx?download=1&amp;file=0fde3d45-7ede-4123-af1d-bedf4d6152c3.pdf">华盛顿州 WARN 通告</a></li>
+<li><strong>国内 AI 原生。</strong> DeepSeek、Kimi、智谱、MiniMax 等固定名单未找到可互证的窗口内新制度。静态招聘页可观察岗位职责，首次招聘时点、到岗和实际汇报关系缺乏依据。MiniMax 的 10x Team 属于 5 月已公开机制。<a href="https://m.ithome.com/html/949029.htm">IT之家旧报道</a></li>
+<li><strong>海外 AI 原生。</strong> OpenAI 与 Anthropic 的披露协调有补漏证据。Anthropic 的具体岗位进入观察池。Character.AI 仍处资产出售法院程序，案卷所示排期开具于 72 小时起点之前，截至截稿未找到法院批准、交割或数据移交记录。<a href="https://openai.com/index/joint-statement-recent-advances-cryptography/">OpenAI 声明</a> · <a href="https://www.anthropic.com/news/joint-statement-cryptography">Anthropic 声明</a> · <a href="https://www.courtlistener.com/docket/74951888/character-technologies-inc/">Character.AI 案卷</a></li>
+</ul>
+<h2 id="高价值变化卡片">高价值变化卡片</h2>
+<h3 id="nvidia-风险升级与下游通知如何接续">NVIDIA｜风险升级与下游通知如何接续</h3>
+<ul>
+<li><strong>L1 事实。</strong> 美国众议院两个委员会于当地 12 月 7 日公开总法律顾问 12 月 2 日的宣誓访谈。证词显示，客户进入限制销售名单后，整机厂商（OEM）没有自动通知，部分关联实体的通知情况也不确定。历史基线是公司 12 月 4 日提交的 SEC 申报，折算北京时间为 12 月 5 日 05:45，早于本轮补漏窗口。公司确认高管潜在利益冲突的披露、向披露委员会及财务职能传递信息、以及举报事项的升级控制存在缺陷。公司同时表示，已识别的缺陷未使既往财务报表发生错报。<a href="https://foreignaffairs.house.gov/news/press-releases/chairmen-mast-and-moolenaar-release-complete-transcript-of-tim-teter-transcribed-interview">众议院公开证词</a> · <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000095/0001045810-26-000095-index.html">SEC 文件索引</a> · <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000095/q3fy27nt10-q.htm">公司申报正文</a></li>
+<li><strong>L2 机制判断。</strong> 出口限制名单需要传到下游渠道，员工举报和重大披露事项需要传到有复核权的内部职能。公开材料分别暴露了两条流程的断点。手工判断和信息追补可能增加法务、销售渠道、财务与董事会监督之间的协作成本，风险确认及对外披露也可能因此拉长。已观察到的经营节奏影响限于公司延后提交当季报告，未见渠道停供、处理时长或管理跨度的可比数据。<a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000095/q3fy27nt10-q.htm">公司申报正文</a></li>
+<li><strong>L3 组织判断。</strong> 既有治理断点本身达到窄范围 L3。这里的效率变量是信息能否及时到达有裁决权或复核权的节点，及后续能否确认接收和处置。公司申报与证词覆盖不同环节，不能视为同一故障的两次测量。美联社独立核读同一证词，提高了引用可靠性，仍只有一份证词。A+A+B／L3，高，核心结论，公开镜像仅收录治理要点。<a href="https://foreignaffairs.house.gov/news/press-releases/chairmen-mast-and-moolenaar-release-complete-transcript-of-tim-teter-transcribed-interview">众议院</a> · <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000095/q3fy27nt10-q.htm">SEC</a> · <a href="https://apnews.com/article/61bd6158b61db4a93d3865bf7333578f">美联社</a></li>
+<li><strong>反向解释、适用边界与待验证问题。</strong> 证词列举的操作场景可能受既有客户或交易范围限制。外部调查与延报也会改变管理注意力和披露节奏。现有证据不支持对所有出口流程、违法责任或整改成效作判断。补救后的通知覆盖率、确认回执、独立合规职权和升级时长有何可比证据？</li>
+</ul>
+<h3 id="openai-与-anthropic-共同风险披露与各自的内部迁移">OpenAI 与 Anthropic｜共同风险披露与各自的内部迁移</h3>
+<ul>
+<li><strong>L1 事实。</strong> 两家公司于当地 12 月 5 日发布同一份联合声明。两家各自向政府通报研究结果，并与政府协调公开范围和时点，各自披露将内部后量子加密迁移提前到 2027 年上半年，关键系统更早。美联社在北京时间 12 月 6 日报道。与 12 月 2 日八家公司支持共同标准的声明相比，本次材料增加了两家公司各自的内部迁移意向。<a href="https://openai.com/index/joint-statement-recent-advances-cryptography/">OpenAI 本次声明</a> · <a href="https://www.anthropic.com/news/joint-statement-cryptography">Anthropic 本次声明</a> · <a href="https://openai.com/index/joint-statement-post-quantum-cryptography/">12 月 2 日基线</a> · <a href="https://apnews.com/article/bd8ee8d5cfe695f147b2acd85f62b592">美联社</a></li>
+<li><strong>L2 机制判断。</strong> 对外披露体现跨公司及政府之间的协作接口，内部迁移仍按各公司自己的系统范围执行。共同的风险信息可能减少重复沟通。任何提前迁移也可能挤压工程资源，增加安全、基础设施和产品团队之间的协调。报道未提供同口径的人力、成本或交付数据。</li>
+<li><strong>L3 组织判断。</strong> 公开证据达到 L2，支持披露协调与承诺时点，尚无跨公司常态决策机制、内部权责重划或实现效率的 L3 结论。两家公司同文发布按一条声明计。A+B／L2，高，持续观察，公开镜像保留事实与来源。</li>
+<li><strong>反向解释、适用边界与待验证问题。</strong> 可能是一次性敏感事项的风险沟通，应对窗口短于长期协作周期。公司是否有公开的迁移验收结果、适用系统范围和各职能决策权变更？</li>
+</ul>
+<h3 id="腾讯-部门预算与员工模型选择">腾讯｜部门预算与员工模型选择</h3>
+<ul>
+<li><strong>L1 事实。</strong> 12 月 4 日已有媒体公开腾讯暂停按岗位限制模型类别的试点。12 月 5 日，两家原创报道分别向知情人士核实，并引述同一内部通知，补充了员工场景反馈、HR 项目组和按部门预算分配的口径。12 月 7 日为先前通知中的取消比例限制生效日期，截稿时仍缺实际执行回执。<a href="https://www.ithome.com/1/037/284.htm">早期公开报道</a> · <a href="https://m.sfccn.com/2026/12-5/1OMDE0MDdfMjMyODQ1OQ.html">21 世纪经济报道</a> · <a href="https://www.thepaper.cn/newsDetail_forward_34632767">澎湃新闻</a></li>
+<li><strong>L2 机制判断。</strong> 从总部按岗位设定模型比例，转向总部管理总预算、部门按工作场景分配。公司仍鼓励内部模型使用。媒体核实支持本次试点纠偏，限制更贴近任务可能减少工具不适配，预算分配给部门也可能增加经理裁量和部门差异。</li>
+<li><strong>L3 组织判断。</strong> 当前独立核实集中在同一份通知所述的宣布动作，已执行的范围和持续影响不足以构成 L3。B／L2，中，持续观察，公开镜像保留已公开的试点事实。</li>
+<li><strong>反向解释、适用边界与待验证问题。</strong> 调整也可能源于一次性员工反馈或试点阻力，部门预算边界仍可能带来隐性限制。部门之间的额度、例外申请、任务等待、返工和实际体验如何变化？</li>
+</ul>
+<h2 id="不是新闻而是机制">不是新闻而是机制</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>观察对象</th>
+<th>机制</th>
+<th>解释限度</th>
+</tr></thead><tbody>
+<tr>
+<td>公开证词与监管申报</td>
+<td>风险信息穿过职能和外部合作方时，需要明确触发条件与知情范围</td>
+<td>现有材料只支持部分控制断点，无法量化整改收益</td>
+</tr>
+<tr>
+<td>联合声明中的内部承诺</td>
+<td>对外协调披露与对内分配工程资源是两类活动</td>
+<td>目前能看到承诺时间及范围，资源到位和完成度待核</td>
+</tr>
+<tr>
+<td>员工 AI 工具预算</td>
+<td>把具体模型分配交给更接近工作场景的部门，成本总量仍由中心管理</td>
+<td>真实选择权还取决于部门的分配方式和例外渠道</td>
+</tr>
+</tbody></table></div>
+<h2 id="组织情报结论卡">组织情报结论卡</h2>
+<p><strong>组织响应速度取决于风险信息在哪个环节获得明确的接收者和复核权。</strong> NVIDIA 的具体案例中，证词显示了渠道通知的断点，监管申报确认了内部升级控制的缺陷；证据支持已披露环节存在风险信息传递问题。是否缩短决策时间、减少跨部门返工，仍需整改前后的同口径记录。本次没有形成集团层面的效率优劣判断，也没有达到 L4 的组织方法。<a href="https://foreignaffairs.house.gov/news/press-releases/chairmen-mast-and-moolenaar-release-complete-transcript-of-tim-teter-transcribed-interview">众议院公开证词</a> · <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000095/q3fy27nt10-q.htm">SEC 申报</a></p>
+<h2 id="证据链与可信度">证据链与可信度</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>项目</th>
+<th>事实验证</th>
+<th>机制验证</th>
+<th>趋势验证</th>
+</tr></thead><tbody>
+<tr>
+<td>NVIDIA</td>
+<td>国会发布、SEC 法定申报、美联社核读</td>
+<td>证词覆盖对外通知，SEC 覆盖内部披露与升级。窄判断 L3，高</td>
+<td>未见整改运行或同业可比数据</td>
+</tr>
+<tr>
+<td>OpenAI 与 Anthropic</td>
+<td>双平台同文，美联社核对</td>
+<td>12 月 2 日标准声明与 12 月 5 日通报及加快迁移计划有明确差异。事实观察 L2，高</td>
+<td>未见常设机制或实际完成度</td>
+</tr>
+<tr>
+<td>腾讯</td>
+<td>两家原创核实同一通知</td>
+<td>初始岗位比例与后续部门预算口径可比较。已宣布决定 L2，中</td>
+<td>未见稳定生效、适用范围和组织效率数据</td>
+</tr>
+<tr>
+<td>Anthropic 招聘</td>
+<td>官方 ATS、岗位 ID 与公开时间</td>
+<td>职责设计可以阅读，实际职权与到岗未知。观察 L1，中</td>
+<td>存在重发、地点复制和时间刷新偏差</td>
+</tr>
+</tbody></table></div>
+<h2 id="去伪存真记录">去伪存真记录</h2>
+<ul>
+<li>核对 NVIDIA 证词公开日、访谈日与 SEC 文件接收时刻。与现有调查有关的未公开监管条件追溯到 2020 年收购审批。SEC 申报中的重大缺陷与既往报表错报是两个证据命题。<a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000095/0001045810-26-000095-index.html">SEC 文件索引</a> · <a href="https://apnews.com/article/61bd6158b61db4a93d3865bf7333578f">美联社</a></li>
+<li>回看 12 月 2 日标准声明及前期日报。两家公司后来增加的内部迁移承诺计入补漏，八家公司表态不重复计数。<a href="https://openai.com/index/joint-statement-post-quantum-cryptography/">12 月 2 日原文</a> · <a href="https://openai.com/index/joint-statement-recent-advances-cryptography/">12 月 5 日原文</a></li>
+<li>核对腾讯公告发布和原定生效时间。Amazon WARN 为此前通知的预计人员分离日期。Character.AI 案卷已更改原定听证日期，当前法院程序不代表批准或交割。<a href="https://www.thepaper.cn/newsDetail_forward_34632767">澎湃新闻</a> · <a href="https://fortress.wa.gov/esd/file/WARN/Public/DownloadFile.aspx?download=1&amp;file=0fde3d45-7ede-4123-af1d-bedf4d6152c3.pdf">华盛顿州通告</a> · <a href="https://www.courtlistener.com/docket/74951888/character-technologies-inc/">Character.AI 案卷</a></li>
+<li>以历史岗位 ID、既有网页索引和发布字段排除 OpenAI 算力岗刷新、SpaceX/xAI 跨地点岗位复制及 Replit 联邦业务岗重复命中。时间缺失、未能访问的岗位板和索引延迟均限制发现率。</li>
+</ul>
+<h2 id="渠道索引补充">渠道索引补充</h2>
+<ul>
+<li><strong>监管与政府原始记录。</strong> SEC 申报及接收时间、国会证词及公开时间、州 WARN 公告、法院案卷命令。<a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000095/0001045810-26-000095-index.html">SEC</a> · <a href="https://foreignaffairs.house.gov/news/press-releases/chairmen-mast-and-moolenaar-release-complete-transcript-of-tim-teter-transcribed-interview">美国众议院</a> · <a href="https://fortress.wa.gov/esd/file/WARN/Public/DownloadFile.aspx?download=1&amp;file=0fde3d45-7ede-4123-af1d-bedf4d6152c3.pdf">华盛顿州通告</a> · <a href="https://www.courtlistener.com/docket/74951888/character-technologies-inc/">CourtListener</a></li>
+<li><strong>招聘与职责观察。</strong> 公司招聘页按岗位 ID 留痕，首发和更新时间分开。国内治理与人事口径优先保留原创报道和独立核实路径。<a href="https://job-boards.greenhouse.io/anthropic">Anthropic 招聘板</a> · <a href="https://m.sfccn.com/2026/12-5/1OMDE0MDdfMjMyODQ1OQ.html">21 世纪经济报道</a> · <a href="https://companies.caixin.com/2026-12-04/102511900.html">财新</a></li>
+</ul>
+<h2 id="观察池-待核验池">观察池／待核验池</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>观察</th>
+<th>证据与阅读价值</th>
+<th>待验证问题</th>
+</tr></thead><tbody>
+<tr>
+<td>Anthropic 的 Finetuning 产品工程与 Visual Safety 研究工程</td>
+<td>A／L1，中，持续观察。招聘描述分别连接产品、运行环境与研究，以及安全评估、训练与发布接口</td>
+<td>这些岗位有无到岗，产品发布审查和跨职能裁决权如何安排？<a href="https://job-boards.greenhouse.io/anthropic/jobs/5503755008">Finetuning 岗</a> · <a href="https://job-boards.greenhouse.io/anthropic/jobs/5503602008">Visual Safety 岗</a></td>
+</tr>
+<tr>
+<td>Anthropic 的机器人安全与教育应用架构</td>
+<td>A／L1，中，持续观察。书面职责分别覆盖机器人项目安全、既有 Beneficial Deployments 团队的教育应用</td>
+<td>安全是否进入采购决策，教育岗位是否改变既有交付分工？<a href="https://job-boards.greenhouse.io/anthropic/jobs/5502405008">机器人安全岗</a> · <a href="https://job-boards.greenhouse.io/anthropic/jobs/5502942008">教育应用架构岗</a></td>
+</tr>
+<tr>
+<td>Anthropic Safeguards Enforcement 职责划分</td>
+<td>A／L1，中，持续观察。72 小时补漏，三份招聘描述分别涉及真实性与完整性、选举、儿童安全评估</td>
+<td>职责拆分后如何在自动识别、人工复核和升级之间交接，是否已有在岗团队和处理记录？<a href="https://job-boards.greenhouse.io/anthropic/jobs/5503211008">完整性岗</a> · <a href="https://job-boards.greenhouse.io/anthropic/jobs/5503213008">选举岗</a> · <a href="https://job-boards.greenhouse.io/anthropic/jobs/5498587008">儿童安全评估岗</a></td>
+</tr>
+<tr>
+<td>Character.AI 的数据资产边界</td>
+<td>A+B／L2，中，持续观察。历史程序状态</td>
+<td>书面批准令、交割、数据范围及隔离结果是否出现？<a href="https://blog.character.ai/character-ai-announces-successful-completion-of-section-363-sales-auction/">公司公告</a> · <a href="https://www.courtlistener.com/docket/74951888/character-technologies-inc/">法院案卷</a></td>
+</tr>
+<tr>
+<td>字节剪映系模型技术线</td>
+<td>B／L1，低，持续观察。历史报道中的单源细节</td>
+<td>模型技术线汇报、产品优先级与预算归属能否独立核实？<a href="https://www.36kr.com/p/4094470921847554">36 氪</a> · <a href="https://companies.caixin.com/2026-12-04/102511900.html">财新</a></td>
+</tr>
+<tr>
+<td>Amazon 已公告的拟人员分离</td>
+<td>A／L1，中，背景参考</td>
+<td>备案范围内的执行回执是否公开？涉及的岗位与业务边界是否改变？<a href="https://fortress.wa.gov/esd/file/WARN/Public/DownloadFile.aspx?download=1&amp;file=0fde3d45-7ede-4123-af1d-bedf4d6152c3.pdf">华盛顿州通告</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="公开知识库入库判断">公开知识库入库判断</h2>
+<p>NVIDIA 的治理断点可作为 L3 窄范围主题结论及公开来源索引。OpenAI 与 Anthropic 公共披露协调及腾讯已宣布的试点调整保留为 L2 事实观察。招聘职责留在观察池。日内未见足够证据沉淀组织效率、AI 替岗、管理跨度或可迁移方法。</p>
+      </article>
+    </main>
+  </div>
+</body>
+</html>
