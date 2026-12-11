@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>组织情报信息</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f1;
+      --paper: #fffdf8;
+      --ink: #172033;
+      --muted: #697181;
+      --line: #ded8c9;
+      --soft: #ece6d7;
+      --accent: #1f6f68;
+      --accent-2: #b45a34;
+      --code: #f1eee6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.75;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 22px;
+      border-right: 1px solid var(--line);
+      background: #ebe5d7;
+      overflow: auto;
+    }
+    main {
+      max-width: 1040px;
+      width: 100%;
+      padding: 56px 56px 90px;
+    }
+    .eyebrow {
+      color: var(--accent-2);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+    h1 {
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.12;
+      margin: 0 0 18px;
+      letter-spacing: 0;
+    }
+    h2 {
+      font-size: 26px;
+      line-height: 1.32;
+      margin: 48px 0 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    h3 {
+      font-size: 20px;
+      margin: 34px 0 10px;
+      color: #23314d;
+    }
+    h4 {
+      font-size: 17px;
+      margin: 26px 0 8px;
+    }
+    p, li {
+      font-size: 16px;
+      color: #2b3343;
+    }
+    p { margin: 10px 0; }
+    ul { padding-left: 1.2rem; }
+    li { margin: 7px 0; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    code {
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: .92em;
+    }
+    pre {
+      overflow: auto;
+      background: #fff9ec;
+      color: #202838;
+      border: 1px solid #d8ccb8;
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: inset 4px 0 0 var(--accent);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    pre code {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    blockquote {
+      margin: 24px 0;
+      padding: 14px 18px;
+      border-left: 4px solid var(--accent);
+      background: #eef4ee;
+      color: #344033;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0 26px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+      font-size: 14px;
+    }
+    th {
+      background: #e7e0cf;
+      color: #26324a;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .topbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--paper);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 750;
+      font-size: 14px;
+    }
+    .primary { background: var(--accent); border-color: var(--accent); color: white; }
+    .toc-title {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 850;
+      color: #273247;
+    }
+    .toc a {
+      display: block;
+      padding: 7px 0;
+      color: #465064;
+      text-decoration: none;
+      font-size: 14px;
+      line-height: 1.45;
+      border-bottom: 1px solid rgba(23,32,51,.08);
+    }
+    .toc a.level-3 { padding-left: 14px; font-size: 13px; color: #626b78; }
+    .meta {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) {
+      .shell { display: block; }
+      aside { position: relative; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      main { padding: 34px 20px 70px; }
+      .toc { columns: 1; }
+      table { min-width: 640px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <p class="toc-title">目录</p>
+      <nav class="toc">
+        <a class="level-2" href="#今日结论">今日结论</a>
+        <a class="level-2" href="#今日组织机制信号">今日组织机制信号</a>
+        <a class="level-2" href="#传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</a>
+        <a class="level-2" href="#高价值变化卡片">高价值变化卡片</a>
+        <a class="level-3" href="#nvidia-把部分渠道的持续合规嵌入交付合同">NVIDIA｜把部分渠道的持续合规嵌入交付合同</a>
+        <a class="level-3" href="#black-forest-labs-把外部合作变成负责工厂部署的事业部">Black Forest Labs｜把外部合作变成负责工厂部署的事业部</a>
+        <a class="level-3" href="#magic-longrun-将对齐研究列为主体方向">Magic／Longrun｜将对齐研究列为主体方向</a>
+        <a class="level-2" href="#不是新闻而是机制">不是新闻而是机制</a>
+        <a class="level-2" href="#组织情报结论卡">组织情报结论卡</a>
+        <a class="level-2" href="#证据链与可信度">证据链与可信度</a>
+        <a class="level-2" href="#去伪存真记录">去伪存真记录</a>
+        <a class="level-2" href="#渠道索引补充">渠道索引补充</a>
+        <a class="level-2" href="#观察池-待核验池">观察池／待核验池</a>
+        <a class="level-2" href="#公开知识库入库判断">公开知识库入库判断</a>
+      </nav>
+    </aside>
+    <main>
+      <div class="topbar">
+        <a class="btn primary" href="../index.html">返回研究源</a>
+        <a class="btn" href="./2026-12-11.md">查看 Markdown 原文</a>
+      </div>
+      <p class="eyebrow">Daily Scan</p>
+      <h1>组织情报信息｜2026-12-11</h1>
+      <p class="meta">本页面由本地 Markdown 自动渲染生成，仍保留原始 md 文件作为知识库源文档。</p>
+      <article>
+        <ul>
+<li><strong>扫描窗口（北京时间）</strong>：2026-12-10 08:26:34 至 2026-12-11 08:33:44，接续上期扫描终点。两期间缺失自然日 0 天。事件或公开证据以本窗口为准，历史材料仅作基线；未以检索或转载日期替代事件日期。</li>
+<li><strong>证据口径</strong>：A–E 是来源质量，L0–L4 是入库等级。卡片内 L1、L2、L3 分别表示事实、机制判断与组织判断的叙述层次，不等同于证据等级。</li>
+</ul>
+<h2 id="今日结论">今日结论</h2>
+<ul>
+<li><strong>NVIDIA 拟把合规责任延伸到部分设备的使用期。</strong> 12 月 10 日美国当地时间披露的陈述稿提出，面向区域云服务商的新一代系统由 NVIDIA 保留所有权，并辅以持续核验与终端用户披露。相较上期 10-Q 所述内部整改，此次增量是拟改变对外交易与监督关系；尚未看到签订合同或运行结果。A+B／L2，高置信度，持续观察，仅限方案披露。<a href="https://punchbowl.news/wp-content/uploads/2026.12.10-Statement-of-Jensen-Huang.pdf">陈述稿</a> · <a href="https://www.devdiscourse.com/article/international/4019647-huang-tells-lawmakers-nvidia-to-tighten-controls-on-chinas-access-to-ai-chips">路透社报道</a> · <a href="https://www.axios.com/2026/12/10/nvidia-jensen-huang-congress-chip-diversion">Axios</a></li>
+<li><strong>两家名单外 AI 公司披露了不同的组织安排。</strong> Black Forest Labs 对外宣布把已有合作的机器人团队纳入专门事业部，承接工厂部署；Magic 则公开转向专门的对齐研究，并在 Longrun 以岗位和董事会安排体现这一方向。二者均可核实方案和公开动作，不足以判定交付更快、整合已稳定或安全已经改善。A+B／L2，高置信度，持续观察，仅限各自披露及可见动作。<a href="https://bfl.ai/blog/black-forest-labs-acquires-mimic-robotics">Black Forest Labs</a> · <a href="https://www.wired.com/story/black-forest-labs-acquires-mimic-robotics/">WIRED 采访</a> · <a href="https://www.ericsteinberger.org/alignment-pivot">Magic 创始人披露</a> · <a href="https://longrun.com/careers">Longrun 招聘</a></li>
+<li><strong>固定名单暂未核实面向一般员工的新绩效、晋升或职级制度，也没有达 L3 的运行证据。</strong> 字节、阿里当天解读继续围绕前期调整，未提供预算、绩效校准或冲突裁决的独立执行证据。<a href="https://www.21jingji.com/article/20261210/herald/66a0ad6d42e7e24a532b395c2c55224d.html">21 世纪经济报道</a></li>
+</ul>
+<h2 id="今日组织机制信号">今日组织机制信号</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>对象</th>
+<th>本窗口增量</th>
+<th>证据与阅读价值</th>
+</tr></thead><tbody>
+<tr>
+<td>NVIDIA</td>
+<td>对指定云渠道提出全使用期产权和核验接口；不是新任命或旧整改重发</td>
+<td>A+B／L2，高，持续观察：公开设计</td>
+</tr>
+<tr>
+<td>Black Forest Labs／mimic</td>
+<td>公司侧完整公开专门事业部及工厂交付边界；律师侧日期早于窗口</td>
+<td>A+B／L2，高，持续观察：公开组织安排</td>
+</tr>
+<tr>
+<td>Magic／Longrun</td>
+<td>公开转向对齐研究，披露董事会变化，出现对应招聘职责</td>
+<td>A+B／L2，高，持续观察：公开转向及岗位方向；不覆盖持续成效</td>
+</tr>
+<tr>
+<td>ElevenLabs／迪拜数字经济商会</td>
+<td>双渠道确认签署备忘录，拟由本地机构同步组织培训、认证与辅导</td>
+<td>A+B／L2，中，持续观察：签署事实</td>
+</tr>
+</tbody></table></div>
+<h2 id="传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</h2>
+<ul>
+<li><strong>国内传统科技。</strong> 字节、阿里的后续比较文章未补齐权责执行证据。腾讯既有 AI 用量规则与旧人事消息不重复计数。腾讯、阿里、字节、美团、百度、京东、快手、小米、华为、网易、拼多多、蚂蚁、飞书/火山、B 站、滴滴、携程的公开检索未形成达到 L3 的新增组织设计结论。</li>
+<li><strong>海外传统科技。</strong> NVIDIA 是本期最明确的渠道治理设计增量，内部合规官到岗未核实。Amazon、Google、Meta、Microsoft、Apple、Netflix、Salesforce、Adobe、Shopify、Atlassian、GitLab、Stripe、Canva、Zapier 的命中以旧人事、产品功能和客户案例为主，不能从新闻索引更新推断新机制。Google 开放办公智能体及第三方模型属于产品范围，不构成 Google 内部重组证据。</li>
+<li><strong>国内 AI 原生。</strong> DeepSeek 的拟上市进展来自具名媒体的匿名知情人报道，未见该报道所述计划获得公司确认，不能用于推断员工股权、晋升或董事会权力。Kimi、智谱、MiniMax、百川、阶跃、零一万物、商汤、面壁、昆仑、秘塔、无问芯穹、硅基流动的命中以旧招聘、融资、模型发布为主。<a href="https://www.fidelity.com/news/article/default/202612100411RTRSNEWSCOMBINED_KBN3XF12E-OUSBS_1">路透社报道</a></li>
+<li><strong>海外 AI 原生。</strong> ElevenLabs 新增一项区域伙伴协作事实，不能外推到内部人员或交付成效。Character.AI 案卷续查列入观察池。Anthropic 工作论文与人物特写提供研究背景，未独立验证新制度或本期内部分工变更。OpenAI 及其他固定名单的招聘和产品信号不等于到岗或改变组织权限；Black Forest Labs 与 Magic 是名单外邻近样本。<a href="https://www.anthropic.com/research/working-papers/2026-04/recursive-self-improvement-and-the-pace-of-ai-progress.pdf">Anthropic 工作论文</a> · <a href="https://time.com/article/2026/12/10/person-of-the-year-2026-dario-amodei/">TIME 特写</a></li>
+</ul>
+<h2 id="高价值变化卡片">高价值变化卡片</h2>
+<h3 id="nvidia-把部分渠道的持续合规嵌入交付合同">NVIDIA｜把部分渠道的持续合规嵌入交付合同</h3>
+<ul>
+<li><strong>L1 事实。</strong> 12 月 10 日美国当地时间，NVIDIA CEO 的众议院闭门会议陈述稿公开流传；Axios 19:17 UTC 报道，路透社另行核读。稿件拟针对区域云服务商提供整套 Vera Rubin 系统并保留设备所有权，以现场检查、设备核验工具和终端用户披露配套。CEO 表达了即日起拟按此框架提供新一代系统；未见首份实施合同。上期 10-Q 与 11 月 30 日公告是内控和合规岗位的基线，不是本次新动作。<a href="https://punchbowl.news/wp-content/uploads/2026.12.10-Statement-of-Jensen-Huang.pdf">陈述稿</a> · <a href="https://www.devdiscourse.com/article/international/4019647-huang-tells-lawmakers-nvidia-to-tighten-controls-on-chinas-access-to-ai-chips">路透社报道</a> · <a href="https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Expanded-National-Security-and-Export-Controls-Compliance-Programs/default.aspx">11 月 30 日公司公告</a></li>
+<li><strong>L2 机制判断。</strong> 由交易时审查延伸到使用期监督，需要销售、供应链、法务和合作方共同维护客户核验与例外升级。可能减少在交付后追溯流向的信息损失，也增加合同审批、现场核查和运营资产管理的负担。企业规模、签单节奏与人员绩效不在证据范围。</li>
+<li><strong>L3 组织判断。</strong> A+B／L2，高，持续观察：限于新增渠道治理设计被公开。两家媒体读到同一陈述稿，不算两套实施数据；历史申报只验证旧基线。适用于所述区域云商和新一代系统，不意味着所有分销商回收产权或合规官已经到岗。</li>
+<li><strong>反向解释与待验证问题。</strong> 可能是调查压力下的重点客户处置，也可能是长期调整。合同是否含实质检查权？供应商和客户仍各自承担哪些合规责任？准入周期、例外处理和实际追踪覆盖率如何变化？公开仅保留设计及来源。</li>
+</ul>
+<h3 id="black-forest-labs-把外部合作变成负责工厂部署的事业部">Black Forest Labs｜把外部合作变成负责工厂部署的事业部</h3>
+<ul>
+<li><strong>L1 事实。</strong> 12 月 10 日，公司公告收购 mimic Robotics，并称团队将作为独立的机器人事业部运行，与创意和数字内容业务并列。此前 7 月两家公司已做联合模型和工厂场景测试。标的交易顾问页面标注 12 月 4 日；未取得签约与法律交割分别发生的时刻，本轮只计 12 月 10 日公司和独立媒体补充披露，不把交易行为强记为当天。新事业部计划为制造客户提供整套部署，同时保留向第三方机器人厂商供给模型的方式。<a href="https://bfl.ai/blog/black-forest-labs-acquires-mimic-robotics">公司公告</a> · <a href="https://bfl.ai/blog/flux-3-mimic">7 月合作基线</a> · <a href="https://www.wengervieli.ch/en-us/news/deal-wenger-vieli-advised-mimic-robotics-on-its-sale-to-black-forest-labs">标的交易顾问</a> · <a href="https://www.wired.com/story/black-forest-labs-acquires-mimic-robotics/">WIRED 独立采访</a></li>
+<li><strong>L2 机制判断。</strong> 从外部工程伙伴协作进入同一企业，改变的是研究、硬件与工厂交付之间的责任归属。联合团队可能缩短现场问题回到研究侧的链条，也会将设备维护、工厂安全和验收责任带入原本以软件模型为主的组织。对第三方开放模型和自营交付并存，亦可能竞争工程资源。</li>
+<li><strong>L3 组织判断。</strong> A+B／L2，高，持续观察：已公开的事业部设置及对外分工得到公司、标的顾问及独立采访核对，历史合作和 <a href="https://bfl.ai/robotics">现有部门页面</a> 补充机制差异。不能据此断言团队已完成并表后的汇报整合或工业部署已扩张。适用边界为需要硬件、现场安全和售后责任的垂直业务。</li>
+<li><strong>反向解释与待验证问题。</strong> 也可能是将既有合作和收购团队重新命名，短期仍独立运作。谁掌握现场数据使用权和发布裁决？从现场故障到修订的时间、维护工时、验收质量及员工操作风险是否有同口径前后对照？公开只保留外部可确认的部门与边界。</li>
+</ul>
+<h3 id="magic-longrun-将对齐研究列为主体方向">Magic／Longrun｜将对齐研究列为主体方向</h3>
+<ul>
+<li><strong>L1 事实。</strong> 12 月 9 日创始人公告标注日期，未见确切首发时分；Business Insider 的直接采访于 12 月 10 日 01:12 UTC（北京时间 09:12）上线，落在窗口。创始人披露转向专门的对齐研究、停止追逐前沿性能并引入新的董事会成员；Longrun 官方招聘列出对齐、评估及基础设施方向。约三分之一裁减来自原始采访，未见可独立核对的基数、名单或去向，因此员工规模细节只进观察。此前 Magic 曾以模型训练能力为公开主题。<a href="https://www.ericsteinberger.org/alignment-pivot">创始人声明</a> · <a href="https://www.businessinsider.com/magic-cuts-staff-valuation-ai-safety-2026-12">Business Insider 原始采访</a> · <a href="https://longrun.com/careers">Longrun 招聘</a></li>
+<li><strong>L2 机制判断。</strong> 从追求模型前沿性能转向以安全研究为主要方向，可能改变算力、人力和同行合作的排序。同时，设备与既有技术收入需要支撑研究，这可能重新引入短期经营压力。岗位文字可见评估与研究工程仍需连接，不代表现有人才配置完成。</li>
+<li><strong>L3 组织判断。</strong> A+B／L2，高，持续观察仅限公开方向调整、董事会安排和对应的招聘设计；创始人陈述与同一人的采访不能证明全部运营事实，岗位可见也只是行为侧证据。不能推导安全效果、巨额融资真实条件、裁减原因或 AI 替岗。</li>
+<li><strong>反向解释与待验证问题。</strong> 除使命驱动外，这也可能是经营压力下收缩模型竞争范围。是否有独立预算、董事会审议规则、公共评估结果及持续的人才配置证据？适用边界是可从既有基础设施获得支撑的独立研究机构，不代表商业模型公司普遍路径。公开只保留转向事实。</li>
+</ul>
+<h2 id="不是新闻而是机制">不是新闻而是机制</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>事件</th>
+<th>责任如何变化</th>
+<th>效率边界</th>
+</tr></thead><tbody>
+<tr>
+<td>NVIDIA 提出保留供应系统产权</td>
+<td>原先交易时的核验向使用期监督延伸</td>
+<td>能见度可能增加，运营与审批负担也可能增加</td>
+</tr>
+<tr>
+<td>Black Forest Labs 披露机器人事业部</td>
+<td>原跨公司协作被归入同一组织边界，单一客户交付接口与第三方供模并存</td>
+<td>现场反馈的速度与安全验收成本都需要验证</td>
+</tr>
+<tr>
+<td>Longrun 专设安全研究方向</td>
+<td>安全研究参与资源分配的方式由支持职能变为主体任务</td>
+<td>招聘改变不等于资源稳定，也不意味着安全效果可测</td>
+</tr>
+</tbody></table></div>
+<h2 id="组织情报结论卡">组织情报结论卡</h2>
+<p><strong>产权、汇报和岗位设计首先说明谁要承担新增责任；不直接说明协调成本变低。</strong> NVIDIA 拟把可持续核验和部分资产责任收回供应方；Black Forest Labs 把原本跨公司的工程合作纳入事业部；Magic 则缩小直接追逐的产品范围，以专门研究方向承接责任。三种设计并不指向同一种组织模式，公开证据仅覆盖各自设计，不构成同一行业趋势。可比指标是跨组织交接次数、复核等待、现场返工、质量和风险事件，以及这些成本落在供应方、员工还是客户。公开材料尚无可比结果。</p>
+<h2 id="证据链与可信度">证据链与可信度</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>对象</th>
+<th>事实和机制验证</th>
+<th>趋势验证</th>
+</tr></thead><tbody>
+<tr>
+<td>NVIDIA</td>
+<td>陈述稿、两家媒体核读与历史申报交集支持方案披露；无伙伴实际执行材料</td>
+<td>拟限定特定客户和代际，不能推广</td>
+</tr>
+<tr>
+<td>Black Forest Labs</td>
+<td>公司、交易顾问、独立采访与旧合作记录支持责任边界叙述</td>
+<td>驻场和售后结果均未证，名单外单点</td>
+</tr>
+<tr>
+<td>Magic</td>
+<td>创始人披露、不同形式的官方岗位与直接采访支持转向，裁减数据无独立台账</td>
+<td>不能从一个机构判定组织效率、安全或替代趋势</td>
+</tr>
+<tr>
+<td>ElevenLabs</td>
+<td>商会与阿联酋通讯社支持签署事实；伙伴共同口径不证明培训运行</td>
+<td>不把伙伴体系意向转为内部组织结论</td>
+</tr>
+</tbody></table></div>
+<h2 id="去伪存真记录">去伪存真记录</h2>
+<ul>
+<li>核对 NVIDIA 的 12 月 3 日参议院公开听证、12 月 9 日 10-Q 与本次 12 月 10 日众议院闭门会议；不同文件回答不同问题。陈述稿里的“即日起”是宣布的范围，不等于已完成首单交付；不记录个人私生活细节。</li>
+<li>反查 BFL 先前合作及标的交易顾问公开日期，剔除“首次进入机器人”与“12 月 10 日必定交割”。通稿分发和企业新闻室不计作两个来源。</li>
+<li>反查 Magic 的裁员数量、拒绝融资与旧业务。裁员和估值报道主要回溯至创始人访谈，不独立互证；招聘只验证职责意图。Anthropic 当天工作论文的估计使用既有研究，不作为本期已测生产力或新任命。</li>
+<li>华为盘古汇报线变更传闻已在 12 月 9 日被公司向媒体否认；窗口内转载不作为新调整或独立互证。字节、阿里的比较报道同样未提供执行回执。<a href="https://www.yicai.com/news/103475079.html">第一财经</a> · <a href="https://m.thepaper.cn/newsDetail_forward_34660597">澎湃新闻</a></li>
+<li>深度报道、同文转载、静态招聘的截止日和发布时间分开。即便岗位页面于当天关闭，也不能倒推出是当天新增。未检出仅表示本次公开覆盖未达到证据门槛。</li>
+</ul>
+<h2 id="渠道索引补充">渠道索引补充</h2>
+<ul>
+<li>持续监管责任：优先配对<a href="https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Expanded-National-Security-and-Export-Controls-Compliance-Programs/default.aspx">企业投资者关系公告</a>、<a href="https://punchbowl.news/wp-content/uploads/2026.12.10-Statement-of-Jensen-Huang.pdf">会议陈述稿</a>与独立报道，分别标明法定披露、公开计划及执行。</li>
+<li>并购与岗位：用<a href="https://www.wengervieli.ch/en-us/news/deal-wenger-vieli-advised-mimic-robotics-on-its-sale-to-black-forest-labs">交易顾问披露</a>核对并购的早期记录，用<a href="https://longrun.com/careers">官方招聘页</a>确认岗位说明，不拿招聘发布日期代替到岗日期。</li>
+</ul>
+<h2 id="观察池-待核验池">观察池／待核验池</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>线索</th>
+<th>证据及阅读价值</th>
+<th>待核验问题</th>
+</tr></thead><tbody>
+<tr>
+<td>Character.AI 资产出售程序</td>
+<td>A+B／L2，中，持续观察。案卷索引记录庭前议程更新。Bloomberg Law 报道庭前会议允许相关证人在出售听证远程作证。未见公开批准令、交割或数据迁移证明</td>
+<td>法庭批准、资产交割、平台接管与数据实际转移是否分别有书面记录？<a href="https://datapacts.com/cases/character-ai/">案卷索引</a> · <a href="https://news.bloomberglaw.com/business-and-practice/disney-tech-chief-will-testify-in-character-ai-sale-hearing">Bloomberg Law</a></td>
+</tr>
+<tr>
+<td>OpenAI 人才运营流程自动化岗位</td>
+<td>A／L1，中，持续观察。官方岗位把删减重复流程、人类判断边界、有限的数据收集和权限控制列入职责；不代表组织已经运行该机制</td>
+<td>员工是否实际少做重复工作？例外裁决、告知与授权、数据访问和保留如何落实？<a href="https://jobs.ashbyhq.com/openai/366523fa-d193-468d-8126-71c207694559">官方岗位</a></td>
+</tr>
+<tr>
+<td>OpenAI 发布实验控制岗位</td>
+<td>A／L1，中，持续观察。岗位描述聚焦共享实验平台、小流量发布与回滚；不能据此确认智能体已接管发布审批</td>
+<td>变更授权、人工复核、回滚责任及故障响应是否有生产记录？<a href="https://jobs.ashbyhq.com/openai/ffabb49d-c6cd-42c0-829f-d058ff314d47">官方岗位</a></td>
+</tr>
+<tr>
+<td>SpaceXSI／xAI 行业前线工程岗位</td>
+<td>A／L1，中，持续观察。同批岗位文本把售前验证、生产准备和客户反馈连接到行业分工；不证明已经到岗或独立成队</td>
+<td>行业工程师与客户经理、产品及技术的交接和目标权重有何变化？<a href="https://boards.greenhouse.io/spacex/jobs/8980234002">金融岗</a> · <a href="https://boards.greenhouse.io/spacex/jobs/8980270002">战略企业岗</a></td>
+</tr>
+<tr>
+<td>ElevenLabs 与迪拜数字经济商会</td>
+<td>A+B／L2，中，持续观察。备忘录包括共同认证、本地双语培训和培训师培养，仍未证明运行结果</td>
+<td>商会实际组织培训的范围、课程更新责任、驻场支持与资源承担如何分工？<a href="https://www.wam.ae/en/article/c3ojsy4-dubai-chamber-digital-economy-elevenlabs-partner">阿联酋通讯社</a></td>
+</tr>
+<tr>
+<td>ElevenLabs 客户支持案例</td>
+<td>A／L1，中，持续观察。供应商案例描述热线任务扩展；口径不足以核实人均效率、服务品质、劳动强度或替岗</td>
+<td>客户数据是否验证转人工、问题解决、工时与服务人员体验？<a href="https://elevenlabs.io/nl/blog/urbancompany">供应商案例</a></td>
+</tr>
+<tr>
+<td>Magic 人员与资金</td>
+<td>B／L1，中，持续观察。公开报道的裁减比例与融资条件回到创始人采访</td>
+<td>能否独立区分离职、转岗、新增招聘与补位，以及人员变动的实际基数？<a href="https://www.businessinsider.com/magic-cuts-staff-valuation-ai-safety-2026-12">原始采访</a></td>
+</tr>
+<tr>
+<td>DeepSeek 拟上市</td>
+<td>B／L1，中，背景参考。媒体报道募资与提交意向，不是正式申报</td>
+<td>是否出现公开申报材料披露员工激励、组织和董事会条款？<a href="https://www.fidelity.com/news/article/default/202612100411RTRSNEWSCOMBINED_KBN3XF12E-OUSBS_1">路透社报道</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="公开知识库入库判断">公开知识库入库判断</h2>
+<p>NVIDIA 的渠道责任设计、Black Forest Labs 的公开事业部边界、Magic 的研究方向和岗位结构可入公开主题索引，均只保留 L2 事实：公开宣布及可核的组织设计。不纳入 L3 机制结论。ElevenLabs 合作保留 L2 签署事实，不入效率结论；其余观察不升级。不纳入 L4 方法、替岗、绩效因果、普遍趋势或未经测量的效率结论。</p>
+      </article>
+    </main>
+  </div>
+</body>
+</html>
