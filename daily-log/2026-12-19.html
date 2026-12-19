@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>组织情报信息</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f1;
+      --paper: #fffdf8;
+      --ink: #172033;
+      --muted: #697181;
+      --line: #ded8c9;
+      --soft: #ece6d7;
+      --accent: #1f6f68;
+      --accent-2: #b45a34;
+      --code: #f1eee6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.75;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 22px;
+      border-right: 1px solid var(--line);
+      background: #ebe5d7;
+      overflow: auto;
+    }
+    main {
+      max-width: 1040px;
+      width: 100%;
+      padding: 56px 56px 90px;
+    }
+    .eyebrow {
+      color: var(--accent-2);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+    h1 {
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.12;
+      margin: 0 0 18px;
+      letter-spacing: 0;
+    }
+    h2 {
+      font-size: 26px;
+      line-height: 1.32;
+      margin: 48px 0 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    h3 {
+      font-size: 20px;
+      margin: 34px 0 10px;
+      color: #23314d;
+    }
+    h4 {
+      font-size: 17px;
+      margin: 26px 0 8px;
+    }
+    p, li {
+      font-size: 16px;
+      color: #2b3343;
+    }
+    p { margin: 10px 0; }
+    ul { padding-left: 1.2rem; }
+    li { margin: 7px 0; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    code {
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: .92em;
+    }
+    pre {
+      overflow: auto;
+      background: #fff9ec;
+      color: #202838;
+      border: 1px solid #d8ccb8;
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: inset 4px 0 0 var(--accent);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    pre code {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    blockquote {
+      margin: 24px 0;
+      padding: 14px 18px;
+      border-left: 4px solid var(--accent);
+      background: #eef4ee;
+      color: #344033;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0 26px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+      font-size: 14px;
+    }
+    th {
+      background: #e7e0cf;
+      color: #26324a;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .topbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--paper);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 750;
+      font-size: 14px;
+    }
+    .primary { background: var(--accent); border-color: var(--accent); color: white; }
+    .toc-title {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 850;
+      color: #273247;
+    }
+    .toc a {
+      display: block;
+      padding: 7px 0;
+      color: #465064;
+      text-decoration: none;
+      font-size: 14px;
+      line-height: 1.45;
+      border-bottom: 1px solid rgba(23,32,51,.08);
+    }
+    .toc a.level-3 { padding-left: 14px; font-size: 13px; color: #626b78; }
+    .meta {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) {
+      .shell { display: block; }
+      aside { position: relative; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      main { padding: 34px 20px 70px; }
+      .toc { columns: 1; }
+      table { min-width: 640px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <p class="toc-title">目录</p>
+      <nav class="toc">
+        <a class="level-2" href="#今日结论">今日结论</a>
+        <a class="level-2" href="#今日组织机制信号">今日组织机制信号</a>
+        <a class="level-2" href="#传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</a>
+        <a class="level-2" href="#高价值变化卡片">高价值变化卡片</a>
+        <a class="level-3" href="#character-ai-披露平台出售和技术许可获批">Character.AI 披露平台出售和技术许可获批</a>
+        <a class="level-3" href="#英伟达董事会补充披露-ceo-复任前的决策输入">英伟达董事会补充披露 CEO 复任前的决策输入</a>
+        <a class="level-3" href="#微软提前关键产品和服务的安全迁移目标">微软提前关键产品和服务的安全迁移目标</a>
+        <a class="level-2" href="#不是新闻而是机制">不是新闻而是机制</a>
+        <a class="level-2" href="#组织情报结论卡">组织情报结论卡</a>
+        <a class="level-2" href="#证据链与可信度">证据链与可信度</a>
+        <a class="level-2" href="#去伪存真记录">去伪存真记录</a>
+        <a class="level-2" href="#渠道索引补充">渠道索引补充</a>
+        <a class="level-2" href="#观察池-待核验池">观察池／待核验池</a>
+        <a class="level-2" href="#公开知识库入库判断">公开知识库入库判断</a>
+      </nav>
+    </aside>
+    <main>
+      <div class="topbar">
+        <a class="btn primary" href="../index.html">返回研究源</a>
+        <a class="btn" href="./2026-12-19.md">查看 Markdown 原文</a>
+      </div>
+      <p class="eyebrow">Daily Scan</p>
+      <h1>组织情报信息｜2026-12-19</h1>
+      <p class="meta">本页面由本地 Markdown 自动渲染生成，仍保留原始 md 文件作为知识库源文档。</p>
+      <article>
+        <ul>
+<li><strong>扫描窗口（北京时间）</strong>为 2026-12-18 08:31:47 之后至 2026-12-19 08:27:16，接续上一期扫描终点。缺失日报自然日 0 天。</li>
+<li>中英文公开检索覆盖传统科技与 AI 原生公司，并核对官方材料、新闻首发和公开招聘记录。</li>
+</ul>
+<h2 id="今日结论">今日结论</h2>
+<p>Character.AI 披露法院已批准两项交易，最终书面销售令和实际交割仍待核实。平台经营与非独占技术许可分别归属不同买方，用户数据和持续安全义务设有单独约束。这个案例说明，即使技术许可和平台承接分别获批，用户是否能在新运营方继续使用历史数据，还取决于同意与隐私条款。</p>
+<p>英伟达公开材料新增了对 11 月 CEO 复任决策的可追溯证据。微软则宣布提前关键产品和服务的安全迁移目标。前者记录一次已发生的董事会决策，后者记录未来执行承诺。实际协作成本、管理跨度和项目节奏变化均缺少可比的运行数据。本期三项可入库事实为 L2，无达到 L3 或 L4 门槛的组织成效结论。</p>
+<h2 id="今日组织机制信号">今日组织机制信号</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>范围</th>
+<th>窗内新增的可核事实</th>
+<th>涉及的组织机制</th>
+<th>来源／入库／置信度／阅读价值</th>
+</tr></thead><tbody>
+<tr>
+<td>Character.AI、平台买方与迪士尼</td>
+<td>公司披露两项交易获法院批准，州方公开平台买方接受的隐私与安全条件</td>
+<td>技术许可、平台经营、用户同意与持续安全运营各有责任边界</td>
+<td>A+B／L2／高（获批披露、协商条款）／核心结论</td>
+</tr>
+<tr>
+<td>英伟达董事会</td>
+<td>议员公开追问信和媒体取得的公司回函，披露复任前的部分外部沟通</td>
+<td>董事会的继任决策同时接收经营、人才与外部风险信息，权责与理由的记录方式影响事后可追溯性</td>
+<td>A+B／L2／高（披露）／核心结论</td>
+</tr>
+<tr>
+<td>微软关键产品和服务</td>
+<td>公司宣布将防护迁移目标从 2029 年提前至 2027 年底</td>
+<td>调整现有跨产品项目的共同目标，同时涉及现场服务与合作伙伴</td>
+<td>A+B／L2／高（目标表态）／持续观察</td>
+</tr>
+</tbody></table></div>
+<h2 id="传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</h2>
+<ul>
+<li><strong>国内传统互联网／科技大厂。</strong> 国内可见信号以字节既有调整的新评论、快手既有监管处罚和华为供应链报道为主。华为报道的新增内容仍来自同一匿名采访链。固定名单内未发现本窗口可独立互证的内部权责变化。</li>
+<li><strong>国外传统科技与高制度透明度公司。</strong> 英伟达补充了董事会决策记录，微软公开了跨产品安全项目的新目标。Google DeepMind 的人员流动只说明公开的个人岗位迁移，Meta 的广告数据接口只作产品治理观察。</li>
+<li><strong>国内 AI 原生与模型公司。</strong> DeepSeek、月之暗面、智谱、MiniMax、阶跃星辰等的公开信息多涉及产品、融资和招聘存量。未核实窗口内绩效、职级或跨团队审批权的新制度。</li>
+<li><strong>国外 AI 原生与模型公司。</strong> Character.AI 的交易推进有公司、州方及独立报道支持。OpenAI 的安全汇报线见于单一当期原报道。Anthropic 的新岗位说明同时指向研究运营和客户访问治理，团队投入和运行结果仍待验证。</li>
+</ul>
+<h2 id="高价值变化卡片">高价值变化卡片</h2>
+<h3 id="character-ai-披露平台出售和技术许可获批">Character.AI 披露平台出售和技术许可获批</h3>
+<ul>
+<li><strong>L1 事实。</strong> 本窗口开始前，彭博法律已报道法院同意迪士尼取得非独占技术许可。北京时间 12 月 18 日 09:15，公司通讯稿称消费者平台出售给 Smirks and Pangs、迪士尼取得非独占且永久的部分知识产权许可，两项安排均获法院批准。加州司法部门公布了与平台买方协商的条款，包括不移交已知未成年人数据、成年人聊天记录隔离并经明确同意才用于平台，以及持续安全测试。公司披露和州方文本分别描述获批进展与协商条件，州方仍提示交易命令有待最终批准。 <a href="https://blog.character.ai/character-ai-receives-court-approval-for-sales-to-smirks-and-pangs-and-disney/">公司公告</a> · <a href="https://finance.yahoo.com/technology/ai/articles/character-ai-receives-court-approval-011500958.html">通讯稿发布时间</a> · <a href="https://news.bloomberglaw.com/privacy-and-data-security/disney-approved-to-license-tech-behind-chatbot-said-to-harm-kids">彭博法律报道</a> · <a href="https://oag.ca.gov/news/press-releases/attorney-general-bonta-secures-major-privacy-and-ai-safety-protections">加州司法部门说明</a></li>
+<li><strong>L2 机制判断。</strong> 买方可以承接持续服务，历史聊天能否进入后续使用仍受授权约束。身份核验、同意状态和安全复核体现的是平台承接后的持续合规义务。服务迁移和历史聊天恢复可能产生不同的等待时间。</li>
+<li><strong>L3 组织判断。</strong> 获批披露提高了交接的确定性。存量用户连续性、隐私核验工时和后续安全维护成本仍取决于最终条款和实施。现有证据不支持推断交割已完成、所有人员随资产转移或技术许可方取得平台经营权。</li>
+<li><strong>历史基线、反向解释与边界。</strong> 12 月 2 日公司已公布入选买方，本期进展是两项获批披露及州方正式说明。拆分也可能主要反映破产清算和各买方的承接能力，无法据此推断日常业务的最佳组织形式。待验证的是书面命令的最终范围、交割状态、用户选择是否得到有效执行及留存责任。<strong>A+B／L2／高（上述范围）／核心结论。可公开。</strong> <a href="https://blog.character.ai/character-ai-announces-successful-completion-of-section-363-sales-auction/">竞拍基线</a> · <a href="https://cases.stretto.com/chartech/">公开案卷入口</a></li>
+</ul>
+<h3 id="英伟达董事会补充披露-ceo-复任前的决策输入">英伟达董事会补充披露 CEO 复任前的决策输入</h3>
+<ul>
+<li><strong>L1 事实。</strong> 英伟达董事会在 11 月宣布 CEO 复任。本期公开的是 12 月 16 日回函的具体内容与参议员后续追问。董事会称曾考虑其他候选人、听取公司内外意见，并与部分政府高级官员就公司涉及的国家和经济安全问题沟通。美联社和路透均取得回函，各自在北京时间 12 月 19 日 05:33 和 07:25 刊出。议员的公开函对关键沟通内容及未获回答的问题提出质疑。 <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nov23pressrelease.htm">11 月 SEC 公告</a> · <a href="https://www.booker.senate.gov/imo/media/doc/12172026_sen_bookers_reply_to_121626_response_to_112526preserverationrequestfinal.pdf#page=1">参议员公开函</a> · <a href="https://apnews.com/article/0f88bce779e2b8445cf70298d52ed21a">美联社</a> · <a href="https://new.streetinsider.com/Reuters/Nvidia%2Bboard%2Bconsulted%2BUS%2Bnational%2Bsecurity%2Bofficials%2Bbefore%2BHuang%27s%2Breturn/27497496.html">路透</a></li>
+<li><strong>L2 机制判断。</strong> 个案显示董事会在紧急继任时同时处理内部经营连续性、候选人判断与外部风险意见。外部意见如何被纳入、记录和复核，影响事后对最终权责的追溯。董事会宣布了复任决定，材料没有显示授权转移。</li>
+<li><strong>L3 组织判断。</strong> 事件经过很短，但 11 天间隔不足以评价继任决策质量。临时接班选择、独立调查与对外举证的成本仍无法量化。外部沟通可能加快信息确认，也可能使决策理由更难经独立检验。</li>
+<li><strong>历史基线、反向解释与边界。</strong> 11 月公告已提及外部风险信息。本期增量是部分沟通对象、替代候选考虑及遗留问题。短期业务连续性或缺少可立即接管的候选人也可以解释复任。纳入的是回函内容与问询事实，未回答的事项不能视为已有定论。<strong>A+B／L2／高（披露）／核心结论。可公开。</strong></li>
+</ul>
+<h3 id="微软提前关键产品和服务的安全迁移目标">微软提前关键产品和服务的安全迁移目标</h3>
+<ul>
+<li><strong>L1 事实。</strong> 美国当地 12 月 18 日，微软宣布将关键产品和服务的混合加密迁移目标从 2029 年提前至 2027 年底，并披露加入 Linux Foundation 下属联盟参与跨行业协作。路透在北京时间 12 月 19 日 01:01 报道新目标。公开范围是关键产品和服务，公司称工作正在开展，更具体的路线仍待披露。 <a href="https://www.microsoft.com/en-us/security/blog/2026/12/18/accelerating-the-transition-to-stronger-cryptography/">微软官方说明</a> · <a href="https://www.streetinsider.com/Reuters/Microsoft%2Bspeeds%2Bup%2Bpost-quantum%2Bencryption%2Boverhaul%2Bafter%2BNSA%2Bwarning%2Bon%2BAI%2Bthreats/27495154.html">路透报道</a></li>
+<li><strong>L2 机制判断。</strong> 共同目标时间提前，会重新排序安全团队、产品团队、现场服务和伙伴之间的依赖。官方披露拟向客户提供整合的安全资产与依赖清单工具。联盟协作提供外部接口，微软内部预算与决策权安排尚无公开证据。</li>
+<li><strong>L3 组织判断。</strong> 在多产品共享依赖的前提下，统一验证口径可能减少各团队重复排查。更短的执行窗口也可能加重兼容验证和客户协调压力。未见交付覆盖率、实际完成周期或返工变化。</li>
+<li><strong>历史基线、反向解释与边界。</strong> 2029 年目标出现在此前公开材料，本期改变的是关键范围的目标时间。声明也可能反映对外协调承诺和工作优先级调整，未必牵动汇报线或扩编。待验证的是关键范围、先后依赖及实际完成标准。<strong>A+B／L2／高（目标）／持续观察。可公开。</strong> <a href="https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/microsoft/msc/documents/presentations/CSR/AI-Safety-Cant-Wait.pdf#page=48">微软此前公开材料</a></li>
+</ul>
+<h2 id="不是新闻而是机制">不是新闻而是机制</h2>
+<p>Character.AI 的案例同时涉及法院的批准、平台承接后使用数据的权限，以及用户实际恢复服务的时间。只有后两项落地，才能看到用户等待和运营负担。英伟达回函披露了董事会继任决策的部分输入，微软宣布调整跨产品项目的共同时间目标。可追溯的记录与实际执行相隔多久，是三个案例共同留下的问题。</p>
+<h2 id="组织情报结论卡">组织情报结论卡</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>已核实范围</th>
+<th>可观察的组织含义</th>
+<th>适用边界及待验证</th>
+</tr></thead><tbody>
+<tr>
+<td>Character.AI 交易获批披露及隐私条款</td>
+<td>平台连续性与数据使用权限可分别验收</td>
+<td>书面命令、交割、授权落实及长期安全责任待证</td>
+</tr>
+<tr>
+<td>英伟达复任回函与外部追问</td>
+<td>继任的输入与选择需要可追溯记录</td>
+<td>材料可确认沟通和回应边界，决策主因待证</td>
+</tr>
+<tr>
+<td>微软迁移目标提前</td>
+<td>共同目标调整可能改变产品间资源和验收依赖</td>
+<td>适用关键产品和服务，执行量、负担和结果待证</td>
+</tr>
+</tbody></table></div>
+<h2 id="证据链与可信度">证据链与可信度</h2>
+<ul>
+<li>Character.AI 公司公告、州方说明和独立采访报道支持获批披露及政策条款。发布时间数据库、通讯稿和公司博客属于同一公司链。书面命令的最终措辞与交割不以新闻标题代替。</li>
+<li>英伟达方面，两家通讯社独立取得同一封原信，参议员的回函和 11 月监管公告分别核对问询边界与历史时间。原信本身的独立性不因转载次数增加。</li>
+<li>微软官方更新和通讯社报道支持目标事实。另行核对此前 2029 年公开基线，未取得内部执行材料。观察池中的 L1 岗位或表态均为公开观察，未当作核心结论。</li>
+<li>卡片的 L1／L2／L3 段落分别承载事实、机制判断和组织判断，卡末 L0–L4 才是入库证据等级。</li>
+</ul>
+<h2 id="去伪存真记录">去伪存真记录</h2>
+<ul>
+<li>Character.AI 按「竞拍选定、听证与获批披露、书面命令、交割」核对时序。12 月 18 日美东下午仍有拟议命令报道，不能据此把交易写成已交割。 <a href="https://www.law360.com/bankruptcy-authority/articles/2569262">Law360 程序报道</a></li>
+<li>FTC 与司法部就「技术许可＋关键团队聘用」发布的联合声明，最晚在北京时间 12 月 18 日 05:29 已有报道，早于本窗。声明解释现行申报口径，仅用于历史对照，未认定 Character.AI 的个案。 <a href="https://www.ftc.gov/legal-library/browse/joint-policy-statement-federal-trade-commission-department-justice-reportability-reverse-acquihire">联合声明</a> · <a href="https://www.law360.com/mlex/mergers-acquisitions/articles/2568860/us-doj-ftc-issue-statement-on-hsr-reportability-of-reverse-acquihires">MLex 时间记录</a></li>
+<li>英伟达回函和公开追问的日期晚于复任。董事会接触政府官员及总统的公开说法来自不同叙述，实际介入程度尚有分歧。11 月宣布的合规岗位设置不计作当日新动作。</li>
+<li>快手处罚、欧盟对 TikTok 的决定、中兴终端平台最早报道、Google 的 FTC 拟议和解和 Meta 员工用量预算原报道均早于窗口。衍生报道和转述未建立本期新增事实。 <a href="https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2854">欧盟委员会</a> · <a href="https://www.stcn.com/article/detail/4385775.html">人民财讯</a> · <a href="https://www.ftc.gov/news-events/news/press-releases/2026/12/ftc-will-require-google-pay-record-1-billion-settle-charges-it-violated-childrens-privacy-law">美国 FTC</a></li>
+<li>Mercor 本期转述仍引用上一期的公司预期和最初报道，未新增可确认的项目恢复记录。OpenAI 前一日的公共利益报告列明基金会层面的安全监督权限，但没公布日常汇报线调整。</li>
+</ul>
+<h2 id="渠道索引补充">渠道索引补充</h2>
+<ul>
+<li>加州司法部门和法院公共案卷分别提供协商条件及程序节点，可以按文件状态回溯。 <a href="https://oag.ca.gov/news/press-releases/attorney-general-bonta-secures-major-privacy-and-ai-safety-protections">州方材料</a> · <a href="https://cases.stretto.com/chartech/">案卷入口</a></li>
+<li>联邦监管机构的声明原文可核对一般解释、约束性质和适用前提。 <a href="https://www.ftc.gov/legal-library/browse/joint-policy-statement-federal-trade-commission-department-justice-reportability-reverse-acquihire">FTC 法律文件库</a></li>
+<li>参议员公开函与 SEC 披露可分别核对外部追问和董事会历史披露。 <a href="https://www.booker.senate.gov/news/press/booker-presses-nvidia-on-board-talks-with-bessent-and-clayton-after-huangs-resignation">公开问询</a> · <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nov23pressrelease.htm">SEC 公告</a></li>
+</ul>
+<h2 id="观察池-待核验池">观察池／待核验池</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>观察</th>
+<th>证据／置信度／阅读价值</th>
+<th>待验证问题</th>
+</tr></thead><tbody>
+<tr>
+<td>《华尔街日报》称 OpenAI 安全负责人近几周改为直接向首席研究官汇报，调整的具体发生日未知</td>
+<td>B／L1／中／持续观察</td>
+<td>汇报路径缩短后，日常冲突升级、模型发布签核和独立评估方的访问权是否有变化？夏季基线有独立报道，本期具体变化仍来自单一报道链。 <a href="https://www.wsj.com/tech/ai/openai-reverses-summer-safety-shake-up-after-researcher-clashes-0773f45a">当期原报道</a> · <a href="https://www.wired.com/story/openai-head-of-safety-leaving/">夏季基线</a></td>
+</tr>
+<tr>
+<td>Google DeepMind 可解释性团队的一名研究负责人公开宣布离职并拟加入独立评估机构 METR</td>
+<td>B／L1／高（个人公开表态）／持续观察</td>
+<td>原组织的职责如何承接，独立机构的评估范围或信息访问权限会否变化？未发现团队撤并证据。 <a href="https://www.theguardian.com/commentisfree/2026/dec/18/google-deepmind-ai-development">当事人公开文章</a> · <a href="https://www.theguardian.com/technology/2026/dec/18/google-ai-researcher-resigns-slowdown">独立报道</a></td>
+</tr>
+<tr>
+<td>Meta 的 Muse 兴趣摘要拟接入 Facebook 和 Instagram，Axios 引用产品负责人说明用户选项</td>
+<td>B／L1／中／持续观察</td>
+<td>默认设置、撤回后既有数据使用和长期监督权限如何实现？尚无内部组织变化的独立证据。 <a href="https://www.axios.com/2026/12/19/meta-muse-ai-ad-targeting-privacy">报道及直接采访</a></td>
+</tr>
+<tr>
+<td>Anthropic 在公开招聘中将 Security Labs 的首位专职研究运营与高级能力访问项目的工程管理分别列岗</td>
+<td>A／L1／高（岗位文本）／持续观察</td>
+<td>专职运营是否减少研究人员处理合同、供应商和发表协调的时间？访问资格、续期、撤回能否按一致标准执行？到岗与制度运行均待验证。 <a href="https://job-boards.greenhouse.io/anthropic/jobs/5514565008">研究运营岗位</a> · <a href="https://job-boards.greenhouse.io/anthropic/jobs/5480866008">访问项目工程管理岗位</a></td>
+</tr>
+<tr>
+<td>Mercor 上一期披露少量项目暂停，本期未核实恢复进度</td>
+<td>A+B／L2（前期暂停）／高（暂停）／持续观察</td>
+<td>复工实际覆盖率、跨客户验收安排与外部工作者的负担是否变化？ <a href="https://www.mercor.com/blog/update-from-mercor-december-17/">公司此前说明</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="公开知识库入库判断">公开知识库入库判断</h2>
+<ul>
+<li>三张卡片限于可验证的公开事实、来源和条件性机制解释。组织重组、效率净增、人员替代或新制度生效均没有达到结论或方法门槛。公司对外目标与预测保留出处及适用范围。</li>
+</ul>
+      </article>
+    </main>
+  </div>
+</body>
+</html>
