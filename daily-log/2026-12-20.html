@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>组织情报信息</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f1;
+      --paper: #fffdf8;
+      --ink: #172033;
+      --muted: #697181;
+      --line: #ded8c9;
+      --soft: #ece6d7;
+      --accent: #1f6f68;
+      --accent-2: #b45a34;
+      --code: #f1eee6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.75;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 22px;
+      border-right: 1px solid var(--line);
+      background: #ebe5d7;
+      overflow: auto;
+    }
+    main {
+      max-width: 1040px;
+      width: 100%;
+      padding: 56px 56px 90px;
+    }
+    .eyebrow {
+      color: var(--accent-2);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+    h1 {
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.12;
+      margin: 0 0 18px;
+      letter-spacing: 0;
+    }
+    h2 {
+      font-size: 26px;
+      line-height: 1.32;
+      margin: 48px 0 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    h3 {
+      font-size: 20px;
+      margin: 34px 0 10px;
+      color: #23314d;
+    }
+    h4 {
+      font-size: 17px;
+      margin: 26px 0 8px;
+    }
+    p, li {
+      font-size: 16px;
+      color: #2b3343;
+    }
+    p { margin: 10px 0; }
+    ul { padding-left: 1.2rem; }
+    li { margin: 7px 0; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    code {
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: .92em;
+    }
+    pre {
+      overflow: auto;
+      background: #fff9ec;
+      color: #202838;
+      border: 1px solid #d8ccb8;
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: inset 4px 0 0 var(--accent);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    pre code {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    blockquote {
+      margin: 24px 0;
+      padding: 14px 18px;
+      border-left: 4px solid var(--accent);
+      background: #eef4ee;
+      color: #344033;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0 26px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+      font-size: 14px;
+    }
+    th {
+      background: #e7e0cf;
+      color: #26324a;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .topbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--paper);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 750;
+      font-size: 14px;
+    }
+    .primary { background: var(--accent); border-color: var(--accent); color: white; }
+    .toc-title {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 850;
+      color: #273247;
+    }
+    .toc a {
+      display: block;
+      padding: 7px 0;
+      color: #465064;
+      text-decoration: none;
+      font-size: 14px;
+      line-height: 1.45;
+      border-bottom: 1px solid rgba(23,32,51,.08);
+    }
+    .toc a.level-3 { padding-left: 14px; font-size: 13px; color: #626b78; }
+    .meta {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) {
+      .shell { display: block; }
+      aside { position: relative; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      main { padding: 34px 20px 70px; }
+      .toc { columns: 1; }
+      table { min-width: 640px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <p class="toc-title">目录</p>
+      <nav class="toc">
+        <a class="level-2" href="#今日结论">今日结论</a>
+        <a class="level-2" href="#今日组织机制信号">今日组织机制信号</a>
+        <a class="level-2" href="#传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</a>
+        <a class="level-2" href="#高价值变化卡片">高价值变化卡片</a>
+        <a class="level-3" href="#anthropic-区分公开模型和内部研究的使用权限">Anthropic 区分公开模型和内部研究的使用权限</a>
+        <a class="level-3" href="#character-ai-补核迪士尼许可的书面命令">Character.AI 补核迪士尼许可的书面命令</a>
+        <a class="level-2" href="#不是新闻而是机制">不是新闻而是机制</a>
+        <a class="level-2" href="#组织情报结论卡">组织情报结论卡</a>
+        <a class="level-2" href="#证据链与可信度">证据链与可信度</a>
+        <a class="level-2" href="#去伪存真记录">去伪存真记录</a>
+        <a class="level-2" href="#渠道索引补充">渠道索引补充</a>
+        <a class="level-2" href="#观察池-待核验池">观察池／待核验池</a>
+        <a class="level-2" href="#公开知识库入库判断">公开知识库入库判断</a>
+      </nav>
+    </aside>
+    <main>
+      <div class="topbar">
+        <a class="btn primary" href="../index.html">返回研究源</a>
+        <a class="btn" href="./2026-12-20.md">查看 Markdown 原文</a>
+      </div>
+      <p class="eyebrow">Daily Scan</p>
+      <h1>组织情报信息｜2026-12-20</h1>
+      <p class="meta">本页面由本地 Markdown 自动渲染生成，仍保留原始 md 文件作为知识库源文档。</p>
+      <article>
+        <ul>
+<li><strong>扫描窗口（北京时间）</strong>为 2026-12-19 08:27:16 之后至 2026-12-20 08:31:54，接续上一期扫描终点。缺失日报自然日 0 天。</li>
+<li>中英文检索覆盖传统科技与 AI 原生公司，按首发日期、文件签署、实施和岗位发布分别核对。</li>
+</ul>
+<h2 id="今日结论">今日结论</h2>
+<p>Anthropic 公布了下一代公开 Opus 对大语言模型预训练研究的使用限制，内部研究模型保留不同的权限安排。这个区分把安全规则落实到了对外发布和内部研究的边界。公告可核实，实际误拦、客户等待时间和内部例外审批仍缺运行记录。</p>
+<p>本期补核了 Character.AI 的法院书面命令。迪士尼取得的是特定技术许可，命令还批准了承接过渡服务协议，迪士尼路径的转移标的排除命令定义的个人可识别信息。消费者平台出售仍走独立程序，实际交割仍待独立核实。本期记录一项 L2 窗内公告和一项 L2 跨窗案卷补核，未形成 L3 或 L4 组织成效结论。</p>
+<h2 id="今日组织机制信号">今日组织机制信号</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>范围</th>
+<th>已核事实</th>
+<th>涉及机制</th>
+<th>证据／入库／置信度／阅读价值</th>
+</tr></thead><tbody>
+<tr>
+<td>Anthropic 公开 Opus 与内部研究模型</td>
+<td>在窗口内公开下一代 Opus 的研究用途限制，披露既有产品控制及内部适用差异</td>
+<td>安全规则进入发布边界，涉及客户告知、误拦复核与治理举证</td>
+<td>A+C／L2（公告）／高／核心结论</td>
+</tr>
+<tr>
+<td>Character.AI 与迪士尼</td>
+<td>本期核读案卷第 394 号命令，核实技术许可、过渡服务及个人信息排除范围</td>
+<td>许可权、过渡人员服务与用户数据各有法律边界</td>
+<td>A+C／L2（原件补核）／高／持续观察</td>
+</tr>
+</tbody></table></div>
+<h2 id="传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</h2>
+<ul>
+<li><strong>国内传统互联网／科技大厂。</strong> 字节、腾讯、阿里的年度复盘再次讨论集中 AI 资源和商业化归口。原调整日期均早于本窗，未取得窗口内新增的生效或执行证据。速卖通整改方案获欧盟接受也早于本窗。</li>
+<li><strong>国外传统科技与高制度透明度公司。</strong> Google DeepMind 的个人流动有后续报道，未核实团队撤并、继任或风险签核发生同步变化。Amazon 与 Zipline 的配送合作已核对首发，归为窗前业务履约边界样本。</li>
+<li><strong>国内 AI 原生与模型公司。</strong> DeepSeek、月之暗面、智谱、MiniMax、阶跃星辰等公开素材主要涉及模型、融资、既有岗位及二次转述。本窗未取得可互证的绩效、晋升或跨团队审批变化。</li>
+<li><strong>国外 AI 原生与模型公司。</strong> Anthropic 的对外研究限制有官方声明，Character.AI 取得一条交易路径的书面证据。OpenAI 的人类监督研究早于本窗。招聘记录表明 Anthropic、OpenAI、Harvey 有可观察的职责设计。Scale AI 两条既有岗位的基础薪资字段出现同步变化。这些均属岗位证据。</li>
+</ul>
+<h2 id="高价值变化卡片">高价值变化卡片</h2>
+<h3 id="anthropic-区分公开模型和内部研究的使用权限">Anthropic 区分公开模型和内部研究的使用权限</h3>
+<ul>
+<li><strong>L1 事实。</strong> 北京时间 12 月 19 日约 09:40，Anthropic 公布下一代公开 Opus 将对大语言模型预训练研究设置用户可见的限制。公司同时披露，公开模型此前已有针对部分研究能力的训练限制，内部研究模型不适用上述限制，公司称内部另有安全与等待期安排。常规编程和其他机器学习工作不在这次用途限制的目标范围内。公告、公开索引时间和外部评论一致支持这一公开表态。 <a href="https://www.anthropic.com/news/expanding-safeguards-ai-research">公司原文</a> · <a href="https://hackertimes.ca/story/50960304">公开时间旁证</a> · <a href="https://www.interconnects.ai/p/anthropics-guardrails-against-open">独立研究者评论</a></li>
+<li><strong>L2 机制判断。</strong> 决策从模型能够做什么，延伸到哪类用户、哪种用途可以使用哪些能力。规则由安全治理进入模型发布、客户告知、产品支持与效果评估。误拦发生时，复核及客户解释可能产生新的跨职能负担。</li>
+<li><strong>L3 组织判断。</strong> 公开计划增加了用途边界的可追溯性。真实判断需要区分正当研究的误拦与风险活动的漏拦，也要看到复核是否由员工额外承担。实际影响、内部研究的权限审批和争议升级时间尚无运营证据。</li>
+<li><strong>基线、反向解释与边界。</strong> 公司回顾 6 月曾采用用户不可见的限制，随后改为可见提示。本次公布的是下一代产品的具体规则和既有安排的解释。外部研究者质疑内外差异可能集中前沿能力并妨碍独立验证。风险治理和竞争利益都可以解释这一边界，现有证据无法识别各自权重。待验证的是发布后误拦、复核耗时及独立评估获取信息的范围。<strong>A+C／L2（公告）／高／核心结论。可公开。</strong></li>
+</ul>
+<h3 id="character-ai-补核迪士尼许可的书面命令">Character.AI 补核迪士尼许可的书面命令</h3>
+<ul>
+<li><strong>L1 事实。</strong> 特拉华州破产法院第 394 号命令标注当地 12 月 18 日登记，本期取得原件并核实。第 6、30、31 页明确转移标的排除法律定义的个人可识别信息，并允许该交易在命令登记后立即推进。命令还处理过渡服务协议，实际交割待核。PDF 时间元数据和文件服务器时间均早于本窗起点，具体公开到分钟的时点未独立确认，按跨窗补核记录。 <a href="https://cases.stretto.com/f/ATpNFX7WPkETFBUf5Ehg9f71ZUpech7rUka_HcTL9SVlgJmolR9S5bnfusxo5Jc_vOssEebcwdXl1fWnbnN3TI4D8F0noh72TjjnTnwoEG08TKQ.pdf#page=30">第 394 号公开命令</a> · <a href="https://ppc.land/48-attorneys-general-win-limits-on-how-character-ais-buyer-uses-chats/">独立文件对照</a></li>
+<li><strong>L2 机制判断。</strong> 许可接收方、过渡服务提供方和平台运营方拥有不同的职责。命令授权迪士尼路径在登记后立即推进，数据排除规则和其他条件依然界定可交付范围。消费者平台的交接仍有自己的程序。</li>
+<li><strong>L3 组织判断。</strong> 命令免除该路径的法定等待期。实际交接耗时、用户服务连续性和后续安全维护成本仍待确认。过渡服务可缓解人员交接压力，也可能延长跨公司协调。</li>
+<li><strong>基线、反向解释与边界。</strong> 上一期有公司获批披露，书面命令当时未核实。本卡只补齐迪士尼路径的证据。破产清算与约定的交易期限都可能解释加快处理。Smirks and Pangs 的平台买方义务仍以其独立书面命令为准，未取得该命令或任一路径的交割确认。<strong>A+C／L2（原件）／高／持续观察。可公开。</strong> <a href="https://blog.character.ai/character-ai-receives-court-approval-for-sales-to-smirks-and-pangs-and-disney/">前期公司披露</a> · <a href="https://oag.ca.gov/news/press-releases/attorney-general-bonta-secures-major-privacy-and-ai-safety-protections">平台买方的州方协商范围</a></li>
+</ul>
+<h2 id="不是新闻而是机制">不是新闻而是机制</h2>
+<p>Anthropic 公开规则规定了模型能力在什么条件下交付给外部用户。Character.AI 的书面命令则规定了许可买方实际可以接收哪些资产。两者的责任边界都能追溯到文件，执行过程的成本还取决于例外处理、复核和跨团队交接。公告有没有落地、工作由谁承担，决定了这些案例能否支持效率判断。</p>
+<h2 id="组织情报结论卡">组织情报结论卡</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>可确认的事实边界</th>
+<th>条件性机制判断</th>
+<th>待验证范围</th>
+</tr></thead><tbody>
+<tr>
+<td>Anthropic 宣布对外研究用途规则，与内部研究模型分开管理</td>
+<td>安全审批可能影响功能发布、客户响应与独立验证的协调成本</td>
+<td>公司公告的实施范围、误拦漏拦和人工复核负担。L2。</td>
+</tr>
+<tr>
+<td>Character.AI 的迪士尼路径核实到书面命令</td>
+<td>许可、过渡服务、平台经营和数据管理可具有不同的流转条件</td>
+<td>两条交易的交割、平台书面命令和用户数据处置记录。L2。</td>
+</tr>
+</tbody></table></div>
+<h2 id="证据链与可信度">证据链与可信度</h2>
+<ul>
+<li>Anthropic 官方解释与外部时间记录、独立评论可核实公告及公开争议。外部材料没有验证真实拦截效果，也不能证实通用的效率或安全收益。</li>
+<li>Character.AI 的命令范围与登记后的法律状态以法院原件为依据。垂直媒体用于对照两条交易及查找原件。签署、登记和交易完成各有证据门槛。</li>
+<li>Google DeepMind、OpenAI 和 Anthropic 的安全研究人员流动有可核实的个案。媒体按公开材料统计，缺少各团队规模、同期入职、离职基准和同口径比较。</li>
+<li>卡片的 L1／L2／L3 段落分别呈现事实、机制判断、组织判断，卡末 L0–L4 为入库等级。</li>
+</ul>
+<h2 id="去伪存真记录">去伪存真记录</h2>
+<ul>
+<li>Anthropic 下一代规则尚待实际发布。官方文档中的内部研究例外和既有控制是披露事实，政策效果仍有分歧。</li>
+<li>Character.AI 的书面命令仅适用于迪士尼路径，另一路径的用户同意、安全测试与交割状态继续分别核验。</li>
+<li>OpenAI 的研究监督测量最晚在北京时间 12 月 19 日 05:13 已获路透报道，早于本窗。被测研究员对自己最重视的决策尝试作答时正确率为 51%，分母是该类尝试作答。不能解读为所有研究员的正确率，更不能代替公司整体人效或安全成效。 <a href="https://openai.com/index/human-oversight-of-ai-research/">OpenAI 原文</a> · <a href="https://tech.yahoo.com/ai/chatgpt/articles/openai-says-researchers-often-cant-211146090.html">路透时间及报道</a></li>
+<li>Google 相关后续新闻将不同日期的个人离职并叙。跟进报道发布时间、公开表态和雇佣关系结束时间不同。不同离职原因无法汇总成单一组织解释。 <a href="https://apnews.com/article/fd1a6e106b8c44c65e6a79ed0a0fbab1">美联社</a> · <a href="https://www.axios.com/2026/12/19/ai-chernobyl-inside-the-ai-safety-brain-drain">Axios 的回溯样本</a></li>
+<li>国内大厂的综述回引早期公司与媒体口径，未核实重复报道中的新汇报关系。速卖通整改批准在 12 月 16 日，12 月 19 日文章是后续解读。 <a href="https://www.ithome.com/1/038/841.htm">字节原始报道</a> · <a href="https://digital-strategy.ec.europa.eu/en/news/aliexpress-outlines-corrective-measures-terminate-breaches-digital-services-act">欧盟委员会原文</a></li>
+</ul>
+<h2 id="渠道索引补充">渠道索引补充</h2>
+<ul>
+<li>开发方官网的安全披露可追踪政策范围与产品版本，外部时间戳可辨认归档日期和首发窗口。 <a href="https://www.anthropic.com/news/expanding-safeguards-ai-research">Anthropic 安全披露</a></li>
+<li>破产案卷原件和监管机构公告分别说明生效文件和协商边界。 <a href="https://cases.stretto.com/chartech/">Character.AI 公共案卷</a> · <a href="https://oag.ca.gov/news/press-releases/attorney-general-bonta-secures-major-privacy-and-ai-safety-protections">加州司法部门公告</a></li>
+<li>Indeed Hiring Lab 和企业招聘页提供职责与岗位需求观察。媒体整理、公司职业站和同一招聘系统的转载需要核对来源关系。 <a href="https://hiringlab.indeed.com/">Indeed Hiring Lab</a> · <a href="https://www.anthropic.com/careers">Anthropic 招聘</a></li>
+</ul>
+<h2 id="观察池-待核验池">观察池／待核验池</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>观察</th>
+<th>证据／置信度／阅读价值</th>
+<th>待验证问题</th>
+</tr></thead><tbody>
+<tr>
+<td>Axios 回溯三家美国 AI 公司自 6 月以来的公开安全、研究与伦理人才流动</td>
+<td>B／L1（样本总量）／中／持续观察</td>
+<td>按团队规模、岗位类型与离职性质校正后，流动率和待填补的评估职责如何变化？ <a href="https://www.axios.com/2026/12/19/ai-chernobyl-inside-the-ai-safety-brain-drain">Axios</a></td>
+</tr>
+<tr>
+<td>《金融时报》引用 Indeed 样本，英美软件开发招聘广告提到智能体 AI 的比重从约 5% 升至约八分之一</td>
+<td>B／L1／中／持续观察</td>
+<td>披露的是广告措辞。样本分母、职位等级和技术要求组成如何变化？是否有实际入职、薪酬和职责分配数据？ <a href="https://www.ft.com/content/c8957bce-8be5-4fad-8567-1c4384f098da">英国《金融时报》</a></td>
+</tr>
+<tr>
+<td>Anthropic 的 Security Labs 新招聘页描述了安全研究到技术交付的职责边界，研究运营岗位出现同标题换号</td>
+<td>A／L1／高（岗位内容）／持续观察</td>
+<td>技术团队、基础设施团队与研究运营的交接是否实际发生？同标题换号未计为新增岗位机制。 <a href="https://job-boards.greenhouse.io/anthropic/jobs/5515668008">招聘原页</a></td>
+</tr>
+<tr>
+<td>OpenAI 招聘负责美洲高阶人才的职位，范围包含若干业务职能和资深个人贡献者</td>
+<td>A／L1／高（岗位内容）／持续观察</td>
+<td>招聘权责集中是否缩短招聘周期，是否涉及各职能独立的编制与候选人评议权？ <a href="https://openai.com/careers/executive-recruiter-amer-san-francisco/">招聘原页</a></td>
+</tr>
+<tr>
+<td>Scale AI 两个企业 AI 工程岗位的官方招聘系统将公开基础年薪区间从 21.6 万–27 万美元更新为 18 万–22.5 万美元，岗位 ID 相同</td>
+<td>A／L1／高（招聘数据差分）／持续观察</td>
+<td>ATS 记录更新时间为北京时间 12 月 20 日 06:39。较早的网页索引仍显示旧区间。是否来自字段纠正、招聘预算或职级映射，是否反映实际报价？ <a href="https://boards-api.greenhouse.io/v1/boards/scaleai/jobs/4513943005">企业 AI 软件工程岗</a> · <a href="https://boards-api.greenhouse.io/v1/boards/scaleai/jobs/4665557005">企业生成式 AI 基础设施岗</a></td>
+</tr>
+<tr>
+<td>Harvey 新岗位同时覆盖日本技术客户服务与产品反馈</td>
+<td>A／L1／高（岗位内容）／持续观察</td>
+<td>客户问题如何移交产品与工程，区域反馈是否参与产品优先级？ <a href="https://www.harvey.ai/company/careers/5136dcd2-40d8-4ebb-81b0-833c2e1785e3">招聘原页</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="公开知识库入库判断">公开知识库入库判断</h2>
+<ul>
+<li>可公开入库的事实观察限于 Anthropic 公告和 Character.AI 案卷补核。招聘与样本统计保留观察标识。暂无成效、组织结构变动、人员替代或可迁移方法通过更高等级门槛。</li>
+</ul>
+      </article>
+    </main>
+  </div>
+</body>
+</html>
