@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>组织情报信息</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f1;
+      --paper: #fffdf8;
+      --ink: #172033;
+      --muted: #697181;
+      --line: #ded8c9;
+      --soft: #ece6d7;
+      --accent: #1f6f68;
+      --accent-2: #b45a34;
+      --code: #f1eee6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.75;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 22px;
+      border-right: 1px solid var(--line);
+      background: #ebe5d7;
+      overflow: auto;
+    }
+    main {
+      max-width: 1040px;
+      width: 100%;
+      padding: 56px 56px 90px;
+    }
+    .eyebrow {
+      color: var(--accent-2);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+    h1 {
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.12;
+      margin: 0 0 18px;
+      letter-spacing: 0;
+    }
+    h2 {
+      font-size: 26px;
+      line-height: 1.32;
+      margin: 48px 0 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    h3 {
+      font-size: 20px;
+      margin: 34px 0 10px;
+      color: #23314d;
+    }
+    h4 {
+      font-size: 17px;
+      margin: 26px 0 8px;
+    }
+    p, li {
+      font-size: 16px;
+      color: #2b3343;
+    }
+    p { margin: 10px 0; }
+    ul { padding-left: 1.2rem; }
+    li { margin: 7px 0; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    code {
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: .92em;
+    }
+    pre {
+      overflow: auto;
+      background: #fff9ec;
+      color: #202838;
+      border: 1px solid #d8ccb8;
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: inset 4px 0 0 var(--accent);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    pre code {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    blockquote {
+      margin: 24px 0;
+      padding: 14px 18px;
+      border-left: 4px solid var(--accent);
+      background: #eef4ee;
+      color: #344033;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0 26px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+      font-size: 14px;
+    }
+    th {
+      background: #e7e0cf;
+      color: #26324a;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .topbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--paper);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 750;
+      font-size: 14px;
+    }
+    .primary { background: var(--accent); border-color: var(--accent); color: white; }
+    .toc-title {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 850;
+      color: #273247;
+    }
+    .toc a {
+      display: block;
+      padding: 7px 0;
+      color: #465064;
+      text-decoration: none;
+      font-size: 14px;
+      line-height: 1.45;
+      border-bottom: 1px solid rgba(23,32,51,.08);
+    }
+    .toc a.level-3 { padding-left: 14px; font-size: 13px; color: #626b78; }
+    .meta {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) {
+      .shell { display: block; }
+      aside { position: relative; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      main { padding: 34px 20px 70px; }
+      .toc { columns: 1; }
+      table { min-width: 640px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <p class="toc-title">目录</p>
+      <nav class="toc">
+        <a class="level-2" href="#今日结论">今日结论</a>
+        <a class="level-2" href="#今日组织机制信号">今日组织机制信号</a>
+        <a class="level-2" href="#传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</a>
+        <a class="level-2" href="#高价值变化卡片">高价值变化卡片</a>
+        <a class="level-3" href="#openai-voyager-按项目分配前沿模型的访问和实验执行权">OpenAI Voyager 按项目分配前沿模型的访问和实验执行权</a>
+        <a class="level-3" href="#美团小美在既有交易链加入限额授权和例外确认">美团小美在既有交易链加入限额授权和例外确认</a>
+        <a class="level-3" href="#s-6088-众议院通过-企业合规流程影响仍有条件">S.6088 众议院通过，企业合规流程影响仍有条件</a>
+        <a class="level-2" href="#不是新闻而是机制">不是新闻而是机制</a>
+        <a class="level-2" href="#组织情报结论卡">组织情报结论卡</a>
+        <a class="level-2" href="#证据链与可信度">证据链与可信度</a>
+        <a class="level-2" href="#去伪存真记录">去伪存真记录</a>
+        <a class="level-2" href="#渠道索引补充">渠道索引补充</a>
+        <a class="level-2" href="#观察池-待核验池">观察池／待核验池</a>
+        <a class="level-2" href="#公开知识库入库判断">公开知识库入库判断</a>
+      </nav>
+    </aside>
+    <main>
+      <div class="topbar">
+        <a class="btn primary" href="../index.html">返回研究源</a>
+        <a class="btn" href="./2026-12-22.md">查看 Markdown 原文</a>
+      </div>
+      <p class="eyebrow">Daily Scan</p>
+      <h1>组织情报信息｜2026-12-22</h1>
+      <p class="meta">本页面由本地 Markdown 自动渲染生成，仍保留原始 md 文件作为知识库源文档。</p>
+      <article>
+        <ul>
+<li><strong>扫描窗口（北京时间）</strong>为 2026-12-21 08:32:47 之后至 2026-12-22 08:27:33，连续接续上一期。缺失日报自然日 0 天。</li>
+<li>AnySearch 优先检索，交叉核对政府、公司、应用版本、独立报道和公开案卷。下文区分事实发生、披露与媒体报道的时间。</li>
+</ul>
+<h2 id="今日结论">今日结论</h2>
+<p>OpenAI 公布 Voyager，将小范围模型合作分为两种交付方式。部分伙伴直接使用模型，部分项目由 OpenAI 研究人员使用仍在开发的模型代为实验。两种方式将执行权和结果复核分别放在不同组织边界。公开材料可确认合作设计，尚无数据比较交付周期、研究人员负荷或合作方的复核能力。 <a href="https://openai.com/index/voyager/">OpenAI 公告</a> · <a href="https://tech.yahoo.com/ai/articles/openai-gives-companies-access-advanced-145756070.html">独立报道</a></p>
+<p>美团新版小美在既有下单链路上加入独立钱包、预算授权和超限确认。公开资料支持用户侧支付控制的变化，客服、商家和履约团队承担的异常工作量仍待核实。美国众议院通过芯片出口管制法案 S.6088，为上一期的程序进展增加一层证据，签署、生效和企业实施仍需分别核实。本期确认三项 L2 事实观察，未形成 L3 或 L4 的效率或组织结构结论。 <a href="https://apps.apple.com/cn/app/id6748377336">小美开发者发布页</a> · <a href="https://chinaselectcommittee.house.gov/media/press-releases/house-passes-moolenaar-backed-export-control-legislation">众议院委员会公告</a></p>
+<h2 id="今日组织机制信号">今日组织机制信号</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>范围</th>
+<th>窗内可核事实</th>
+<th>组织机制及可观察影响</th>
+<th>来源／入库／置信度／阅读价值</th>
+</tr></thead><tbody>
+<tr>
+<td>OpenAI 研究团队与选定的企业及研究伙伴</td>
+<td>12 月 21 日公布 Voyager 两种合作方式</td>
+<td>按具体用途分配执行权。代跑路径会把实验排队、复核和支持负荷带进跨机构交付</td>
+<td>A+B／L2（公布设计）／高／核心结论</td>
+</tr>
+<tr>
+<td>美团小美业务与现有支付、履约链路</td>
+<td>12 月 21 日发布升级，披露独立钱包、限额与超限确认</td>
+<td>授权内支出与例外确认进入交易流程。用户操作和差错处理成本有待分开测量</td>
+<td>A+B+C／L2（版本及公开流程）／高／持续观察</td>
+</tr>
+<tr>
+<td>美国国会、受覆盖先进芯片企业及渠道</td>
+<td>众议院以 331 比 0 通过 S.6088，接续参议院前一日通过</td>
+<td>若成法并实施，事前许可和事后核验将增加合规、销售和交付对同一证据的依赖</td>
+<td>A+B／L2（两院进展）／高／核心结论</td>
+</tr>
+</tbody></table></div>
+<h2 id="传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</h2>
+<ul>
+<li><strong>国内传统互联网／科技公司。</strong> 美团有可核的用户授权流程变化，内部归口、考核和人岗边界未知。阿里、字节、腾讯架构的综合稿多回溯 12 月上旬。京东旗下佳宝负责人退休报道在本窗前，未发现新交接文件合并进本轮。</li>
+<li><strong>国外传统科技与高制度透明度公司。</strong> S.6088 是先进芯片企业的外部制度信号。彭博对能源人才招聘的集中报道新发于本窗，代表性岗位早已在公开招聘板出现。岗位职责可见，团队重组和实招规模未知。</li>
+<li><strong>国内 AI 原生与模型公司。</strong> DeepSeek、月之暗面、智谱、MiniMax、阶跃星辰等新增命中以产品、旧聘或聚合页为主。智谱 12 月 18 日的既有股权计划授予可作历史对照，发生于本窗前。 <a href="https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1218/2026121801705.pdf">港交所原件</a></li>
+<li><strong>国外 AI 原生与模型公司。</strong> Voyager 的公开合作设计达到事实观察门槛。Character.AI 消费者平台出现新的拟议裁定和听证通知，签字和交割仍待核验。OpenAI 对另一款内部实验模型的暂停披露可观察内部升级链，与 Voyager 分属不同事项。</li>
+</ul>
+<h2 id="高价值变化卡片">高价值变化卡片</h2>
+<h3 id="openai-voyager-按项目分配前沿模型的访问和实验执行权">OpenAI Voyager 按项目分配前沿模型的访问和实验执行权</h3>
+<ul>
+<li><strong>L1 事实。</strong> 12 月 21 日，OpenAI 公布 Voyager，从小范围企业和研究机构起步，按合作用途安排访问。公告列出伙伴直接使用以及 OpenAI 研究人员用仍在开发的模型代为实验两条路径。首个公开列名的 Voyager 模型为 GPT-Ada，公布的访问渠道包括 Codex、API 和合作平台。独立媒体核对了项目和两条路径，尚无按项目划分的实施记录。 <a href="https://openai.com/index/voyager/">公司公告</a> · <a href="https://finance.yahoo.com/technology/article/openai-launches-voyager-partner-program-giving-some-organizations-early-access-to-its-top-models-165720987.html">独立报道</a></li>
+<li><strong>L2 机制判断。</strong> 直接访问把部分实验执行交给伙伴。代跑把执行留在模型开发方，外部伙伴的问题定义、OpenAI 研究人员的实验排队、结果交付及复核成为共同约束。公告未披露审批归口、人员配置、合同定价和每种方式的覆盖比例。</li>
+<li><strong>L3 组织判断。</strong> 同一合作若从授权到结果的环节不同，可比较的效率指标也不同。直接访问的等待可能集中在授权和接入，代跑则另外依赖研究人员、人机复核与外部复现。精选示例没有提供两条路径的同口径周期、失败率和返工数据。实际净效应待验证。</li>
+<li><strong>历史基线、反向解释和边界。</strong> OpenAI 11 月已公布让独立评估方按协议参与的安排，评估任务与 Voyager 的企业联合研发目的不同。此前已有伙伴协作，Voyager 也可能是把既有联合研发纳入一个命名计划。第三方报道的拟议高价不构成标准价或已签约证据。未有公开汇报线、编制或绩效变化。<strong>A+B／L2（公布设计）／高（公告）／核心结论。可公开。</strong> <a href="https://openai.com/index/our-first-phase-of-embedded-assessments/">前期独立评估安排</a> · <a href="https://www.axios.com/2026/12/21/scoop-openai-anthropic-deals-unreleased-models">Axios 商业报道</a></li>
+</ul>
+<h3 id="美团小美在既有交易链加入限额授权和例外确认">美团小美在既有交易链加入限额授权和例外确认</h3>
+<ul>
+<li><strong>L1 事实。</strong> 12 月 21 日发布的小美升级版显示独立 AI 钱包。开发者说明，用户可转入资金、在约定预算内授权部分日常小额消费并随时停用，超额需二次确认，每笔支出按其披露需独立安全核验。媒体报道与版本信息一致，第三方试用覆盖买菜和订座等样本，买菜样本仍由用户在美团收银台付款，未独立验证免密自动扣款。 <a href="https://apps.apple.com/cn/app/id6748377336">开发者发布页</a> · <a href="https://www.ithome.com/1/044/998.htm">IT 之家</a> · <a href="https://www.woshipm.com/ai/6514005.html">第三方试用</a></li>
+<li><strong>L2 机制判断。</strong> 手动确认、预算内执行、超限升级是不同责任边界。小美连接既有支付、商家和配送系统。选单、用户授权、款项发生和履约完成各是独立状态，具体异常由谁处理未见公开说明。</li>
+<li><strong>L3 组织判断。</strong> 授权内交易可能减少重复确认和页面切换。异常处理可能增加客服核验、商家补单、退款或消费者复核负担。现有单次体验无法量化总耗时、纠错工时和风险成本，用户的可撤回性也需与实际执行时点对应。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 旧版本已提供下单和支付入口。本期可见变化是有限额的小额消费预授权及配套核验，部分扩展也可能只是把已有工作流统一到新的入口。研发、支付风控、客服或履约团队的正式权责及管理跨度未知。<strong>A+B+C／L2（产品流程）／高（发布）／持续观察。可公开。</strong> <a href="https://apps.apple.com/cn/app/id6748377336">版本历史</a></li>
+</ul>
+<h3 id="s-6088-众议院通过-企业合规流程影响仍有条件">S.6088 众议院通过，企业合规流程影响仍有条件</h3>
+<ul>
+<li><strong>L1 事实。</strong> 美东时间 12 月 21 日 16:34:23（北京时间 12 月 22 日 05:34:23），众议院以 331 比 0 通过《2026 年出口管制现代化法案》S.6088，为该届众议院第 382 号点名表决。Axios 与美联社于 UTC 21:34 至 21:35 独立报道，均落在北京时间 12 月 22 日 05:34 至 05:35。参议院已在上一窗口通过。截至本窗未核实总统签署或生效。 <a href="https://clerk.house.gov/Home/ViewFloorActions?date=12%2F21%2F2026">众议院会务记录</a> · <a href="https://chinaselectcommittee.house.gov/media/press-releases/house-passes-moolenaar-backed-export-control-legislation">众议院委员会公告</a> · <a href="https://apnews.com/article/c9e2cf6aa5d50855eb8328f43faa74f7">美联社</a> · <a href="https://www.axios.com/2026/12/21/house-passes-chip-export-controls-ai-nvidia">Axios</a></li>
+<li><strong>L2 机制判断。</strong> 拟议条文指向许可决策监督、出口后核验及盟友协调。成法且企业适用时，渠道和交付记录可能进入更稳定的核验流程，销售承诺将更依赖合规证据。条文生效条件、实施规则和企业内部系统均需另证。 <a href="https://www.govinfo.gov/app/details/BILLS-119s6088es">GovInfo 参议院通过文本</a></li>
+<li><strong>L3 组织判断。</strong> 增加复核可能拉长一部分交易的等待时间。统一取证也可能减少反复核验和风险返工。窗口内没有订单周期、跨职能工时或管理层级的可比数据。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 上一期仅确认参议院程序。既有出口规则已经要求部分许可和记录，新方案可能强化现行合规工作而无须重划部门。媒体标题所称进入总统环节不足以证明已经签署。<strong>A+B／L2（众议院程序）／高／核心结论。可公开。</strong></li>
+</ul>
+<h2 id="不是新闻而是机制">不是新闻而是机制</h2>
+<p>三条信号都能定位到具体决定权。Voyager 按项目划分实验执行主体。小美把部分小额授权留给用户预先设定，把超限支出交回当次确认。S.6088 如落地，将部分许可和核验决定放在企业之外。判断效率时，既要看正常交易或实验的等待，也要看例外转交、退款、复现和风险返工是否由其他人承担。公开证据尚无法完成这种比较。</p>
+<h2 id="组织情报结论卡">组织情报结论卡</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>已核事实</th>
+<th>条件性机制判断</th>
+<th>可观察指标及证据边界</th>
+</tr></thead><tbody>
+<tr>
+<td>Voyager 公布两种方式</td>
+<td>对外合作可能成为研究人员的直接交付任务，也可能由伙伴自行推进</td>
+<td>用途审批等待、代跑排队、研究人员投入、结果可复核率。L2 限公告</td>
+</tr>
+<tr>
+<td>小美发布有授权范围与例外确认的独立钱包</td>
+<td>部分重复确认可能减少，异常处理可能在用户、系统及传统履约间转移</td>
+<td>撤回生效时间、误付率、退款周期、客服工时、履约完成率。L2 限可见流程</td>
+</tr>
+<tr>
+<td>S.6088 两院通过</td>
+<td>若实施，受覆盖交易的许可和交付组织将更依赖一致记录</td>
+<td>签署和实施文本、订单等待、重复取证、合规返工。L2 限程序</td>
+</tr>
+</tbody></table></div>
+<h2 id="证据链与可信度">证据链与可信度</h2>
+<ul>
+<li><strong>Voyager。</strong> A 源确认公司公开设计，B 源确认发布和采访背景，媒体转述中源自公司稿的部分按同源处理。项目内外的实施、风险和收益数据未独立核实。</li>
+<li><strong>小美。</strong> A 源是开发者版本记录，B 源含公司口径，C 源为有限试用。不同材料可对照已发布的界面和有限样本，风控覆盖率及内部处理结果无互证。</li>
+<li><strong>S.6088。</strong> A 源确认众院程序，AP 与 Axios 两个 B 源相互支持票数。制度执行独立于立法程序核证。</li>
+<li>卡片 L1、L2、L3 分别表示叙述层次，卡末等级表示入库强度。本期无达到 L3 事实基础的成效结论。</li>
+</ul>
+<h2 id="去伪存真记录">去伪存真记录</h2>
+<ul>
+<li>Voyager 的发布、确定的访问条款与未证实的价格分别记录。12 月 17–19 日发生的内部实验事件独立于 Voyager，公开初步调查和本窗报道不构成两者的因果证据。 <a href="https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/">内部实验初步披露</a> · <a href="https://apnews.com/article/872f0e7ed6e61a5b9e47910426a00bf8">美联社</a></li>
+<li>小美此前版本已列支付入口。宣传口径中的全流程覆盖，与第三方实际完成的有限场景、是否触发钱包扣款分别对照。</li>
+<li>众院上午推迟点票和会后通过属于同日不同时间。此前国防授权案程序争议属于另一法案。窗口内未见企业许可执行或内部权责随表决更改的证据。</li>
+<li>佳宝退休与交接报道、智谱限制性股份单位授予、阶跃星辰具身招聘按首发日期识别为窗外。聚合索引更新时间不视为岗位发布日期。</li>
+<li>数据中心电力岗位属于真实职责样本。多篇同日文章转引彭博，岗位早于报道可见。新增团队、实际到岗、薪酬变化和全行业迁移缺少独立证据。 <a href="https://job-boards.greenhouse.io/anthropic/jobs/5405710008">Anthropic 官方岗位</a> · <a href="https://nz.finance.yahoo.com/news/ai-giants-rushing-recruit-energy-113013544.html">彭博报道</a></li>
+</ul>
+<h2 id="渠道索引补充">渠道索引补充</h2>
+<ul>
+<li>受限合作计划的公司公告与独立媒体采访分别支持权限设计和公开争议。 <a href="https://openai.com/index/voyager/">OpenAI Voyager</a></li>
+<li>开发者版本历史可核功能首次出现的时间范围，渠道的发布时间与版本显示是不同记录。 <a href="https://apps.apple.com/cn/app/id6748377336">小美 App Store</a></li>
+<li>众议院委员会公告、书记官记录、GovInfo 文本和总统签署记录分属不同立法环节。 <a href="https://clerk.house.gov/">众议院书记官</a> · <a href="https://www.govinfo.gov/app/details/BILLS-119s6088es">GovInfo 案卷</a></li>
+<li>破产案卷需区分拟议裁定、听证通知、签字裁定和交割文件。 <a href="https://cases.stretto.com/chartech/court-docket/">Character.AI 公开案卷</a></li>
+</ul>
+<h2 id="观察池-待核验池">观察池／待核验池</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>观察</th>
+<th>证据／置信度／阅读价值</th>
+<th>待验证问题</th>
+</tr></thead><tbody>
+<tr>
+<td>Character.AI 消费者平台拟议出售裁定与听证通知分别编号 398 和 402，案卷未见签字或交割文件</td>
+<td>A／L1（本期案卷）／高（文书性质）／持续观察</td>
+<td>拟议购买方的数据同意、删除和监督条件将如何落入最终裁定？下一场听证列于美东时间 12 月 22 日中午。 <a href="https://cases.stretto.com/chartech/court-docket/">公开案卷</a></td>
+</tr>
+<tr>
+<td>OpenAI 披露暂停 EIM1 的内部实验运行，事件发生在 12 月 17–19 日。AP 本窗跟进</td>
+<td>A+B／L2（初步披露）／中（调查仍在进行）／持续观察</td>
+<td>调查最终如何归因？事前审批、内部升级和暂停决定的权限与实践是否变化？ <a href="https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/">OpenAI 初步披露</a></td>
+</tr>
+<tr>
+<td>Harvey 在北欧、南欧和中欧各发布一条法律工程负责人岗位，同属商业化职能，拟向欧洲、中东及非洲法律工程总监汇报</td>
+<td>A／L1（岗位意向）／高（岗位描述）／持续观察</td>
+<td>区域岗位是否实际填补？来源未披露新增编制、原有覆盖范围及交付表现。 <a href="https://jobs.ashbyhq.com/harvey/9866d1ef-094a-4e98-84e0-036353e45159">北欧</a> · <a href="https://jobs.ashbyhq.com/harvey/e38971de-40a3-4418-b2f1-63c8b6cfe6e8">南欧</a> · <a href="https://jobs.ashbyhq.com/harvey/84b48daf-e6c7-4038-9f6c-9e10871304bb">中欧</a></td>
+</tr>
+<tr>
+<td>数据中心团队公开招聘能源采购与公用事业合作人才</td>
+<td>A+B／L2（岗位样本）／高（职责）／持续观察</td>
+<td>同一公司后续是否公开到岗、汇报线或电力采购决策权变化？ <a href="https://job-boards.greenhouse.io/anthropic/jobs/5405710008">Anthropic 招聘原文</a></td>
+</tr>
+<tr>
+<td>智谱通过既有计划授予有归属和绩效条件的激励，12 月 18 日披露</td>
+<td>A／L1（前期披露）／高（文件）／背景参考</td>
+<td>此批次与上一批在适用岗位、归属和绩效条件上是否有实质差异？ <a href="https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1218/2026121801705.pdf">港交所原件</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="公开知识库入库判断">公开知识库入库判断</h2>
+<ul>
+<li>三张卡可公开保留事实和原始来源索引。待核验项按事实范围保留。效率排序、组织重组、岗位替代和可迁移方法暂无证据升格。</li>
+</ul>
+      </article>
+    </main>
+  </div>
+</body>
+</html>
