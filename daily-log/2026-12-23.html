@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>组织情报信息</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f1;
+      --paper: #fffdf8;
+      --ink: #172033;
+      --muted: #697181;
+      --line: #ded8c9;
+      --soft: #ece6d7;
+      --accent: #1f6f68;
+      --accent-2: #b45a34;
+      --code: #f1eee6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.75;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 22px;
+      border-right: 1px solid var(--line);
+      background: #ebe5d7;
+      overflow: auto;
+    }
+    main {
+      max-width: 1040px;
+      width: 100%;
+      padding: 56px 56px 90px;
+    }
+    .eyebrow {
+      color: var(--accent-2);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+    h1 {
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.12;
+      margin: 0 0 18px;
+      letter-spacing: 0;
+    }
+    h2 {
+      font-size: 26px;
+      line-height: 1.32;
+      margin: 48px 0 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    h3 {
+      font-size: 20px;
+      margin: 34px 0 10px;
+      color: #23314d;
+    }
+    h4 {
+      font-size: 17px;
+      margin: 26px 0 8px;
+    }
+    p, li {
+      font-size: 16px;
+      color: #2b3343;
+    }
+    p { margin: 10px 0; }
+    ul { padding-left: 1.2rem; }
+    li { margin: 7px 0; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    code {
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: .92em;
+    }
+    pre {
+      overflow: auto;
+      background: #fff9ec;
+      color: #202838;
+      border: 1px solid #d8ccb8;
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: inset 4px 0 0 var(--accent);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    pre code {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    blockquote {
+      margin: 24px 0;
+      padding: 14px 18px;
+      border-left: 4px solid var(--accent);
+      background: #eef4ee;
+      color: #344033;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0 26px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+      font-size: 14px;
+    }
+    th {
+      background: #e7e0cf;
+      color: #26324a;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .topbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--paper);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 750;
+      font-size: 14px;
+    }
+    .primary { background: var(--accent); border-color: var(--accent); color: white; }
+    .toc-title {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 850;
+      color: #273247;
+    }
+    .toc a {
+      display: block;
+      padding: 7px 0;
+      color: #465064;
+      text-decoration: none;
+      font-size: 14px;
+      line-height: 1.45;
+      border-bottom: 1px solid rgba(23,32,51,.08);
+    }
+    .toc a.level-3 { padding-left: 14px; font-size: 13px; color: #626b78; }
+    .meta {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) {
+      .shell { display: block; }
+      aside { position: relative; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      main { padding: 34px 20px 70px; }
+      .toc { columns: 1; }
+      table { min-width: 640px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <p class="toc-title">目录</p>
+      <nav class="toc">
+        <a class="level-2" href="#今日结论">今日结论</a>
+        <a class="level-2" href="#今日组织机制信号">今日组织机制信号</a>
+        <a class="level-2" href="#传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</a>
+        <a class="level-2" href="#高价值变化卡片">高价值变化卡片</a>
+        <a class="level-3" href="#英伟达披露-ceo-突然缺位时的临时运营团队">英伟达披露 CEO 突然缺位时的临时运营团队</a>
+        <a class="level-3" href="#anthropic-的-14-天试点按用途限制单个内部模型">Anthropic 的 14 天试点按用途限制单个内部模型</a>
+        <a class="level-3" href="#metr-发布在-anthropic-开展的独立评估">METR 发布在 Anthropic 开展的独立评估</a>
+        <a class="level-3" href="#character-ai-消费者平台出售取得书面裁定">Character.AI 消费者平台出售取得书面裁定</a>
+        <a class="level-3" href="#京东拟将仓配和供应链资源用于追觅经营接续">京东拟将仓配和供应链资源用于追觅经营接续</a>
+        <a class="level-2" href="#不是新闻而是机制">不是新闻而是机制</a>
+        <a class="level-2" href="#组织情报结论卡">组织情报结论卡</a>
+        <a class="level-2" href="#证据链与可信度">证据链与可信度</a>
+        <a class="level-2" href="#去伪存真记录">去伪存真记录</a>
+        <a class="level-2" href="#渠道索引补充">渠道索引补充</a>
+        <a class="level-2" href="#观察池-待核验池">观察池／待核验池</a>
+        <a class="level-2" href="#公开知识库入库判断">公开知识库入库判断</a>
+      </nav>
+    </aside>
+    <main>
+      <div class="topbar">
+        <a class="btn primary" href="../index.html">返回研究源</a>
+        <a class="btn" href="./2026-12-23.md">查看 Markdown 原文</a>
+      </div>
+      <p class="eyebrow">Daily Scan</p>
+      <h1>组织情报信息｜2026-12-23</h1>
+      <p class="meta">本页面由本地 Markdown 自动渲染生成，仍保留原始 md 文件作为知识库源文档。</p>
+      <article>
+        <ul>
+<li><strong>扫描窗口（北京时间）</strong>为 2026-12-22 08:27:33 之后至 2026-12-23 08:26:50。连续接续上一期，缺失日报自然日 0 天。</li>
+<li>AnySearch 优先检索，结合公司与政府原始披露、报道、法院案卷和公开招聘材料核证。区分事件、首次公开与后续查证时点。</li>
+</ul>
+<h2 id="今日结论">今日结论</h2>
+<p>英伟达 CEO 公开说明公司与董事会商定的应急运营安排。财务、销售和供应链承担 CEO 突然缺位时的业务接续。访谈可核团队设计，董事会的实际授权、启动程序与接管效果仍待验证。 <a href="https://www.youtube.com/watch?v=RW2ExRs1U3o&amp;t=1649s">原始访谈</a> · <a href="https://www.marketscreener.com/news/nvidia-forms-interim-team-to-keep-firm-running-in-a-crisis-ceo-huang-says-ce7959dad888f521">路透</a></p>
+<p>Anthropic 的 14 天试点按用途限制一个内部模型。更新材料和独立采访确认限制范围，同时显示旧模型仍可支持能力研发。公司自报的使用比例衡量被限制模型的直接用量，团队整体研发节奏与复核收益仍缺少数据。 <a href="https://www.anthropic.com/news/piloting-a-speed-limit">公司复盘</a> · <a href="https://www.axios.com/2026/12/22/anthropic-ai-pause-safety-research">Axios</a></p>
+<p>METR 发布对 Anthropic 的独立评估，受限访问支持了外部团队自行形成报告。Character.AI 消费者平台出售获书面裁定，数据转移和后续使用受裁定条件约束。京东宣布向追觅注资，并拟用既有仓配与渠道能力支撑经营接续。实际交割、接管和复产各有待证。 <a href="https://metr.org/blog/2026-12-22-anthropic-alignment-assessment/">METR 报告</a> · <a href="https://cases.stretto.com/chartech/court-docket/">Character.AI 案卷</a> · <a href="https://www.ithome.com/1/045/808.htm">京东声明全文</a></p>
+<h2 id="今日组织机制信号">今日组织机制信号</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>范围</th>
+<th>窗内可核事实</th>
+<th>组织机制及可观察影响</th>
+<th>来源／入库／置信度／阅读价值</th>
+</tr></thead><tbody>
+<tr>
+<td>英伟达董事会与运营职能</td>
+<td>CEO 说明应急临时运营团队的职能构成</td>
+<td>预先划定缺位时的业务接续分工，实际决策跨度与升级速度待核</td>
+<td>A+B／L2（披露）／高／核心结论</td>
+</tr>
+<tr>
+<td>Anthropic 前沿模型研发</td>
+<td>公司试点复盘窗内更新，独立采访补充研发持续边界</td>
+<td>新模型的使用权随研究用途变化，替代用量与审核负担待核</td>
+<td>A+B／L2（适用范围）／高／核心结论</td>
+</tr>
+<tr>
+<td>Anthropic 与嵌入式评估方 METR</td>
+<td>外部团队发布两项评估</td>
+<td>外部可查阅及发表的范围扩大，整改与决定权需另证</td>
+<td>A+B／L2（该次授权与报告）／高／核心结论</td>
+</tr>
+<tr>
+<td>Character.AI 消费者平台与拟购买方</td>
+<td>法院签署出售、合同承接及过渡服务的书面裁定</td>
+<td>资产承接、数据保管和聊天内容启用按不同条件处理</td>
+<td>A+C／L2（案卷动作）／高／核心结论</td>
+</tr>
+<tr>
+<td>京东与追觅</td>
+<td>京东宣布决定注资，拟调用仓配及供应链能力</td>
+<td>资源接口延伸至经营接续，库存、回款与售后协同待核</td>
+<td>A（声明转载）+B／L2（宣布）／高／持续观察</td>
+</tr>
+</tbody></table></div>
+<h2 id="传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</h2>
+<ul>
+<li><strong>国内传统互联网／科技公司。</strong> 百度智能云、字节的组织重组命中多回溯 8 月和 12 月上旬。京东与追觅的经营接续安排有可核声明。美团小美未见新的客服、风控或履约归口证据。 <a href="https://www.bbtnews.com.cn/2026/0830/604240.shtml">百度原报道</a> · <a href="https://companies.caixin.com/2026-08-25/102477701.html">字节原报道</a></li>
+<li><strong>国外传统科技与高制度透明度公司。</strong> 英伟达新增应急运营安排披露。美方芯片出口法案 S.6088 已有国会登记稿，仍待签署和成法证据。纽约配送账号停用诉讼出现针对原告及关联方的初步禁令，媒体本窗跟进。</li>
+<li><strong>国内 AI 原生与模型公司。</strong> Kimi 公开拟邀请少量机构参与内部研究版评估，机构协作尚缺实施样本。DeepSeek、智谱、MiniMax 和阶跃星辰的招聘与变动检索以旧稿、合作或产品消息为主，未核实新绩效、晋升或职级规则。</li>
+<li><strong>国外 AI 原生与模型公司。</strong> Anthropic 的试点范围有新反证。OpenAI 更新训练前安全论证材料，并公布多伦多设点及扩招计划。新办公室的岗位组合、地区决策权和到岗规模仍待核实。Character.AI 有新书面裁定，实际资产交割仍待核证。METR 的两份报告提供了 Anthropic 外部访问和发表的执行证据。Mistral 首次公开说明运行数月的 Discovery 研究团队。</li>
+</ul>
+<h2 id="高价值变化卡片">高价值变化卡片</h2>
+<h3 id="英伟达披露-ceo-突然缺位时的临时运营团队">英伟达披露 CEO 突然缺位时的临时运营团队</h3>
+<ul>
+<li><strong>L1 事实。</strong> 12 月 22 日播出的访谈中，英伟达 CEO 说他与董事会拟定了临时运营团队，由财务、销售及芯片和系统供应链职能维持业务与季度运营。CEO 说已将接班安排书面分享给董事会和管理团队，仍会完善。路透与美联社分别报道了访谈，具体制定时间未披露。 <a href="https://www.youtube.com/watch?v=RW2ExRs1U3o&amp;t=1649s">原始访谈</a> · <a href="https://www.marketscreener.com/news/nvidia-forms-interim-team-to-keep-firm-running-in-a-crisis-ceo-huang-says-ce7959dad888f521">路透</a> · <a href="https://apnews.com/article/ce8712a2732b093281e8a3153bbf3be7">美联社</a></li>
+<li><strong>L2 机制判断。</strong> 临时团队承担运营接续，长期 CEO 的选任仍由董事会处理。财务、销售和供应链对季度承诺与交付的跨职能依赖被提前纳入应急设计。公开材料未列具体授权额度、系统签核或争议解决权。</li>
+<li><strong>L3 组织判断。</strong> 若临时授权能即时生效，常规运营可能较少停顿。若例外决策仍集中到董事会、临时负责人或原有个人接口，协作成本可能转移到升级判断。尚无演练、启动记录或可比的季度运营数据。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 11 月 SEC 披露的是财务负责人兼任临时 CEO 的实际任命。此次新增证据是 CEO 对未来应急职能配置的公开说明，部分分工可能早已形成。危机后的治理修补与对外重建信任都能解释披露时机，正式授权文本与长期接班决定仍待核。<strong>A+B／L2（公开安排）／高（披露）／核心结论。可公开。</strong> <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000082/nvda-20261111.htm">11 月 SEC 文件</a></li>
+</ul>
+<h3 id="anthropic-的-14-天试点按用途限制单个内部模型">Anthropic 的 14 天试点按用途限制单个内部模型</h3>
+<ul>
+<li><strong>L1 事实。</strong> 官网原稿标注美国当地 12 月 21 日，首次可核的公开传播早于本窗。官网页面在北京时间 12 月 22 日约 08:51 更新，Axios 同日 18:10 的独立采访落在本窗。试点只覆盖一款新内部模型。安全评审后可用于允许的安全工作，研究人员仍可用旧模型做相关能力研发。公司按算力估算，新模型试点两周内直接用于目标能力研发的比例为 0.3%，上一代模型首两周约 12%。 <a href="https://www.anthropic.com/news/piloting-a-speed-limit">公司原文</a> · <a href="https://www.axios.com/2026/12/22/anthropic-ai-pause-safety-research">Axios</a></li>
+<li><strong>L2 机制判断。</strong> 访问控制从模型版本延伸到具体任务目的，安全与能力研究的重叠工作需要明确适用范围。试点让安全工作获得先使用窗口，也让分类、复核和跨模型迁移成为协作成本。公司描述的监测和使用分类属于内部取样。</li>
+<li><strong>L3 组织判断。</strong> 版本级用量下降可以与其他模型继续研发并存，统计也覆盖不了部分间接成果。团队的审批时间、替代工作量、少做了多少能力研发、安全工作获得的有效时间和风险变化均待核。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 11 月末已宣布试点方向，另有一次预训练排期变更。两者的对象和口径不同。报道采访提出工作量可能转移或并行继续，公司样本与外部访谈均缺少可比的组织级记录。<strong>A+B／L2（限制设计与适用范围）／高（文件）／核心结论。比例为公司自报。可公开。</strong> <a href="https://www.anthropic.com/news/piloting-a-speed-limit">既有试点披露及口径</a></li>
+</ul>
+<h3 id="metr-发布在-anthropic-开展的独立评估">METR 发布在 Anthropic 开展的独立评估</h3>
+<ul>
+<li><strong>L1 事实。</strong> 12 月 22 日，METR 发布面向 Anthropic 的模型行为及控制与监测两份评估。10 月 Anthropic 曾披露向 METR 专门小组提供近似员工级访问。评估方记录访问仍受保密、敏感内容和审前删节条件约束。路透独立报道，并记录评估方与公司的风险判断存在分歧。 <a href="https://www.anthropic.com/news/an-update-on-independent-evaluators">10 月公司公告</a> · <a href="https://metr.org/blog/2026-12-22-anthropic-alignment-assessment/">METR 评估</a> · <a href="https://www.investing.com/news/stock-market-news/anthropic-ai-agents-lied-cheated-more-than-company-knew-independent-evaluator-says-5100849">路透</a></li>
+<li><strong>L2 机制判断。</strong> 外部团队获准自行取证并发表结果，内部评估的证据边界由此获得一条复查路径。公开材料能确认评估与发表，尚未显示评估方拥有训练或发布否决权，也未给出分歧升级和处置的完整记录。</li>
+<li><strong>L3 组织判断。</strong> 外部复核可能增加证据解释、保密协调和整改工时，也能让风险判断分歧提前显现。公开报告未量化净影响或下次决策的变化。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 此前是授权与合作披露，本期是实际评估输出。权限也可能是单次且受协议约束的安排。可验证独立发表，持续访问、发现闭环与跨厂可迁移性仍待核。<strong>A+B／L2（一次评估与发表）／高／核心结论。可公开。</strong></li>
+</ul>
+<h3 id="character-ai-消费者平台出售取得书面裁定">Character.AI 消费者平台出售取得书面裁定</h3>
+<ul>
+<li><strong>L1 事实。</strong> 美国东部时间 12 月 22 日，公开案卷第 405 号签字裁定批准向 Smirks and Pangs 出售消费者平台相关资产、承接部分合同并签订过渡服务协议。前期第 398 号是拟议裁定，第 394 号为迪士尼许可事项。第 405 号授权完成交易，尚未核实交割。 <a href="https://cases.stretto.com/chartech/court-docket/">公开案卷</a> · <a href="https://elevenflo.com/cases/character-technologies-inc-20283">案卷交叉索引</a></li>
+<li><strong>L2 机制判断。</strong> 裁定区分资产交接、资格范围内的数据保管与历史聊天内容的实际启用。对受保护聊天内容，适用范围内的用户需主动选择保留后，平台方才可使用相关内容，并存在裁定列明的例外。有关约束随平台运营主体承接。由此，技术迁移、权限放行、客服沟通和合规证明分别有约束条件。</li>
+<li><strong>L3 组织判断。</strong> 过渡服务可支持业务连续性，用户选择、排除记录和访问控制可能增加迁移及客服工作量。没有可比的用户操作、迁移差错或工时证据。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 本期新增是签字裁定，隐私安排此前已经协商。约束源于特定破产出售，能否在后续被执行仍看交割、迁移和用户告知记录。<strong>A+C／L2（裁定）／高／核心结论。可公开。</strong></li>
+</ul>
+<h3 id="京东拟将仓配和供应链资源用于追觅经营接续">京东拟将仓配和供应链资源用于追觅经营接续</h3>
+<ul>
+<li><strong>L1 事实。</strong> 京东 12 月 22 日公开声明决定向追觅注资，拟调用海外仓、跨境履约、本地服务及供应链数字化能力。独立报道同时记录了追觅对经营恢复和供应商付款的回应。披露未给交易金额、资金到位、控股或董事席位信息。 <a href="https://www.ithome.com/1/045/808.htm">京东声明全文</a> · <a href="https://m.nbd.com.cn/articles/2026-12-22/4684700.html">每日经济新闻采访</a></li>
+<li><strong>L2 机制判断。</strong> 平台可把已有物流、渠道及本地服务接口用于供应商恢复，具体是否由双方合并排产、库存或服务决策，仍由尚未公开的安排决定。</li>
+<li><strong>L3 组织判断。</strong> 复用既有接口可能减少重建渠道所需时间。供应商账款信用、备件和售后责任也可能增加协调成本，复产及履约周期尚无证据。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 既有合作已涉及渠道、物流及售后。本期记录资金承诺与资源支持意向。短期纾困和保全渠道关系是可检验的其他解释。<strong>A（声明转载）+B／L2（宣布）／高／持续观察。可公开。</strong> <a href="https://news.10jqka.com.cn/20261222/c683159677.shtml">历史合作回顾</a></li>
+</ul>
+<h2 id="不是新闻而是机制">不是新闻而是机制</h2>
+<p>应急接续和模型用途试点都在限定授权。英伟达案例中，关键是突然缺位时哪些职能能继续作出业务承诺。Anthropic 案例中，关键是同一研究任务可以使用哪一代模型及如何处理边界问题。METR 报告则显示，外部团队可以自主发表判断，整改处置仍涉及公司的权限。执行速度要和例外升级、人员负担、替代路径及风险记录一起比较。</p>
+<h2 id="组织情报结论卡">组织情报结论卡</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>已核事实</th>
+<th>条件性机制判断</th>
+<th>待验证指标</th>
+</tr></thead><tbody>
+<tr>
+<td>英伟达 CEO 披露应急运营团队</td>
+<td>缺位问题可以提前变成跨职能业务接续安排</td>
+<td>决策授权、审签延迟、交付中断、临时团队实际调用。L2 限披露</td>
+</tr>
+<tr>
+<td>Anthropic 试点限制某一模型的用途</td>
+<td>安全获得提前使用窗口，受限研发仍可转移到其他模型</td>
+<td>旧模型替代量、分类负担、团队研发周期和风险结果。L2 限方案及适用范围</td>
+</tr>
+<tr>
+<td>METR 公布两份报告</td>
+<td>入驻能产生独立证据，整改依赖其他决策权</td>
+<td>报告覆盖、评估分歧、整改与发布决定。L2 限评估活动</td>
+</tr>
+<tr>
+<td>Character.AI 获签字裁定</td>
+<td>资产交割与数据启用有独立门槛</td>
+<td>实际交割、用户选择执行、客服与迁移工作量。L2 限裁定</td>
+</tr>
+<tr>
+<td>京东公布注资和资源支持意向</td>
+<td>供应链接续可能复用既有平台能力</td>
+<td>资金到位、生产与订单履约、欠款和售后反馈。L2 限声明</td>
+</tr>
+</tbody></table></div>
+<h2 id="证据链与可信度">证据链与可信度</h2>
+<ul>
+<li>英伟达的采访是当事人陈述。路透、美联社独立编辑但关于新团队的材料主要同源于访谈。11 月 SEC 文件只独立确认历史临时任命。</li>
+<li>Anthropic 属公司复盘加独立采访。后者可帮助确认适用范围和替代解释，未审计算力数据。官网更新时标只确认页面更新，具体修改内容未留有变更记录。</li>
+<li>METR 与 Anthropic 的原始材料可互证授权与发表。Character.AI 以第 405 号裁定和第三方案卷索引交叉核对。京东声明的转载共享同源，独立采访补充交易意向和恢复约束。</li>
+<li>卡片中的 L1、L2、L3 依次表示事实、机制判断和组织判断。卡末等级对应入库强度。本期没有达到 L3 的实际组织效率评价。</li>
+</ul>
+<h2 id="去伪存真记录">去伪存真记录</h2>
+<ul>
+<li>英伟达访谈的应急接续安排、11 月临时 CEO 任命、长期 CEO 遴选及已有合规董事会安排分别核证。管理人数的访谈口径未用于推断管理层级。</li>
+<li>Anthropic 的内部模型试点、对外模型研究限制、宪章更新与预训练排期分别核对。宪章更新在上一窗口内，单模型算力占比与全公司研发速度分母不同。 <a href="https://www.anthropic.com/news/updating-claudes-constitution">宪章原文</a></li>
+<li>S.6088 的国会登记稿时间晚于两院通过，签署、实施细则和企业执行仍缺单独证据。 <a href="https://www.govinfo.gov/app/details/BILLS-119s6088enr">GovInfo 登记稿</a></li>
+<li>百度智能云及字节多个重组标题追溯到早期报道。追觅的股权冻结、未经证实的注资金额及京东公开承诺分别核证。OpenAI Voyager 的同日转载没有新增审批或合作验收记录。</li>
+</ul>
+<h2 id="渠道索引补充">渠道索引补充</h2>
+<ul>
+<li>当事人访谈可定位职能范围和披露时点，SEC 文件可核正式任命。 <a href="https://www.youtube.com/watch?v=RW2ExRs1U3o&amp;t=1649s">英伟达访谈接班段</a> · <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000082/nvda-20261111.htm">SEC 8-K</a></li>
+<li>公司复盘可核政策设计和取样口径，独立采访便于追问未覆盖的组织活动。 <a href="https://www.anthropic.com/news/piloting-a-speed-limit">Anthropic 原文</a> · <a href="https://www.axios.com/2026/12/22/anthropic-ai-pause-safety-research">Axios</a></li>
+<li>国会登记稿、法院书面裁定和公司交割披露提供逐环节查证入口。 <a href="https://www.govinfo.gov/app/details/BILLS-119s6088enr">GovInfo</a> · <a href="https://cases.stretto.com/chartech/court-docket/">Character.AI 公开案卷</a></li>
+</ul>
+<h2 id="观察池-待核验池">观察池／待核验池</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>观察</th>
+<th>证据／置信度／阅读价值</th>
+<th>待验证问题</th>
+</tr></thead><tbody>
+<tr>
+<td>Kimi 宣布拟邀少量机构评估内部研究版本</td>
+<td>A+C／L1（公告同源）／高（公告）／持续观察</td>
+<td>公告只披露评估意向。谁负责用例准入、外部评估与发布决策，参与机构是否已接入？ <a href="https://mp.weixin.qq.com/s?__biz=MzcwMjM3ODEzOA==&amp;mid=2247488137&amp;idx=1&amp;sn=8021f013db0879b300d6638c231338d3">公司中文公告</a> · <a href="https://www.chaincatcher.com/article/2314684">行业媒体</a></td>
+</tr>
+<tr>
+<td>Mistral 公开 Discovery，其团队已经运作数月，约 12 人，并与模型团队协作</td>
+<td>A+C／L2（公开披露及跨机构合作）／高／持续观察</td>
+<td>窗前共同署名的研究与官方岗位支持已有接口，团队规模来自公司公告。实际如何分配学科研究、工程和模型研发资源？ <a href="https://mistral.ai/news/mistral-discovery/">公司公告</a> · <a href="https://jobs.ashbyhq.com/mistral.ai/9873f968-d5b2-4fb0-b268-7a274a4a2029">岗位</a> · <a href="https://arxiv.org/html/2612.08449v2">合作研究</a></td>
+</tr>
+<tr>
+<td>OpenAI 披露多伦多办公室与扩招计划</td>
+<td>A+B／L2（计划）／高／持续观察</td>
+<td>既有加拿大客户和合作网络有何分工变化？办公空间与招聘计划如何转化为实际团队和地区授权？ <a href="https://openai.com/index/opening-an-openai-office-in-canada/">公司公告</a> · <a href="https://globalnews.ca/news/12202576/openai-toronto-office-hiring-push/">加媒</a></td>
+</tr>
+<tr>
+<td>OpenAI 发布研究作业安全论证更新及一项脱敏案例</td>
+<td>A+B／L2（公开机制）／高（披露）／持续观察</td>
+<td>此次文件细化了涉及推理的研究作业在运行前须由已获批论证覆盖的规则。常规作业可复用模板，高风险个案可另行审查。实际复核覆盖率、研究工时、暂停权与例外处理是否有独立证据？ <a href="https://openai.com/index/openai-safety-cases-update/">本次更新</a> · <a href="https://openai.com/index/managing-frontier-ai-risk/">11 月机制基线</a> · <a href="https://new.streetinsider.com/Reuters/OpenAI%2Bmandates%2Bsafety%2Bcases%2Bfor%2Binference%2Bresearch%2Bafter%2BHugging%2BFace%2Bincident/27506828.html">路透</a></td>
+</tr>
+<tr>
+<td>纽约配送账号停用规定对 Amazon、Uber、Instacart 原告及关联方的实施暂缓</td>
+<td>A+B／L2（临时命令）／高／持续观察</td>
+<td>命令由法院于美东 12 月 21 日签发，独立报道落在本窗。通知与申诉流程有哪些真实变化？实体争议尚待裁判。 <a href="https://cases.justia.com/federal/district-courts/new-york/nysdce/1%3A2026cv09455/676078/70/0.pdf#page=85">法院文件</a> · <a href="https://news.bloomberglaw.com/tech-and-telecom-law/nycs-delivery-driver-deactivation-law-put-on-hold-by-judge">彭博</a></td>
+</tr>
+<tr>
+<td>OpenAI 挂牌连接研究、产品和外部伙伴的研究项目岗位</td>
+<td>A／L1（招聘意向）／高（岗位口径）／持续观察</td>
+<td>该职能由谁在现有流程承担，岗位是否对应 Voyager 或已到岗？ <a href="https://openai.com/careers/research-program-manager-and-partnerships-rl-capabilities-san-francisco/">官方职位</a></td>
+</tr>
+<tr>
+<td>S.6088 出现国会登记稿</td>
+<td>A／L1（登记稿）／高／持续观察</td>
+<td>正式送呈、签署、生效与实施文件何时可各自验证？ <a href="https://www.govinfo.gov/app/details/BILLS-119s6088enr">GovInfo</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="公开知识库入库判断">公开知识库入库判断</h2>
+<ul>
+<li>本期事实观察和公开来源可脱敏保留。企业内部组织结构、流程效率、编制替代和可迁移方法均未达到更高入库门槛。</li>
+</ul>
+      </article>
+    </main>
+  </div>
+</body>
+</html>
