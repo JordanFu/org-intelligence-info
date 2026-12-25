@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>组织情报信息</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f1;
+      --paper: #fffdf8;
+      --ink: #172033;
+      --muted: #697181;
+      --line: #ded8c9;
+      --soft: #ece6d7;
+      --accent: #1f6f68;
+      --accent-2: #b45a34;
+      --code: #f1eee6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.75;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 22px;
+      border-right: 1px solid var(--line);
+      background: #ebe5d7;
+      overflow: auto;
+    }
+    main {
+      max-width: 1040px;
+      width: 100%;
+      padding: 56px 56px 90px;
+    }
+    .eyebrow {
+      color: var(--accent-2);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+    h1 {
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.12;
+      margin: 0 0 18px;
+      letter-spacing: 0;
+    }
+    h2 {
+      font-size: 26px;
+      line-height: 1.32;
+      margin: 48px 0 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    h3 {
+      font-size: 20px;
+      margin: 34px 0 10px;
+      color: #23314d;
+    }
+    h4 {
+      font-size: 17px;
+      margin: 26px 0 8px;
+    }
+    p, li {
+      font-size: 16px;
+      color: #2b3343;
+    }
+    p { margin: 10px 0; }
+    ul { padding-left: 1.2rem; }
+    li { margin: 7px 0; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    code {
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: .92em;
+    }
+    pre {
+      overflow: auto;
+      background: #fff9ec;
+      color: #202838;
+      border: 1px solid #d8ccb8;
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: inset 4px 0 0 var(--accent);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    pre code {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    blockquote {
+      margin: 24px 0;
+      padding: 14px 18px;
+      border-left: 4px solid var(--accent);
+      background: #eef4ee;
+      color: #344033;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0 26px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+      font-size: 14px;
+    }
+    th {
+      background: #e7e0cf;
+      color: #26324a;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .topbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--paper);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 750;
+      font-size: 14px;
+    }
+    .primary { background: var(--accent); border-color: var(--accent); color: white; }
+    .toc-title {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 850;
+      color: #273247;
+    }
+    .toc a {
+      display: block;
+      padding: 7px 0;
+      color: #465064;
+      text-decoration: none;
+      font-size: 14px;
+      line-height: 1.45;
+      border-bottom: 1px solid rgba(23,32,51,.08);
+    }
+    .toc a.level-3 { padding-left: 14px; font-size: 13px; color: #626b78; }
+    .meta {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) {
+      .shell { display: block; }
+      aside { position: relative; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      main { padding: 34px 20px 70px; }
+      .toc { columns: 1; }
+      table { min-width: 640px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <p class="toc-title">目录</p>
+      <nav class="toc">
+        <a class="level-2" href="#今日结论">今日结论</a>
+        <a class="level-2" href="#今日组织机制信号">今日组织机制信号</a>
+        <a class="level-2" href="#传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</a>
+        <a class="level-2" href="#高价值变化卡片">高价值变化卡片</a>
+        <a class="level-3" href="#腾讯确认优图研究和业务将融入业务组织体系">腾讯确认优图研究和业务将融入业务组织体系</a>
+        <a class="level-3" href="#荷兰法院对-meta-分别设定销售和数据处理边界">荷兰法院对 Meta 分别设定销售和数据处理边界</a>
+        <a class="level-3" href="#s-6088-获公开拟签表态-合规执行仍待独立确认">S.6088 获公开拟签表态，合规执行仍待独立确认</a>
+        <a class="level-2" href="#不是新闻而是机制">不是新闻而是机制</a>
+        <a class="level-2" href="#组织情报结论卡">组织情报结论卡</a>
+        <a class="level-2" href="#证据链与可信度">证据链与可信度</a>
+        <a class="level-2" href="#去伪存真记录">去伪存真记录</a>
+        <a class="level-2" href="#渠道索引补充">渠道索引补充</a>
+        <a class="level-2" href="#观察池-待核验池">观察池／待核验池</a>
+        <a class="level-2" href="#公开知识库入库判断">公开知识库入库判断</a>
+      </nav>
+    </aside>
+    <main>
+      <div class="topbar">
+        <a class="btn primary" href="../index.html">返回研究源</a>
+        <a class="btn" href="./2026-12-25.md">查看 Markdown 原文</a>
+      </div>
+      <p class="eyebrow">Daily Scan</p>
+      <h1>组织情报信息｜2026-12-25</h1>
+      <p class="meta">本页面由本地 Markdown 自动渲染生成，仍保留原始 md 文件作为知识库源文档。</p>
+      <article>
+        <ul>
+<li><strong>扫描窗口（北京时间）</strong>为 2026-12-24 08:28:44 之后至 2026-12-25 08:30:36，与上一期连续，缺失日报自然日 0 天。</li>
+<li>AnySearch 优先，交叉核对法院裁定、法案状态、企业公开材料及独立报道。事实发生、披露和确认时间分别记录。</li>
+</ul>
+<h2 id="今日结论">今日结论</h2>
+<p>腾讯回应称，优图实验室相关研究和业务将融入业务组织体系。这个安排将研究与产品的协作纳入业务归口，具体人员、预算和研究优先级如何交接仍待核实。 <a href="https://finance.sina.com.cn/jjxw/2026-12-24/doc-inkffsms1179169.shtml">腾讯回应经新浪科技发布</a> · <a href="https://www.thepaper.cn/newsDetail_forward_34778175">澎湃报道</a></p>
+<p>阿姆斯特丹法院的两项临时裁定把 Meta 智能眼镜的荷兰销售准入、居民数据处理和合规证明分别纳入约束。新增证据覆盖裁定及公司的异议，渠道下架、数据处理整改和使用环境的风险变化仍待核。 <a href="https://www.rechtspraak.nl/organisatie-en-contact/organisatie/rechtbanken/rechtbank-amsterdam/nieuws/2026/12/verkoop-meta-bril-in-nederland-verboden">法院公告</a> · <a href="https://apnews.com/article/18dbbeb3bfd5f4401945d70ae9c43b5f">美联社</a></p>
+<p>美国总统公开表示拟签署先进芯片出口法案 S.6088。签署、法律生效和企业执行仍是分开的证据节点。对于受覆盖的企业，规则若生效，销售、合规和履约可能更依赖一致的许可资料与交付记录。目前缺少订单等待和返工的可比数据。 <a href="https://www.nbcnews.com/business/economy/trump-sign-export-controls-bill-reservations-rcna616312">NBC 采访</a> · <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s6088.xml">法案状态</a></p>
+<h2 id="今日组织机制信号">今日组织机制信号</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>范围</th>
+<th>窗内可核事实</th>
+<th>机制与影响边界</th>
+<th>来源／入库／置信度／阅读价值</th>
+</tr></thead><tbody>
+<tr>
+<td>腾讯优图实验室与产品业务</td>
+<td>腾讯确认研究和业务将融入业务体系</td>
+<td>应用研究的需求入口与优先级可能进入业务线，具体分流待核</td>
+<td>A（公司向媒体回应）+B／L2（公开确认）／高／核心结论</td>
+</tr>
+<tr>
+<td>Meta 荷兰硬件销售、数据处理及渠道</td>
+<td>两项临时裁定分别针对销售和数据处理，Meta 称拟上诉</td>
+<td>地域准入、旁观者权益与数据证明涉及不同业务接口</td>
+<td>A+B／L2（裁定）／高／核心结论</td>
+</tr>
+<tr>
+<td>受 S.6088 覆盖的芯片企业、渠道与合规职能</td>
+<td>美国总统公开表明拟签，正式状态仍见已送呈</td>
+<td>若成法，许可取证与售后核验可能改变跨职能交付节奏</td>
+<td>B+B／L2（签署意向）／高／持续观察</td>
+</tr>
+</tbody></table></div>
+<h2 id="传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</h2>
+<ul>
+<li><strong>国内传统互联网和科技公司。</strong> 优图调整获腾讯公开确认。QClaw 按既有公告停运，当天报道核对数据备份及迁移仍可用的过渡边界。字节、阿里及腾讯年终组织稿集中回顾此前事项。腾讯混元既有岗位方向可核，招聘广告和匿名转述没有给出可互证的净编制或本窗生效的组织调整。 <a href="https://api3.cls.cn/share/article/2571438?app=stib&amp;os=ios&amp;sv=221">同期媒体核对</a></li>
+<li><strong>国外传统科技与高制度透明度公司。</strong> Meta 的临时裁定提供明确地域性运营约束。S.6088 跟踪新增拟签表态。Amazon 工程师角色报道复查后仍是上一期样本，未核实新晋升制度。 <a href="https://www.aboutamazon.com/news/company-news/amazon-software-engineer-role-guideline-ai">Amazon 官方岗位指南</a></li>
+<li><strong>国内 AI 原生与模型公司。</strong> MiniMax 与 EDA 企业的合作回溯至 12 月 22 日。DeepSeek、Kimi、智谱等公开材料尚不足以核实本窗新的绩效、晋升、职级与薪酬规则。 <a href="https://www.chinanews.com/cj/2026/12-22/10752919.shtml">MiniMax 同期原始报道</a></li>
+<li><strong>国外 AI 原生与模型公司。</strong> Cohere 交割和高层承接继续沿用上一期已核范围，未见支撑研发、交付已经完成整编的证据。OpenAI CEO 就联邦监督提案向美联社补充说明，企业内部授权及政策落地未核。Character.AI 单独的迪士尼许可交易有案卷补核线索，消费者平台交割仍待核。 <a href="https://cohere.com/blog/cohere-and-aleph-alpha-complete-business-combination">Cohere 交割</a> · <a href="https://apnews.com/article/3d10f19c663c16ac63dac554bcf4830f">美联社</a></li>
+</ul>
+<h2 id="高价值变化卡片">高价值变化卡片</h2>
+<h3 id="腾讯确认优图研究和业务将融入业务组织体系">腾讯确认优图研究和业务将融入业务组织体系</h3>
+<ul>
+<li><strong>L1 事实。</strong> 北京时间 12 月 24 日下午，腾讯分别向新浪科技、澎湃等媒体确认优图实验室将进行调整，相关研究和业务将融入业务组织体系。记者另外报道了归入云产品三部等部门的线索。公司回应未列出各组具体分流、预算归属和生效日。 <a href="https://finance.sina.com.cn/jjxw/2026-12-24/doc-inkffsms1179169.shtml">新浪科技</a> · <a href="https://www.thepaper.cn/newsDetail_forward_34778175">澎湃新闻</a> · <a href="https://news.ifeng.com/c/8z7uhEIpVNe">另一采访</a></li>
+<li><strong>L2 机制判断。</strong> 优图长期同时服务视觉研发和产品应用。研究并入业务体系后，项目立项、资源排队和成果验收更可能与业务目标联动。共用能力能否继续服务其他产品，取决于未披露的分流方法、预算和复用接口。</li>
+<li><strong>L3 组织判断。</strong> 与产品共用优先级可能缩短研发成果到产品的往返时间，也可能使跨业务共性研究难获资源。暂无迁移完成度、交付周期、跨产品复用、人员负荷和研究投入的可比较记录。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 优图此前已隶属云与智慧产业事业群，3 月已有实验室负责人所辖业务调整。本期核证范围是公司公开确认的去向原则。旧归口的后续执行、资源重新分配和范围收缩都可能解释该安排，未经公开证实的具体人数和汇报线留待核验。<strong>A（公司向媒体回应）+B／L2（调整安排）／高／核心结论。可公开。</strong></li>
+</ul>
+<h3 id="荷兰法院对-meta-分别设定销售和数据处理边界">荷兰法院对 Meta 分别设定销售和数据处理边界</h3>
+<ul>
+<li><strong>L1 事实。</strong> 12 月 24 日，阿姆斯特丹法院第 12601 号临时裁定要求 Meta 的销售主体立即停止在荷兰提供或通过第三方提供涉案眼镜，并立即限制 Meta 爱尔兰实体在缺乏合法依据时处理可识别荷兰居民的相关音视频。第 12602 号在另一程序中对数据处理设下两周后的适用节点，并另设书面合规证明要求。法院未支持本案对 Luxottica 的请求。Meta 表示不同意并拟上诉。 <a href="https://www.rechtspraak.nl/organisatie-en-contact/organisatie/rechtbanken/rechtbank-amsterdam/nieuws/2026/12/verkoop-meta-bril-in-nederland-verboden">法院公告</a> · <a href="https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBAMS:2026:12601">销售裁定</a> · <a href="https://uitspraken.rechtspraak.nl/details?id=ECLI:NL:RBAMS:2026:12602">数据裁定</a> · <a href="https://live.euronext.com/en/financial-news/meta-ordered-halt-sales-smart-glasses-netherlands">路透</a> · <a href="https://apnews.com/article/18dbbeb3bfd5f4401945d70ae9c43b5f">美联社</a></li>
+<li><strong>L2 机制判断。</strong> 销售渠道面向设备与市场准入，数据处理面向可识别信息、合法依据与证明。硬件、零售、隐私和模型团队可能需要同步核对不同对象。法院要求中的相关证明也涉及跨职能确认。现有来源没有显示 Meta 实际分派了哪些内部权限。</li>
+<li><strong>L3 组织判断。</strong> 地域限制可能增加渠道沟通与整改复核的工作量。若能更早明确旁观者的知情边界及数据责任，后期补救和反复下架的概率可能下降。暂无合规工时、用户告知有效性或销售恢复所需时间的数据。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 荷兰隐私监管方此前已经就旁观者被录制告警。本次新增是适用于特定主体及市场的临时司法约束。Meta 认为其现有保障提供了充分保护，并计划上诉。法院结论、实际执行和其他国家的规则需各自核证。<strong>A+B／L2（临时裁定）／高／核心结论。可公开。</strong> <a href="https://autoriteitpersoonsgegevens.nl/en/current/ap-warns-users-of-smart-glasses-that-filming-others-is-almost-always-prohibited">荷兰数据保护机构前期提示</a></li>
+</ul>
+<h3 id="s-6088-获公开拟签表态-合规执行仍待独立确认">S.6088 获公开拟签表态，合规执行仍待独立确认</h3>
+<ul>
+<li><strong>L1 事实。</strong> 12 月 24 日，美国总统在 NBC 电话采访中表示会签署 S.6088。美联社报道他同日公开重申意向，并谈及法案所留的裁量。Axios 于北京时间 12 月 25 日 02:30 报道，引用 NBC。官方状态在本轮核查仍显示 12 月 21 日送呈，截至扫描终点未核实已签或公法编号。 <a href="https://www.nbcnews.com/business/economy/trump-sign-export-controls-bill-reservations-rcna616312">NBC 采访</a> · <a href="https://apnews.com/article/315ba62255081296ea4ecfecb404d7b1">美联社</a> · <a href="https://www.axios.com/2026/12/24/trump-chip-export-control-veto-nvidia">Axios</a> · <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s6088.xml">GovInfo 状态</a></li>
+<li><strong>L2 机制判断。</strong> 公开表态降低了近期程序走向的不确定性。具体约束仍取决于正式文本、实施节点和主管部门安排。若规则适用，企业可签订的承诺、交付及后续记录更依赖销售、渠道及合规共同取证。</li>
+<li><strong>L3 组织判断。</strong> 对正常业务的流程影响既可能体现为许可等待，也可能体现为口径清晰后减少多次核验。裁量、适用范围和例外机制会影响这一差异。团队岗位、交付成本和合规周期暂无新实证。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 国会两院通过和法案送呈均为前期事件。此前对美国及其他市场可能影响的讨论仅反映不确定性；本期核证的是新表态，实施方向不能由单次采访决定。<strong>B+B／L2（签署意向）／高／持续观察。可公开。</strong> <a href="https://www.govinfo.gov/app/details/BILLS-119s6088enr">登记稿</a></li>
+</ul>
+<h2 id="不是新闻而是机制">不是新闻而是机制</h2>
+<p>腾讯优图的调整把研究与产品如何分配项目优先级变成了可追踪的问题。外部规则进入企业的具体工作接口，也会影响执行节奏。Meta 的裁定同时触及谁能在当地供应设备、什么数据可处理及如何证明合规。S.6088 则仍待正式立法与执行节点。两个外部规则案例都需要区分可观察到的销售或审批等待、跨职能证明成本，以及由用户或交易伙伴承担的额外负担。</p>
+<h2 id="组织情报结论卡">组织情报结论卡</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>已核事实</th>
+<th>条件性机制判断</th>
+<th>待验证指标</th>
+</tr></thead><tbody>
+<tr>
+<td>腾讯确认优图相关研究融入业务体系</td>
+<td>贴近产品需求可能减少中间交接，同时增加跨业务研究协调</td>
+<td>立项权、验收周期、长期研究预算、跨产品复用。L2 限调整原则</td>
+</tr>
+<tr>
+<td>荷兰法院分别约束销售和数据</td>
+<td>发布条件同时依赖地区、产品形态与数据治理</td>
+<td>各渠道执行、合规证明、旁观者知情保护、整改与恢复时长。L2 限裁定</td>
+</tr>
+<tr>
+<td>美国总统公开表示拟签 S.6088</td>
+<td>如正式成法，合规证据可能影响商业承诺和履约授权</td>
+<td>正式签署、实施细则、适用企业审批等待及返工。L2 限表态</td>
+</tr>
+</tbody></table></div>
+<h2 id="证据链与可信度">证据链与可信度</h2>
+<ul>
+<li>腾讯对多家媒体的正式回应支持调整方向。多家报道的接收部门细节与公司回应采用不同口径，现有来源未确认实施范围。</li>
+<li>Meta 案以法院文件核时间、主体和适用条件，两家独立媒体确认裁定并提供 Meta 回应。实际限制的实施未获同样强度的核证。</li>
+<li>S.6088 以 NBC 本人采访和 AP 当日采访报道互证意向，Axios 对应 NBC 同一链。正式阶段以官方状态记录核对。</li>
+<li>已尝试事实、机制和跨案例趋势核对。公开材料尚无可比较的实施、组织效率或趋势样本。卡片 L1 至 L3 为分析层次，卡末等级为入库强度。</li>
+</ul>
+<h2 id="去伪存真记录">去伪存真记录</h2>
+<ul>
+<li>Meta 第 12601 号的销售和数据义务即时适用。第 12602 号另有数据约束与证明时点。判决针对涉案主体与市场，不能外推到全球禁售或所有渠道已撤下。</li>
+<li>S.6088 将拟签、送呈、签署和生效分开核对。先前关于否决可能性的表态与媒体解读不作法定动作。</li>
+<li>字节和阿里本窗回顾稿追溯至 12 月上旬。混元匿名消息可能复用同一来源，岗位样本不能证明流出人数、裁员比例或整体编制变化。 <a href="https://www.thepaper.cn/newsDetail_forward_34763117">字节与阿里回顾</a></li>
+<li>Cohere 多条合并报道依同一交割稿。Apple、Amazon、Meta、Microsoft 等年度裁员综述中的不同日期与各自公告核对后，未当作本窗的岗位变化。</li>
+<li>QClaw 的停运原定北京时间 12 月 24 日零时，早于本窗，记者在白天核证停运。可授权迁移仍有账户与窗口限制，用户迁移量、剩余合同处置及业务团队安排未证。 <a href="https://www.cls.cn/detail/2491855">既有公告转述</a> · <a href="https://www.bjnews.com.cn/detail/1798088693129702.html">当日查证</a></li>
+<li>MiniMax 的 EDA 合作跟进是旧披露延伸。产品演示及定价不能说明研发组织协作成效。</li>
+</ul>
+<h2 id="渠道索引补充">渠道索引补充</h2>
+<ul>
+<li>荷兰法院公告、两份裁定与独立媒体分别支持规则范围、执行时点及企业回应。 <a href="https://www.rechtspraak.nl/organisatie-en-contact/organisatie/rechtbanken/rechtbank-amsterdam/nieuws/2026/12/verkoop-meta-bril-in-nederland-verboden">法院公告</a></li>
+<li>法案官方状态可把采访表态与法律动作分开。 <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s6088.xml">GovInfo</a></li>
+<li>官方招聘用于核岗位职责和公开意向，到岗、人员净增及权限实施须另证。 <a href="https://careers.tencent.com/">腾讯招聘</a></li>
+</ul>
+<h2 id="观察池-待核验池">观察池／待核验池</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>观察</th>
+<th>证据／置信度／阅读价值</th>
+<th>待验证问题</th>
+</tr></thead><tbody>
+<tr>
+<td>腾讯混元人岗调整报道与同期招聘</td>
+<td>B+A／L1（变动口径）／中／持续观察</td>
+<td>报道所述变动是否来自独立证据？哪些岗位属于补招，哪些职责确已调整？ <a href="https://api3.cls.cn/share/article/2571438?app=stib&amp;os=ios&amp;sv=221">媒体查证</a></td>
+</tr>
+<tr>
+<td>OpenAI CEO 向美联社补充监管立场</td>
+<td>B／L1（本窗书面说明）／高（表态）／持续观察</td>
+<td>提案有无正式法律文本或企业内部权限变化？ <a href="https://apnews.com/article/3d10f19c663c16ac63dac554bcf4830f">美联社</a></td>
+</tr>
+<tr>
+<td>Character.AI 另有迪士尼技术许可交割的跨期补核</td>
+<td>C+C／L1（转述同一案卷）／中／持续观察</td>
+<td>两个案卷分析引用第 410 号称 12 月 18 日已交割。案卷索引所示登记时间和较早分析均早于窗起点，暂待原件复核。消费者平台交割及数据承接另查。 <a href="https://elevenflo.com/feed/bfb2cda5-3e50-4b45-b99b-220c2109dd03">案卷分析</a> · <a href="https://cases.stretto.com/chartech/court-docket/">公开案卷</a></td>
+</tr>
+<tr>
+<td>上海交通部门公开网约车协同，滴滴披露拟作高峰运力保障安排</td>
+<td>A+B／L2（公开口径）／高（披露）／持续观察</td>
+<td>区域司机激励、派单与节日运力由平台端怎样落实？抽样城市等待数据缺平台及措施级因果证据。 <a href="https://jtw.sh.gov.cn/xwfb2/20261224/9c90c86e63df419196cb609b75e24fdc.html">上海交通委</a> · <a href="https://www.bjnews.com.cn/detail/1798084305129675.html">新京报</a></td>
+</tr>
+<tr>
+<td>OpenAI 挂牌全球采购项目商业审查负责人</td>
+<td>A／L1（岗位）／高（职责描述）／持续观察</td>
+<td>职位拟复核定价例外、渠道冲突和资格。是否实际到岗？销售与伙伴团队的升级负担如何变化？ <a href="https://jobs.ashbyhq.com/openai/3b20d48a-a3a9-47cd-8f59-7a87d00e7e23">官方职位</a></td>
+</tr>
+<tr>
+<td>华为云北京联合方案公开平台与治理分工</td>
+<td>A+C／L1（同源披露）／高（公布）／持续观察</td>
+<td>12 月 23 日活动，24 日披露跟进。客户的授权、审计和异常处置能否在交付中分别核证？ <a href="https://stock.10jqka.com.cn/20261224/c683228174.shtml">公司稿转载</a></td>
+</tr>
+<tr>
+<td>京东与追觅的库存活动后续</td>
+<td>B／L1（本期缺资金与复产新证据）／中／持续观察</td>
+<td>是否可核验结算、实际产量及售后情况？ <a href="https://www.bjnews.com.cn/detail/1797994860129927.html">前期实查</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="公开知识库入库判断">公开知识库入库判断</h2>
+<ul>
+<li>本期 L2 事实可公开保留脱敏结论和原始来源。效率、管理层级、人才密度、岗位替代和可迁移方法均未达到更高入库门槛。</li>
+</ul>
+      </article>
+    </main>
+  </div>
+</body>
+</html>
