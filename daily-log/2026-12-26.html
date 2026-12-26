@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>组织情报信息</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f1;
+      --paper: #fffdf8;
+      --ink: #172033;
+      --muted: #697181;
+      --line: #ded8c9;
+      --soft: #ece6d7;
+      --accent: #1f6f68;
+      --accent-2: #b45a34;
+      --code: #f1eee6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.75;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 22px;
+      border-right: 1px solid var(--line);
+      background: #ebe5d7;
+      overflow: auto;
+    }
+    main {
+      max-width: 1040px;
+      width: 100%;
+      padding: 56px 56px 90px;
+    }
+    .eyebrow {
+      color: var(--accent-2);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+    h1 {
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.12;
+      margin: 0 0 18px;
+      letter-spacing: 0;
+    }
+    h2 {
+      font-size: 26px;
+      line-height: 1.32;
+      margin: 48px 0 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    h3 {
+      font-size: 20px;
+      margin: 34px 0 10px;
+      color: #23314d;
+    }
+    h4 {
+      font-size: 17px;
+      margin: 26px 0 8px;
+    }
+    p, li {
+      font-size: 16px;
+      color: #2b3343;
+    }
+    p { margin: 10px 0; }
+    ul { padding-left: 1.2rem; }
+    li { margin: 7px 0; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    code {
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: .92em;
+    }
+    pre {
+      overflow: auto;
+      background: #fff9ec;
+      color: #202838;
+      border: 1px solid #d8ccb8;
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: inset 4px 0 0 var(--accent);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    pre code {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    blockquote {
+      margin: 24px 0;
+      padding: 14px 18px;
+      border-left: 4px solid var(--accent);
+      background: #eef4ee;
+      color: #344033;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0 26px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+      font-size: 14px;
+    }
+    th {
+      background: #e7e0cf;
+      color: #26324a;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .topbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--paper);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 750;
+      font-size: 14px;
+    }
+    .primary { background: var(--accent); border-color: var(--accent); color: white; }
+    .toc-title {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 850;
+      color: #273247;
+    }
+    .toc a {
+      display: block;
+      padding: 7px 0;
+      color: #465064;
+      text-decoration: none;
+      font-size: 14px;
+      line-height: 1.45;
+      border-bottom: 1px solid rgba(23,32,51,.08);
+    }
+    .toc a.level-3 { padding-left: 14px; font-size: 13px; color: #626b78; }
+    .meta {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) {
+      .shell { display: block; }
+      aside { position: relative; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      main { padding: 34px 20px 70px; }
+      .toc { columns: 1; }
+      table { min-width: 640px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <p class="toc-title">目录</p>
+      <nav class="toc">
+        <a class="level-2" href="#今日结论">今日结论</a>
+        <a class="level-2" href="#今日组织机制信号">今日组织机制信号</a>
+        <a class="level-2" href="#传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</a>
+        <a class="level-2" href="#高价值变化卡片">高价值变化卡片</a>
+        <a class="level-3" href="#京东分批调整薪酬结构后公开本批部门的奖金档差">京东分批调整薪酬结构后公开本批部门的奖金档差</a>
+        <a class="level-2" href="#不是新闻而是机制">不是新闻而是机制</a>
+        <a class="level-2" href="#组织情报结论卡">组织情报结论卡</a>
+        <a class="level-2" href="#证据链与可信度">证据链与可信度</a>
+        <a class="level-2" href="#去伪存真记录">去伪存真记录</a>
+        <a class="level-2" href="#渠道索引补充">渠道索引补充</a>
+        <a class="level-2" href="#观察池-待核验池">观察池／待核验池</a>
+        <a class="level-2" href="#公开知识库入库判断">公开知识库入库判断</a>
+      </nav>
+    </aside>
+    <main>
+      <div class="topbar">
+        <a class="btn primary" href="../index.html">返回研究源</a>
+        <a class="btn" href="./2026-12-26.md">查看 Markdown 原文</a>
+      </div>
+      <p class="eyebrow">Daily Scan</p>
+      <h1>组织情报信息｜2026-12-26</h1>
+      <p class="meta">本页面由本地 Markdown 自动渲染生成，仍保留原始 md 文件作为知识库源文档。</p>
+      <article>
+        <ul>
+<li><strong>扫描窗口（北京时间）</strong>为 2026-12-25 08:30:36 之后至 2026-12-26 08:34:24，与上期连续，缺失日报自然日 0 天。</li>
+<li>AnySearch 优先，分组核对公司披露、媒体直接采访、招聘原始字段及历史基线。跨期补证单独标记。</li>
+</ul>
+<h2 id="今日结论">今日结论</h2>
+<p>京东 2026 年终奖方案公开了今年升级为 20 薪部门的绩效档位与奖金倍数。2024 年披露的分批调整提供了历史基线。此次新增的是适用部门的奖金档差获得公开证实。实际兑现率、部门间绩效可比性和员工受到的绩效压力仍待验证。 <a href="https://www.thepaper.cn/newsDetail_forward_34784031">澎湃新闻</a> · <a href="https://finance.eastmoney.com/a/202612253964254242.html">时代周报直接向京东询证</a> · <a href="https://ir.jd.com/system/files-encrypted/nasdaq_kms/assets/2025/06/19/15-19-22/2024_jingdongjituanhuanjingshehuijizhilibaogao_.pdf#page=49">京东 2024 年 ESG 报告</a></p>
+<p>AI 原生与模型公司方面，腾讯云补充披露了与 MiniMax 的跨代后训练合作口径。历史材料已记录双方的相关合作，公开证据支持继续观察基础设施与训练团队的工作接口。本窗未核实新的绩效、汇报线或职级制度。 <a href="https://www.ithome.com/1/047/520.htm">本窗披露转引</a> · <a href="https://www.ithome.com/1/040/302.htm">此前公开材料</a></p>
+<h2 id="今日组织机制信号">今日组织机制信号</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>范围</th>
+<th>窗内可核事实</th>
+<th>机制与影响边界</th>
+<th>来源／入库／置信度／阅读价值</th>
+</tr></thead><tbody>
+<tr>
+<td>京东今年升级为 20 薪的部门</td>
+<td>12 月 25 日，多个媒体取得方案或向京东直接核实 A+、A、B+ 档奖金倍数</td>
+<td>递进奖金把评级与可预期回报挂钩，部门覆盖、评级校准和实际发放分别待证</td>
+<td>A（公司通知经报道）+B／L2（方案披露）／高／核心结论</td>
+</tr>
+<tr>
+<td>腾讯云与 MiniMax 的模型后训练业务</td>
+<td>腾讯云补充披露与 MiniMax 跨代合作，相关后训练合作已有历史披露</td>
+<td>标准化运行环境可能改变实验与基础设施运维间的交接，团队权限和工时未获验证</td>
+<td>A（公司公开信息经转引）／L1（新增口径）／中／持续观察</td>
+</tr>
+<tr>
+<td>字节 Seed 研究负责人交接</td>
+<td>12 月 25 日媒体补充跟进前负责人的离任消息</td>
+<td>对研究立项与汇报路径的实际影响取决于独立确认的授权边界</td>
+<td>B／L1（实际离任状态）／中／持续观察</td>
+</tr>
+</tbody></table></div>
+<h2 id="传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</h2>
+<ul>
+<li><strong>国内传统互联网和科技公司。</strong> 京东的奖金档位属于窗内新增。字节 Seed 负责人变动有窗内跟进，报道所述辞任状态和实际交接待核。网易有道境内运营实体的工商变更及公司回应在窗前已公开，窗内转载未增加新的实际治理安排。 <a href="https://www.scmp.com/tech/big-tech/article/3379354/bytedances-former-ai-chief-wu-yonghui-has-left-company-now-us-source">字节跟进</a> · <a href="https://finance.eastmoney.com/a/202612243963475836.html">有道前期回应</a></li>
+<li><strong>国外传统科技与高制度透明度公司。</strong> Meta 荷兰自营商店和 Bol 有两条跨期销售执行线索，证明范围各限对应渠道。Amazon 与 Instinct 此前已披露购物推荐与结算的分工，窗口内其他合作洽谈只作观察。 <a href="https://retailtrends.nl/news/80974/bol-staakt-per-direct-verkoop-ai-brillen-meta-na-uitspraak-rechter">荷兰零售报道</a> · <a href="https://vr.org/articles/meta-glasses-netherlands-sales-ban-dutch-store-19-styles-2026">商城页面抽查</a> · <a href="https://www.geekwire.com/2026/amazon-strikes-ai-shopping-deal-with-instinct-keeps-the-checkout/">Instinct 基线</a></li>
+<li><strong>国内 AI 原生与模型公司。</strong> MiniMax 后训练协作有供应商补充披露。Kimi 的早期具身团队报道可追溯至窗前同一采访链。DeepSeek、智谱等公开线索未达绩效、晋升、职级与净编制变化的事实入库门槛。 <a href="https://www.xueqiu.com/1786904335/422199894">Kimi 报道</a></li>
+<li><strong>国外 AI 原生与模型公司。</strong> OpenAI、Cohere、Mistral、Replit 的公开招聘在架样本中，未检出本窗首次发布字段命中的岗位。已撤和不可见职位不在样本内。OpenAI 基础设施伙伴 SB Energy 有匿名融资跟进，实际算力交付未证。 <a href="https://jobs.ashbyhq.com/openai">公开招聘样本入口</a> · <a href="https://www.japantimes.co.jp/business/2026/12/25/companies/softbank-data-center-cracks/">融资跟进</a></li>
+</ul>
+<h2 id="高价值变化卡片">高价值变化卡片</h2>
+<h3 id="京东分批调整薪酬结构后公开本批部门的奖金档差">京东分批调整薪酬结构后公开本批部门的奖金档差</h3>
+<ul>
+<li><strong>L1 事实。</strong> 12 月 25 日，媒体取得京东发布的 2026 年终奖发放方案。对今年升级为 20 薪的部门，绩效 A+、A、B+ 对应年终奖为 12、10、8 倍月薪。该口径限定于指定部门，三项数字均为年终奖金倍数。按公司方案口径，预计约九成员工获得全额年终奖及以上。公开材料未列适用员工的统计口径、绩效分布或实际发放结果。 <a href="https://www.thepaper.cn/newsDetail_forward_34784031">澎湃新闻原创</a> · <a href="https://egs.stcn.com/news/detail/2377552.html">券商中国</a> · <a href="https://finance.eastmoney.com/a/202612253964254242.html">时代周报</a></li>
+<li><strong>L2 机制判断。</strong> 分批扩大适用范围后，指定部门的个人评级与明确的奖金档差相连。公开披露能减少对兑现规则的猜测，也会放大评级校准对收入的影响。实际影响取决于团队共同成果如何计入个人评价、各部门是否按一致标准校准，以及申诉能否处理误差。公开材料未披露校准系统、复核流程或奖金工具变化。</li>
+<li><strong>L3 组织判断。</strong> 员工若能预期同等贡献对应的奖金，规则可能提高回报的可预见性。相邻档位的差异也可能增加校准争议，或使跨团队贡献更难被准确归属。暂无员工自报负担、申诉率、调岗留任、协作返工或工作强度的可比数据，实际压力与效率方向未证。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 京东 2024 年已披露 20 薪分批推进安排，首先覆盖零售及功能体系。本期方案可以是既有薪酬承诺的兑现口径，或特定人才市场下的留任安排。各媒体直接核实的是同一公司方案。独立采访可复核披露与适用口径，不能代替银行发放记录、全员薪资分布或效率证据。<strong>A（公司通知经报道）+B／L2（方案披露）／高／核心结论。仅公开汇总规则与来源。</strong> <a href="https://ir.jd.com/system/files-encrypted/nasdaq_kms/assets/2025/06/19/15-19-22/2024_jingdongjituanhuanjingshehuijizhilibaogao_.pdf#page=49">京东 2024 年 ESG 报告</a> · <a href="https://finance.eastmoney.com/a/202612253964243049.html">大河财立方直接询证</a></li>
+</ul>
+<h2 id="不是新闻而是机制">不是新闻而是机制</h2>
+<p>京东此次披露能定位奖金如何随评级变化，以及薪酬方案如何分批覆盖部门。组织效率上的未知量是更清晰的回报规则能否减少重复沟通，以及复核、申诉与跨部门贡献分配增加多少工作。MiniMax 的线索在另一界面提出同类问题。训练环境由平台提供后，训练团队的准备工作可能减少，容量调度、故障处置与交付验收的负荷也可能转移到基础设施团队。目前缺少这些环节的可比记录。</p>
+<h2 id="组织情报结论卡">组织情报结论卡</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>已核事实及等级</th>
+<th>条件性机制判断</th>
+<th>适用边界与待验证问题</th>
+</tr></thead><tbody>
+<tr>
+<td>京东本批指定部门的绩效档位对应明确奖金倍数，L2 限方案披露</td>
+<td>奖金差异提高评级结果对收入的影响，公开档位可能增加回报可预见性</td>
+<td>部门之间的评价如何校准？共享工作如何归因？实际发放、申诉、协作和负荷如何变化？</td>
+</tr>
+<tr>
+<td>Meta 荷兰两家店铺分别出现停售迹象，L2 限渠道级跨期事实</td>
+<td>同一裁定通过自营和第三方渠道分别传导，落实方式及核验对象各异</td>
+<td>跨期样本限北京时间 12 月 24 日 22:38 和 12 月 25 日 02:53 的披露。其余零售伙伴、数据处理整改和商店覆盖如何证实？ <a href="https://www.rechtspraak.nl/organisatie-en-contact/organisatie/rechtbanken/rechtbank-amsterdam/nieuws/2026/12/verkoop-meta-bril-in-nederland-verboden">法院公告</a> · <a href="https://retailtrends.nl/news/80974/bol-staakt-per-direct-verkoop-ai-brillen-meta-na-uitspraak-rechter">Bol</a> · <a href="https://vr.org/articles/meta-glasses-netherlands-sales-ban-dutch-store-19-styles-2026">Meta 荷兰商城观察</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="证据链与可信度">证据链与可信度</h2>
+<ul>
+<li>京东方案以获得通知的媒体报道、向公司直接询证的独立媒体和历史官方 ESG 报告分别核发放规则、披露时间及历史计划。同一通知的多个转述未作为多份独立执行证据。</li>
+<li>MiniMax 本窗新增来自腾讯云口径，相关转载共源。4 月供应商披露和 12 月初材料仅支持合作已有历史基线。平台性能指标未获独立工时、风险或组织证据。</li>
+<li>Meta 两家渠道媒体观察不同店铺。公开裁定给出约束范围，商店和零售样本仅支持有界执行。纽约数据中心相关法规条文与拟修订口径分别核验，见观察池。</li>
+<li>事实、机制和趋势三个层面均尝试查证，暂无本窗材料支持行业趋势、组织效率或可迁移方法达到 L3。卡片 L1 至 L3 为分析层次，卡末等级为入库强度。</li>
+</ul>
+<h2 id="去伪存真记录">去伪存真记录</h2>
+<ul>
+<li><strong>京东奖金。</strong> 已排除全员统一 20 薪、在 20 薪之外再叠加 12 薪，以及约九成已实际收到款项的读法。历史方案、当期通知、实际发放是不同证据节点。</li>
+<li><strong>字节 Seed 与网易有道。</strong> 字节首发是 12 月 24 日的拟离任消息，12 月 25 日出现实际离任说法。已有的交接与 CEO 直管报道早于本窗。网易有道直接核问在北京时间 12 月 25 日 07:40，早于窗口起点。境内运营实体工商记录与上市主体治理分别核对。 <a href="https://www.theinformation.com/articles/bytedances-former-ai-head-leave-company">字节首发</a> · <a href="https://finance.eastmoney.com/a/202612243963475836.html">有道窗前报道</a></li>
+<li><strong>AI 岗位与研究治理。</strong> OpenAI 的企业培训学院岗位早于本窗，12 月 25 日报道沿用 12 月 24 日美国原稿。Frontier Model Forum 的技术委员会与 OpenAI 恢复受限内部实验的披露均早于本窗。公开招聘快照用于核发布时间、公开职责和地点，覆盖不到私下招聘、到岗和内部调动。 <a href="https://www.frontiermodelforum.org/updates/frontier-model-forum-establishes-technical-committee-to-advance-white-house-voluntary-commitments/">FMF 公告</a> · <a href="https://ca.marketscreener.com/news/openai-resumes-internal-experiment-after-agent-incident-ce7959dad08cfe27">OpenAI 治理报道</a></li>
+<li><strong>外部规则。</strong> S.6088 本窗新增媒体报道了中国商务部的条件式反制表态。此前有类似表态，官方法案状态仍须按签署及生效记录判断。Meta 的商店和第三方零售证据均在上窗，作为本期补核。 <a href="https://www.mfa.gov.cn/fyrbt_673021/202612/t20261225_12086538.shtml">外交部答问</a> · <a href="https://www.thestar.com.my/aseanplus/aseanplus-news/2026/12/25/china-threatens-retaliation-if-us-export-control-bill-is-signed-into-law-warns-of-039enormous-shocks039">路透报道转刊</a> · <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s6088.xml">法案状态</a></li>
+<li><strong>合作进展。</strong> Amazon 已公布 Instinct 的推荐及结算分工，Meta、OpenAI 洽谈属于消息源报道。腾讯云和 MiniMax 过去已合作，跨代供应商披露中的技术性能数字暂未用于评价人效。 <a href="https://www.geekwire.com/2026/amazon-strikes-ai-shopping-deal-with-instinct-keeps-the-checkout/">Amazon 合作历史</a> · <a href="https://www.ithome.com/1/040/302.htm">腾讯云前期资料</a></li>
+</ul>
+<h2 id="渠道索引补充">渠道索引补充</h2>
+<ul>
+<li>公司年度 ESG 文件和当期直接采访可分别核政策覆盖基线与具体变化。 <a href="https://ir.jd.com/system/files-encrypted/nasdaq_kms/assets/2025/06/19/15-19-22/2024_jingdongjituanhuanjingshehuijizhilibaogao_.pdf">京东投资者关系文件</a></li>
+<li>供应商公开资料与历史同类披露支持交付接口溯源。组织结果仍需客户侧证据。 <a href="https://www.youtube.com/watch?v=5yyQVLfQpJc">腾讯云此前公开说明</a></li>
+<li>招聘站的发布字段适用于在架样本的日期核对。电子立法记录及修正案进度适用于识别不同规则文本的法律状态。 <a href="https://jobs.ashbyhq.com/openai">公开招聘入口</a> · <a href="https://www.nysenate.gov/legislation/bills/2025/A11560">纽约州议会原件</a></li>
+</ul>
+<h2 id="观察池-待核验池">观察池／待核验池</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>观察</th>
+<th>证据／置信度／阅读价值</th>
+<th>待验证问题</th>
+</tr></thead><tbody>
+<tr>
+<td>字节 Seed 离任报道及既有负责人交接</td>
+<td>B+B／L1（完成状态）／中／持续观察</td>
+<td>独立采访能否核实履职结束时点？研究优先权、例外权限和团队管理跨度是否变化？ <a href="https://www.bjnews.com.cn/detail/1798120679129222.html">新京报初期求证</a> · <a href="https://www.scmp.com/tech/big-tech/article/3379354/bytedances-former-ai-chief-wu-yonghui-has-left-company-now-us-source">南华早报跟进</a></td>
+</tr>
+<tr>
+<td>腾讯云披露 MiniMax 跨代后训练分工</td>
+<td>A（供应商口径）／L1（新增披露）／中／持续观察</td>
+<td>模型方是否独立确认范围？排队、异常处置、团队交接与资源成本有无可比记录？ <a href="https://www.ithome.com/1/047/520.htm">新披露</a> · <a href="https://www.ithome.com/1/040/302.htm">历史基线</a></td>
+</tr>
+<tr>
+<td>Kimi 早期具身团队跨期跟进</td>
+<td>B／L1（同源）／中／持续观察</td>
+<td>是否有公司岗位、正式汇报关系、实验资源或独立采访互证？ <a href="https://www.xueqiu.com/1786904335/422199894">原始报道转发</a></td>
+</tr>
+<tr>
+<td>Amazon 探索接入 Meta 与 OpenAI 购物助手</td>
+<td>B／L1（洽谈报道）／中／持续观察</td>
+<td>有无签署及生效？搜索、推荐、广告归因、结算和客诉由谁掌握？ <a href="https://www.ft.com/content/6489947b-c3c4-41b2-a175-f8d1b5427191">金融时报</a> · <a href="https://www.geekwire.com/2026/amazon-strikes-ai-shopping-deal-with-instinct-keeps-the-checkout/">既有 Instinct 合作</a></td>
+</tr>
+<tr>
+<td>SB Energy 融资进度跟进</td>
+<td>A（既有申报）+B（新增消息）／L1（暂停说法）／中／持续观察</td>
+<td>是否有正式撤回或交付改期？融资计划、施工进度、实际可用算力是否一致？ <a href="https://www.sec.gov/Archives/edgar/data/2133037/000162828026075026/sbenergy-sx1a3.htm">SEC 既有申报</a> · <a href="https://www.japantimes.co.jp/business/2026/12/25/companies/softbank-data-center-cracks/">Bloomberg 转刊</a></td>
+</tr>
+<tr>
+<td>纽约数据中心许可暂停跨期补核</td>
+<td>A+B／L2（已签文本）／高（文件）／背景参考</td>
+<td>州长与议会谈妥的修订何时正式完成？许可例外与适用阶段是否影响特定项目或资源审批？目前无对应企业项目证据。 <a href="https://www.nysenate.gov/legislation/bills/2025/A11560">已签 A11560</a> · <a href="https://www.waer.org/2026-12-24/ny-gov-hochul-cuts-deal-to-sign-data-center-moratorium-bill">WAER 对修订安排的报道</a></td>
+</tr>
+<tr>
+<td>追觅 IFC 项目跨期补核</td>
+<td>A+B／L2（既有批准与待签状态）／高（文件）／持续观察</td>
+<td>拟议跨国研发、生产与采购安排是否签约、融资到位和实际启用？IFC 记录与媒体询证支持批准及待签状态。 <a href="https://disclosures.ifc.org/project-detail/ESRS/50408/dreame">IFC 项目文件</a> · <a href="https://www.thepaper.cn/newsDetail_forward_34784936">澎湃新闻</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="公开知识库入库判断">公开知识库入库判断</h2>
+<ul>
+<li>可公开保留京东指定适用部门的奖金档位与历史来源索引，以及 Meta 渠道执行的跨期有界事实。其余公开线索保留已披露范围和证据等级。组织效率、减编、绩效压力实际变化与可迁移方法均未达到 L3。</li>
+</ul>
+      </article>
+    </main>
+  </div>
+</body>
+</html>
