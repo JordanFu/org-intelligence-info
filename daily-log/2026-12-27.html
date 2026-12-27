@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>组织情报信息</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f1;
+      --paper: #fffdf8;
+      --ink: #172033;
+      --muted: #697181;
+      --line: #ded8c9;
+      --soft: #ece6d7;
+      --accent: #1f6f68;
+      --accent-2: #b45a34;
+      --code: #f1eee6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.75;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 22px;
+      border-right: 1px solid var(--line);
+      background: #ebe5d7;
+      overflow: auto;
+    }
+    main {
+      max-width: 1040px;
+      width: 100%;
+      padding: 56px 56px 90px;
+    }
+    .eyebrow {
+      color: var(--accent-2);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+    h1 {
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.12;
+      margin: 0 0 18px;
+      letter-spacing: 0;
+    }
+    h2 {
+      font-size: 26px;
+      line-height: 1.32;
+      margin: 48px 0 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    h3 {
+      font-size: 20px;
+      margin: 34px 0 10px;
+      color: #23314d;
+    }
+    h4 {
+      font-size: 17px;
+      margin: 26px 0 8px;
+    }
+    p, li {
+      font-size: 16px;
+      color: #2b3343;
+    }
+    p { margin: 10px 0; }
+    ul { padding-left: 1.2rem; }
+    li { margin: 7px 0; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    code {
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: .92em;
+    }
+    pre {
+      overflow: auto;
+      background: #fff9ec;
+      color: #202838;
+      border: 1px solid #d8ccb8;
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: inset 4px 0 0 var(--accent);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    pre code {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    blockquote {
+      margin: 24px 0;
+      padding: 14px 18px;
+      border-left: 4px solid var(--accent);
+      background: #eef4ee;
+      color: #344033;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0 26px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+      font-size: 14px;
+    }
+    th {
+      background: #e7e0cf;
+      color: #26324a;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .topbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--paper);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 750;
+      font-size: 14px;
+    }
+    .primary { background: var(--accent); border-color: var(--accent); color: white; }
+    .toc-title {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 850;
+      color: #273247;
+    }
+    .toc a {
+      display: block;
+      padding: 7px 0;
+      color: #465064;
+      text-decoration: none;
+      font-size: 14px;
+      line-height: 1.45;
+      border-bottom: 1px solid rgba(23,32,51,.08);
+    }
+    .toc a.level-3 { padding-left: 14px; font-size: 13px; color: #626b78; }
+    .meta {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) {
+      .shell { display: block; }
+      aside { position: relative; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      main { padding: 34px 20px 70px; }
+      .toc { columns: 1; }
+      table { min-width: 640px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <p class="toc-title">目录</p>
+      <nav class="toc">
+        <a class="level-2" href="#今日结论">今日结论</a>
+        <a class="level-2" href="#今日组织机制信号">今日组织机制信号</a>
+        <a class="level-2" href="#传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</a>
+        <a class="level-2" href="#高价值变化卡片">高价值变化卡片</a>
+        <a class="level-3" href="#智算云试点把服务交付纳入外部评估">智算云试点把服务交付纳入外部评估</a>
+        <a class="level-3" href="#阿里-b2b-拟扩大双平台复用与客户定制交付范围">阿里 B2B 拟扩大双平台复用与客户定制交付范围</a>
+        <a class="level-3" href="#metareal-与-rozetta-将人工例外审批关联员工评价-跨期补核">MetaReal 与 Rozetta 将人工例外审批关联员工评价（跨期补核）</a>
+        <a class="level-2" href="#不是新闻而是机制">不是新闻而是机制</a>
+        <a class="level-2" href="#组织情报结论卡">组织情报结论卡</a>
+        <a class="level-2" href="#证据链与可信度">证据链与可信度</a>
+        <a class="level-2" href="#去伪存真记录">去伪存真记录</a>
+        <a class="level-2" href="#渠道索引补充">渠道索引补充</a>
+        <a class="level-2" href="#观察池-待核验池">观察池／待核验池</a>
+        <a class="level-2" href="#公开知识库入库判断">公开知识库入库判断</a>
+      </nav>
+    </aside>
+    <main>
+      <div class="topbar">
+        <a class="btn primary" href="../index.html">返回研究源</a>
+        <a class="btn" href="./2026-12-27.md">查看 Markdown 原文</a>
+      </div>
+      <p class="eyebrow">Daily Scan</p>
+      <h1>组织情报信息｜2026-12-27</h1>
+      <p class="meta">本页面由本地 Markdown 自动渲染生成，仍保留原始 md 文件作为知识库源文档。</p>
+      <article>
+        <ul>
+<li><strong>扫描窗口（北京时间）</strong>为 2026-12-26 08:34:24 之后至 2026-12-27 08:27:47，与上一期连续，缺失日报自然日 0 天。</li>
+<li>使用 AnySearch 优先检索，分别核对首发、实施和本期补证。跨期观察注明原始时间。</li>
+</ul>
+<h2 id="今日结论">今日结论</h2>
+<p>华为云在本窗披露通过智算云服务安全评估试点，组织方的较早总结将这一结果限定在华为云政务平台（克拉玛依）。总结同时列明阿里云和浪潮云的两个政务试点平台，并提出将智算云纳入既有评估机制。公开记录把算力、模型与数据相关的服务能力放在同一个评估对象下。正式规则、适用范围与厂商的日常交付负担仍待验证。 <a href="https://isccc.gov.cn/tpxw/202612/t20261225_12150.htm">组织方总结</a> · <a href="https://www.ithome.com/1/047/922.htm">华为云披露经媒体转引</a></p>
+<p>阿里 B2B 的跨平台协同与 Accio 定制交付计划在 12 月 24 日活动上提出，12 月 25 日已有报道。本窗材料用于补核拟同步的资质、商品和店铺，以及定制交付的目标范围。计划和个别商家案例均无法证明双平台已全面互通或具备规模化交付能力。 <a href="https://www.cnstock.com/commonDetail/847589">上证报现场报道</a> · <a href="https://m.jiemian.com/article/15491320.html">12 月 26 日跟进</a></p>
+<h2 id="今日组织机制信号">今日组织机制信号</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>范围</th>
+<th>公开事实</th>
+<th>机制与影响边界</th>
+<th>来源／入库／置信度／阅读价值</th>
+</tr></thead><tbody>
+<tr>
+<td>智算云安全评估试点与华为云</td>
+<td>12 月 23 日总结会宣布三处政务平台获通过评估的专家意见，华为云于 26 日补充披露</td>
+<td>外部评估可能改变交付前取证与监督接口，正式规则和内部执行均待核</td>
+<td>A+A（公司披露经媒体转引）／L2（指定华为平台试点结果）／高／核心结论</td>
+</tr>
+<tr>
+<td>阿里 B2B 平台与 Accio 交付</td>
+<td>既有协同上拟加跨境半托管、合资格店铺同步、商品供给互通及客户定制计划</td>
+<td>平台之间拟复用资料与供给，定制交付涉及商家和产品团队职责</td>
+<td>B+B／L2（公开计划，跨期补核）／高（公布）／核心结论</td>
+</tr>
+<tr>
+<td>Anthropic 与 Perplexity 专业岗位</td>
+<td>Anthropic 新挂四个法务岗位，Perplexity 新挂企业数据研究岗位</td>
+<td>模型发布、算力采购和对外研究出现更细的拟议工作接口；到岗和授权待核</td>
+<td>A／L1（各自岗位）／高（职位描述）／持续观察</td>
+</tr>
+</tbody></table></div>
+<h2 id="传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</h2>
+<ul>
+<li><strong>国内传统互联网和科技公司。</strong> 华为云披露试点结果；阿里 B2B 跨期补核。字节 Seed、腾讯实验室和京东奖金的当日跟进多回溯既有事件，独立执行证据仍有限。 <a href="https://www.thepaper.cn/newsDetail_forward_34784031">京东原始报道</a> · <a href="https://finance.sina.com.cn/jjxw/2026-12-24/doc-inkffsms1179169.shtml">腾讯既有回应</a></li>
+<li><strong>国外传统科技与高制度透明度公司。</strong> S.6088 公开程序记录仍停在送呈。荷兰 Meta 消费者协会被转引的表态来自前期，无法证实后台处理整改。对 Google 搜索、云和广告的本窗分析未提供新的授权或岗位证据。 <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s6088.xml">法案状态</a> · <a href="https://www.security.nl/posting/967509/Consumentenbond%3A%2B%27Verbod%2BMeta-camerabril%2Bfantastisch%2Bnieuws%2Bvoor%2Bsamenleving%27">荷兰媒体跟进</a> · <a href="https://www.lemonde.fr/economie/article/2026/12/26/bouscule-par-chatgpt-google-investit-massivement-dans-l-ia-quitte-a-fragiliser-son-modele-fonde-sur-la-publicite_6825482_3234.html">《世界报》分析</a></li>
+<li><strong>国内 AI 原生与模型公司。</strong> DeepSeek 具身岗位存在窗前公开基线，倍数薪酬传言无公开制度证据。Kimi 团队报道的可查采访链仍在窗前。产品发布与估值变化不足以核实新增岗位族群、绩效或职级变化。 <a href="https://talent.deepseek.com/">DeepSeek 官方招聘</a> · <a href="https://www.xueqiu.com/1786904335/422199894">Kimi 前期报道</a></li>
+<li><strong>国外 AI 原生与模型公司。</strong> Anthropic 挂牌四个法务岗位，其中一个拟协调模型发布的法务依赖。Perplexity 公开招聘企业数据研究岗位。OpenAI、Cohere、Mistral、Replit 的在架样本未见窗内发布字段命中，已撤与未公开岗位不在样本内。未见覆盖该组的公开绩效或晋升制度新增证据。 <a href="https://job-boards.greenhouse.io/anthropic/jobs/5516474008">Anthropic 模型发布法务岗位</a> · <a href="https://jobs.ashbyhq.com/Perplexity/e0a58c4c-aabe-47c5-b5da-d5ce9ee657c2">Perplexity 官方岗位</a> · <a href="https://jobs.ashbyhq.com/openai">OpenAI 官方招聘入口</a></li>
+</ul>
+<h2 id="高价值变化卡片">高价值变化卡片</h2>
+<h3 id="智算云试点把服务交付纳入外部评估">智算云试点把服务交付纳入外部评估</h3>
+<ul>
+<li><strong>L1 事实。</strong> 中国网络安全审查认证和市场监管大数据中心 12 月 25 日发布总结，记录 12 月 23 日召开试点总结会。阿里云、浪潮云和华为云三家参加，三家技术机构分别汇报评估情况。会议通报阿里云浙江省政务一朵云、浪潮云山东省政务云和华为云政务平台（克拉玛依）获得通过评估的专家意见。12 月 26 日，华为云向外披露试点通过。组织方同时提出研制评估方法、完善工作程序和推进正式纳入的方向。 <a href="https://isccc.gov.cn/tpxw/202612/t20261225_12150.htm">组织方总结</a> · <a href="https://www.yicai.com/brief/103508061.html">第一财经转引</a> · <a href="https://www.ithome.com/1/047/922.htm">IT之家</a></li>
+<li><strong>L2 机制判断。</strong> 评估对象扩展到承载算力、模型和数据的云服务平台。若正式要求沿用试点方向，交付团队可能需要在评估时把模型、数据和平台运维责任放进同一套证据，评估方与厂商同时需要区分平台和客户各自的控制范围。当前尚无统一指标全文、适用对象清单或企业内部权责调整记录。</li>
+<li><strong>L3 组织判断。</strong> 统一取证口径可能降低客户逐案补材料的返工，也可能增加前置审查与持续取证负担。实际影响取决于评估结果的复用范围、整改环节和举证责任。暂无交付等待、整改返工、人员配置或客户风险变化的对照数据。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 既有云服务安全评估自 2019 年运行，智算云试点已于 2026 年启动，公开记录支持试点路径的延续。华为云披露可同时服务客户沟通与投标准备，试点覆盖之外的产品和客户未获验证。<strong>A+A（公司披露经媒体转引）／L2（指定华为平台的试点结果）／高／核心结论。公开限指定平台、评估分工和阶段事实。</strong> <a href="https://www.isccc.gov.cn/tpxw/202605/t20260507_11374.htm">试点启动与历史基线</a></li>
+</ul>
+<h3 id="阿里-b2b-拟扩大双平台复用与客户定制交付范围">阿里 B2B 拟扩大双平台复用与客户定制交付范围</h3>
+<ul>
+<li><strong>L1 事实。</strong> 12 月 24 日，阿里全球 B2B 负责人在杭州活动上公开宣布，1688 与阿里国际站拟扩大协同，包括跨境半托管、合资格店铺资料同步及共享商品供给。1688 与国际站拟各有区域侧重。在同一活动上，Accio 提出面向 100 个产业带、10 万家工厂的 FDE 定制计划。12 月 25 日已有详细报道，12 月 26 日的在场报道与快讯为本期补证。目标范围和现有个案分开计。 <a href="https://www.cnstock.com/commonDetail/847589">上证报</a> · <a href="https://m.ebrun.com/731437.html">亿邦动力</a> · <a href="https://m.jiemian.com/article/15491320.html">界面新闻</a></li>
+<li><strong>L2 机制判断。</strong> 两站拟让合资格商家的店铺、商品及资质资料跨站复用，区域运营保有侧重。定制交付增加了从工厂流程到平台工具的对接需求。准入判断、库存及售后记录由谁更新，个案需求由交付人员处理还是沉淀为通用能力，公开材料未说明。</li>
+<li><strong>L3 组织判断。</strong> 资料复用可能减少重复维护和准入沟通，跨平台状态不一致也可能带来纠错或客诉协调负担。面向工厂现场的交付可能提前验证需求，同时增加培训、运维与返工。暂缺准入周期、商家及一线员工工时、售后争议和交付资源的可比数据。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 阿里 9 月季度报告已单列全球批发分部。9 月已有平台对接，10 月 1688 接入 Accio，前期的本地定制支持和品牌共建也已公开。新增范围可能是获客和支持计划的扩围，团队编制和授权未核。媒体同场独立采访支持宣布内容，商家个案有活动选样偏差。<strong>A（会议时间）+B+B／L2（公开计划）／高（宣布）／核心结论。公开限计划范围、历史基线与案例判断边界。</strong> <a href="https://finance.sina.com.cn/tech/roll/2026-10-30/doc-iniwysmu5535951.shtml">10 月对接与 FDE 基线</a> · <a href="https://www.cnstock.com/commonDetail/835711">11 月品牌共建</a> · <a href="https://supplier.alibaba.com/content/detail/PX002DVY1.htm">官方活动页</a></li>
+</ul>
+<h3 id="metareal-与-rozetta-将人工例外审批关联员工评价-跨期补核">MetaReal 与 Rozetta 将人工例外审批关联员工评价（跨期补核）</h3>
+<ul>
+<li><strong>L1 事实。</strong> 日本上市公司 MetaReal 于日本时间 12 月 22 日公布公司及合并报表子公司 Rozetta 的人机分工规则，称 12 月 16 日开始试行。文件把问题设定、判断决策和人际沟通列为人可直接开展的职责，其他任务默认交由 AI，人工例外需事前申请。未申请而使用人工处理可能产生负面考评。日本媒体 12 月 23 日已报道，本窗出现媒体回读。 <a href="https://www.release.tdnet.info/inbs/140120261222500636.pdf">公司交易所披露</a> · <a href="https://www.itmedia.co.jp/aiplus/article/2612/23/2000004316/">ITmedia</a> · <a href="https://www.educationtimes.com/news-japanese-firm-metareal-limiting-staff-to-three-tasks-and-leaving-the-rest-to-ai-/articleshow/137052020.cms">本窗回读</a></li>
+<li><strong>L2 机制判断。</strong> 书面规则把选择工作方式的默认权收紧到例外审批，并将工具使用与绩效评价关联。需要对比节省的重复工作、人工复核及申请处理负荷。审批响应、紧急情况和申诉机制的实际运行未核。</li>
+<li><strong>L3 组织判断。</strong> 若 AI 能妥善承接任务，人员可能腾出时间处理决策。若例外流程繁琐或评价主要惩罚人工补救，则可能增加等待、下调问题上报意愿或把返工转给其他岗位。暂无员工负荷、真实工时、异常遗漏或评价结果的后续披露。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 公司此前已在语言业务流程使用更窄的 AI 分工。它同时销售 AI 翻译服务，披露可能兼有商业展示目的。此前业务收缩与人数变化不能归因为本期规则。<strong>A+B／L2（书面政策，跨期补核）／高（宣布）／核心结论。公开限制度内容与范围。</strong></li>
+</ul>
+<h2 id="不是新闻而是机制">不是新闻而是机制</h2>
+<p>华为云试点与阿里 B2B 计划都涉及服务交付时如何确认责任。智算云评估要求清楚区分外部评估、平台控制与客户配置。电商的资料复用与定制交付同时涉及平台准入、商家数据更新和异常处置。前端接入变快的可能性，与后端复核、返工和风险处置的工作量，需要在同一流程内观察。两者尚无可比实测。MetaReal 的书面机制把同一类责任问题放进了绩效评价，实际出现错误时由谁兜底、申请和复核耗时多少，仍是决定组织成本的未知量。</p>
+<h2 id="组织情报结论卡">组织情报结论卡</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>已核事实</th>
+<th>条件性机制判断</th>
+<th>适用边界与待验证问题</th>
+</tr></thead><tbody>
+<tr>
+<td>组织方列出三处政务平台获得通过评估的专家意见，华为云确认自家试点，L2 限指定华为平台</td>
+<td>交付与合规可能共用一套可复核的证据</td>
+<td>正式标准覆盖哪些产品？证据由谁提供和复用？审批等待与整改负担如何变化？</td>
+</tr>
+<tr>
+<td>阿里 B2B 宣布扩大双平台协同，并公布 Accio FDE 目标，L2 限计划</td>
+<td>商家资料和供给的复用，有机会减少重复录入；定制仍有现场沟通及后续维护</td>
+<td>两站资料不一致时如何处理？哪些工厂完成验收？交付人员和使用者的实际负担如何变化？</td>
+</tr>
+<tr>
+<td>MetaReal 与 Rozetta 公布人工例外申请及考评规则，L2 限书面政策，跨期</td>
+<td>工作方式的选择权与评价相连，紧急人工补救可能增加协调</td>
+<td>申请获批率、评价影响、申诉、员工实际工时和返工如何变化？</td>
+</tr>
+</tbody></table></div>
+<h2 id="证据链与可信度">证据链与可信度</h2>
+<ul>
+<li>智算云试点以组织方文件核三处平台获得的专家意见和后续标准方向。华为云披露与组织方原文支持指定华为政务平台的结果。媒体均引用同一华为云披露。</li>
+<li>阿里 B2B 以上证报、亿邦动力两条报道核同一公开活动的计划，以 10 月负责人访谈核此前协同及 FDE。12 月 26 日报道有活动参与者案例，统计样本和可比交付成本缺失。</li>
+<li>Anthropic 与 Perplexity 的职位以各自官方招聘数据的首次发布时间及职责字段核对。官方文本与对外镜像若共享同一岗位源，只算一条证据。</li>
+<li>已尝试事实、机制、趋势的互证。两张卡片中的 L1 至 L3 区分事实、机制和组织判断，卡末等级描述入库强度。暂无组织绩效、减员或效率断言达到 L3。</li>
+</ul>
+<ul>
+<li>MetaReal 的日期、适用主体和考评条款来自交易所披露。媒体能够复核公布事实，未提供实际执行数据。</li>
+</ul>
+<h2 id="去伪存真记录">去伪存真记录</h2>
+<ul>
+<li>智算云公开文件核实的是三处政务平台的阶段性专家意见。信通院另一项智能体云评估采用独立体系。现有总结没有正式新规、全面准入名单或持续监督的落地记录。 <a href="https://isccc.gov.cn/tpxw/202612/t20261225_12150.htm">组织方总结</a></li>
+<li>阿里 B2B 的 12 月 26 日快讯能追到 12 月 24 日活动与 25 日报道。10 万家是面向范围，商家演示和公司自报交付速度暂不计入总体效果。 <a href="https://m.ebrun.com/731437.html">活动源</a> · <a href="https://finance.sina.com.cn/jjxw/2026-12-26/doc-inkfknhx6364313.shtml">本窗案例报道</a></li>
+<li>京东窗内早报追溯至 12 月 25 日计划，计划与实际发放分列。字节拟离任报道始于 12 月 24 日，层级、权限和交接仍待独立核实。 <a href="https://www.thepaper.cn/newsDetail_forward_34784031">京东原始报道</a> · <a href="https://www.theinformation.com/articles/bytedances-former-ai-head-leave-company">字节首发</a></li>
+<li>搜索命中的 12 月 27 日拟人化互动服务征求意见稿实为 2025 年发布。正式版于 2026 年 4 月公布，本窗未找到修订证据。S.6088 依官方程序记录。 <a href="https://www.cac.gov.cn/2026-04/10/c_1777558395078289.htm">网信办正式版</a> · <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s6088.xml">法案状态</a></li>
+<li>科技年度裁员及产品回顾多沿用早期事件。在架岗位时间字段没有覆盖已经撤下的职位，不用于推断暂停招聘、实际到岗或净编制。</li>
+</ul>
+<h2 id="渠道索引补充">渠道索引补充</h2>
+<ul>
+<li>智算云组织方的试点启动与总结可以对照评估对象、机构分工及规则形成阶段。 <a href="https://isccc.gov.cn/tpxw/202612/t20261225_12150.htm">组织方新闻</a></li>
+<li>现场记者报道、参加者案例和厂商自报各自有不同的证据范围。跨期同一活动可用原稿日期与后续刊发时间识别。 <a href="https://www.cnstock.com/commonDetail/847589">上证报原稿</a></li>
+<li>官方招聘站用于核公开需求和拟议职责，岗位发布、到岗、生效授权各自待证。 <a href="https://jobs.ashbyhq.com/Perplexity">Perplexity 招聘</a></li>
+</ul>
+<h2 id="观察池-待核验池">观察池／待核验池</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>观察</th>
+<th>证据／置信度／阅读价值</th>
+<th>待验证问题</th>
+</tr></thead><tbody>
+<tr>
+<td>Perplexity 发布 AI Insights Lead</td>
+<td>A／L1（岗位）／高（公开职责）／持续观察</td>
+<td>在架发布时间为北京时间 12 月 27 日 07:09:57。岗位列在财务类别，拟与数据、工程、传播和法务协作。汇总匿名数据的发布审查由谁授权？研究发现是否实际回流定价和产品？ <a href="https://jobs.ashbyhq.com/Perplexity/e0a58c4c-aabe-47c5-b5da-d5ce9ee657c2">官方岗位</a></td>
+</tr>
+<tr>
+<td>Anthropic 拟补四类法务岗位</td>
+<td>A／L1（岗位）／高（公开职责）／持续观察</td>
+<td>四个岗位覆盖发布法务协调、硬件采购、日本及 EMEA 商务。本次招聘是否细化既有分工？实际到岗、签核权与发布周期如何变化？ <a href="https://job-boards.greenhouse.io/anthropic/jobs/5516474008">发布法务协调</a> · <a href="https://job-boards.greenhouse.io/anthropic/jobs/5519901008">硬件采购法务</a></td>
+</tr>
+<tr>
+<td>Kimi 具身研究与 DeepSeek 具身招聘</td>
+<td>A+B／L1（各自岗位或团队口径）／中／持续观察</td>
+<td>公开招聘和拟议团队各有窗前证据。到岗、预算、研发组合及薪酬口径是否出现独立公开证据？ <a href="https://talent.deepseek.com/">DeepSeek 招聘</a> · <a href="https://www.xueqiu.com/1786904335/422199894">Kimi 报道</a></td>
+</tr>
+<tr>
+<td>Meta 荷兰渠道和数据义务</td>
+<td>A+B／L2（既有裁定）／高（裁定）／持续观察</td>
+<td>本窗见原告表态转述。是否有新增渠道实施或数据处理证明？ <a href="https://www.rechtspraak.nl/organisatie-en-contact/organisatie-rechtbanken/rechtbank-amsterdam/nieuws/2026/12/verkoop-meta-bril-in-nederland-verboden">法院公告</a> · <a href="https://www.security.nl/posting/967509/Consumentenbond%3A%2B%27Verbod%2BMeta-camerabril%2Bfantastisch%2Bnieuws%2Bvoor%2Bsamenleving%27">媒体跟进</a></td>
+</tr>
+<tr>
+<td>工作中使用智能体后的责任归属讨论</td>
+<td>B／L1（社媒样本报道）／中／持续观察</td>
+<td>已知样本是公开讨论，缺总体基数和分类细节。组织是否真实改变授权、申诉或事故复盘？ <a href="https://www.axios.com/2026/12/26/ai-worker-sentiment-agent-responsibility">Axios</a></td>
+</tr>
+<tr>
+<td>Plaud 中国大陆业务战略调整</td>
+<td>B+B（分别询证）／L2（公司回应，跨期补核）／高（回应）／持续观察</td>
+<td>本窗南都直接询证，原始报道和公司回应在窗前。官方店铺和消费者服务仍运营的口径，并不能验证区域岗位、预算和裁撤人数。 <a href="https://www.thepaper.cn/newsDetail_forward_34791699">南都直接询证</a> · <a href="https://www.ithome.com/1/047/633.htm">既有回应</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="公开知识库入库判断">公开知识库入库判断</h2>
+<ul>
+<li>可公开保存试点组织与指定平台的专家意见、阿里 B2B 公开计划与历史基线，MetaReal 与 Rozetta 的书面制度，以及脱敏的来源索引。Anthropic 和 Perplexity 的职位及论坛样本按公开披露范围留在观察层。暂无 L3 的组织效率、岗位替代或可迁移做法。</li>
+</ul>
+      </article>
+    </main>
+  </div>
+</body>
+</html>
