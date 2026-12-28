@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>组织情报信息</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f1;
+      --paper: #fffdf8;
+      --ink: #172033;
+      --muted: #697181;
+      --line: #ded8c9;
+      --soft: #ece6d7;
+      --accent: #1f6f68;
+      --accent-2: #b45a34;
+      --code: #f1eee6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.75;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 22px;
+      border-right: 1px solid var(--line);
+      background: #ebe5d7;
+      overflow: auto;
+    }
+    main {
+      max-width: 1040px;
+      width: 100%;
+      padding: 56px 56px 90px;
+    }
+    .eyebrow {
+      color: var(--accent-2);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+    h1 {
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.12;
+      margin: 0 0 18px;
+      letter-spacing: 0;
+    }
+    h2 {
+      font-size: 26px;
+      line-height: 1.32;
+      margin: 48px 0 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    h3 {
+      font-size: 20px;
+      margin: 34px 0 10px;
+      color: #23314d;
+    }
+    h4 {
+      font-size: 17px;
+      margin: 26px 0 8px;
+    }
+    p, li {
+      font-size: 16px;
+      color: #2b3343;
+    }
+    p { margin: 10px 0; }
+    ul { padding-left: 1.2rem; }
+    li { margin: 7px 0; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    code {
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: .92em;
+    }
+    pre {
+      overflow: auto;
+      background: #fff9ec;
+      color: #202838;
+      border: 1px solid #d8ccb8;
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: inset 4px 0 0 var(--accent);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    pre code {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    blockquote {
+      margin: 24px 0;
+      padding: 14px 18px;
+      border-left: 4px solid var(--accent);
+      background: #eef4ee;
+      color: #344033;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0 26px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+      font-size: 14px;
+    }
+    th {
+      background: #e7e0cf;
+      color: #26324a;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .topbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--paper);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 750;
+      font-size: 14px;
+    }
+    .primary { background: var(--accent); border-color: var(--accent); color: white; }
+    .toc-title {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 850;
+      color: #273247;
+    }
+    .toc a {
+      display: block;
+      padding: 7px 0;
+      color: #465064;
+      text-decoration: none;
+      font-size: 14px;
+      line-height: 1.45;
+      border-bottom: 1px solid rgba(23,32,51,.08);
+    }
+    .toc a.level-3 { padding-left: 14px; font-size: 13px; color: #626b78; }
+    .meta {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) {
+      .shell { display: block; }
+      aside { position: relative; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      main { padding: 34px 20px 70px; }
+      .toc { columns: 1; }
+      table { min-width: 640px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <p class="toc-title">目录</p>
+      <nav class="toc">
+        <a class="level-2" href="#今日结论">今日结论</a>
+        <a class="level-2" href="#今日组织机制信号">今日组织机制信号</a>
+        <a class="level-2" href="#传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</a>
+        <a class="level-2" href="#高价值变化卡片">高价值变化卡片</a>
+        <a class="level-3" href="#s-6088-公开成法路径改变-业务实施仍待核">S.6088 公开成法路径改变，业务实施仍待核</a>
+        <a class="level-3" href="#地平线与比亚迪签署合作框架-拟把协作扩展至研发与交付">地平线与比亚迪签署合作框架，拟把协作扩展至研发与交付</a>
+        <a class="level-3" href="#inclusionai-改变单一研究项目的外部资产授权-跨期补核">inclusionAI 改变单一研究项目的外部资产授权（跨期补核）</a>
+        <a class="level-3" href="#google-deepmind-分批推出-gemini-防护并拟明确使用政策">Google DeepMind 分批推出 Gemini 防护并拟明确使用政策</a>
+        <a class="level-2" href="#不是新闻而是机制">不是新闻而是机制</a>
+        <a class="level-2" href="#组织情报结论卡">组织情报结论卡</a>
+        <a class="level-2" href="#证据链与可信度">证据链与可信度</a>
+        <a class="level-2" href="#去伪存真记录">去伪存真记录</a>
+        <a class="level-2" href="#渠道索引补充">渠道索引补充</a>
+        <a class="level-2" href="#观察池-待核验池">观察池／待核验池</a>
+        <a class="level-2" href="#公开知识库入库判断">公开知识库入库判断</a>
+      </nav>
+    </aside>
+    <main>
+      <div class="topbar">
+        <a class="btn primary" href="../index.html">返回研究源</a>
+        <a class="btn" href="./2026-12-28.md">查看 Markdown 原文</a>
+      </div>
+      <p class="eyebrow">Daily Scan</p>
+      <h1>组织情报信息｜2026-12-28</h1>
+      <p class="meta">本页面由本地 Markdown 自动渲染生成，仍保留原始 md 文件作为知识库源文档。</p>
+      <article>
+        <ul>
+<li><strong>扫描窗口（北京时间）</strong>为 2026-12-27 08:27:47 之后至 2026-12-28 08:31:40，与上一期连续，缺失日报自然日 0 天。</li>
+<li>优先使用 AnySearch，分别核对事件、对外披露和实施日期。邻近样本与指定公司分组标明。</li>
+</ul>
+<h2 id="今日结论">今日结论</h2>
+<p>美国总统更新了先进芯片出口法案 S.6088 的处理口径，由公开表示拟签署改为拟允许法案无签字成法。官方程序记录仍显示送呈。对受覆盖的业务，履约承诺、许可与交付留存可能需要更紧密的协作，实际变化取决于法案状态、适用范围和实施细则。 <a href="https://truthsocial.com/@realDonaldTrump/117860386332225859">总统公开表态</a> · <a href="https://apnews.com/article/c71d4ef00d5decd2a4ab04734edd265d">美联社</a> · <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s6088.xml">国会记录</a></p>
+<p>地平线与比亚迪披露已签五年合作框架。双方把原有智能驾驶供应关系扩展到联合研发、产能保障和境外项目协作的议题。框架中的具体业务合作尚待具有约束力的项目协议，研发决定权、产能兑现或交付效率仍待核。 <a href="https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1227/2026122700022_c.pdf">港交所公告</a> · <a href="https://emwap.eastmoney.com/a/202612273965278195.html">新华财经</a></p>
+<p>蚂蚁旗下 inclusionAI 特定项目的授权条款获窗内补核，表明公开研究资产的使用资格可以进入研发、法务与社区发布的共同工作范围。已核边界限项目材料。 <a href="https://huggingface.co/inclusionAI/LingSante-Pulse-RefineICL-2/blob/main/LICENSE">项目授权文本</a> · <a href="https://www.scmp.com/tech/tech-war/article/3379446/some-chinese-developers-adopt-no-claude-licence-lock-anthropic-out-ai-models">南华早报</a></p>
+<p>Google DeepMind 表示已开始在限定版本的 Gemini 推出防护，并计划明确生成式 AI 使用政策。产品防护和用户规则处在不同发布阶段，覆盖率、误拒和实际处置负担仍待验证。 <a href="https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/">公司公告</a> · <a href="https://www.investing.com/news/stock-market-news/google-rolls-out-gemini-safeguards-to-curb-cryptography-risks-5104213">路透</a></p>
+<h2 id="今日组织机制信号">今日组织机制信号</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>范围</th>
+<th>窗内可核事实</th>
+<th>机制与影响边界</th>
+<th>来源／入库／置信度／阅读价值</th>
+</tr></thead><tbody>
+<tr>
+<td>S.6088 所涉出口业务</td>
+<td>总统拟采取不同成法路径，正式状态仍为已送呈</td>
+<td>如果成法，销售、合规、渠道与履约确认可能更依赖同一套许可资料</td>
+<td>A+B／L2（公开表态）／高／核心结论</td>
+</tr>
+<tr>
+<td>地平线与比亚迪（AI 供应链邻近样本）</td>
+<td>27 日交易所披露 25 日已签框架，涉及联合研发、产能和境外项目协作</td>
+<td>合作议题扩大，具体项目批准、验收和交付义务待核</td>
+<td>A+B／L2（签署与披露）／高／核心结论</td>
+</tr>
+<tr>
+<td>inclusionAI 的 RefineICL-2 项目</td>
+<td>27 日媒体回读窗前许可变更，公开版本可核</td>
+<td>特定研究资产的授权条件触及研发、法务与外部协作，集团口径未知</td>
+<td>A+B／L2（项目条款，跨期补核）／高／核心结论</td>
+</tr>
+<tr>
+<td>Google DeepMind 与 Gemini 产品</td>
+<td>公司披露开始在限定版本推出防护，用户政策明确化仍在计划阶段</td>
+<td>模型安全、政策与产品运营需对齐适用范围；覆盖和例外处置待核</td>
+<td>A+B／L2（公司披露及推出阶段）／高／核心结论</td>
+</tr>
+</tbody></table></div>
+<h2 id="传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</h2>
+<ul>
+<li><strong>国内传统互联网和科技公司。</strong> 蚂蚁旗下项目授权有跨期补证。百度智能云在直接采访中披露了与创业团队探索联合验证的范围，科目、责任和测试结果仍未核实。京东奖金及阿里 B2B 既有材料未见实施补证。地平线与比亚迪作为具身和智能驾驶的供应链邻近样本补充。 <a href="https://m.nbd.com.cn/articles/2026-12-27/4688563.html">百度直接采访</a> · <a href="https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1227/2026122700022_c.pdf">地平线公告</a></li>
+<li><strong>国外传统科技与高制度透明度公司。</strong> S.6088 有新的公开表态，Google DeepMind 披露限定版本的防护已开始推出。荷兰 Meta 仍以 12 月 24 日裁定和前期渠道记录为基线，本窗未核到正式上诉、渠道进一步执行或后台整改证明。年终裁员综述缺少可证的公司级新变动。 <a href="https://apnews.com/article/c71d4ef00d5decd2a4ab04734edd265d">美联社</a> · <a href="https://www.rechtspraak.nl/organisatie-en-contact/organisatie-rechtbanken/rechtbank-amsterdam/nieuws/2026/12/verkoop-meta-bril-in-nederland-verboden">荷兰法院公告</a></li>
+<li><strong>国内 AI 原生与模型公司。</strong> DeepSeek、Kimi、智谱、MiniMax、阶跃星辰等查询主要命中窗前招聘、供应商合作或媒体回顾。公开岗位可核需求项，薪酬极值、团队增设和职级制度均未达到事实入库门槛。 <a href="https://talent.deepseek.com/">DeepSeek 招聘</a> · <a href="https://www.xueqiu.com/1786904335/422199894">Kimi 前期报道</a></li>
+<li><strong>国外 AI 原生与模型公司。</strong> Scale AI 的岗位有本窗首次发布日期。在可查的 OpenAI、Anthropic、Mistral、Cohere、Perplexity、Replit 等在架样本中没有命中新发字段。岗位撤下、非公开招聘和实际到岗不在快照范围。 <a href="https://boards-api.greenhouse.io/v1/boards/scaleai/jobs">Scale AI 招聘数据</a> · <a href="https://boards-api.greenhouse.io/v1/boards/anthropic/jobs">Anthropic 招聘数据</a></li>
+</ul>
+<h2 id="高价值变化卡片">高价值变化卡片</h2>
+<h3 id="s-6088-公开成法路径改变-业务实施仍待核">S.6088 公开成法路径改变，业务实施仍待核</h3>
+<ul>
+<li><strong>L1 事实。</strong> 北京时间 12 月 28 日 05:26 左右，美国总统发布公开声明，表示拟让 S.6088 在本人不签字的情况下成法。此前公开采访表示拟签署。Axios 约 05:49、美联社约 05:54 报道新声明，路透另有回读。GovInfo 当期可核记录仍为 12 月 21 日送呈总统。 <a href="https://truthsocial.com/@realDonaldTrump/117860386332225859">公开原帖</a> · <a href="https://www.axios.com/2026/12/27/trump-chip-exports-china-bill">Axios</a> · <a href="https://apnews.com/article/c71d4ef00d5decd2a4ab04734edd265d">美联社</a> · <a href="https://www.nbcnews.com/business/economy/trump-sign-export-controls-bill-reservations-rcna616312">旧表态</a></li>
+<li><strong>L2 机制判断。</strong> 表态改变了公开描述的程序路径。若法案成法且规则适用，销售、渠道、合规与售后可能需要围绕同一客户及许可建立一致记录，例外和责任归属可能更明确。企业是否启用新流程仍待证。 <a href="https://www.govinfo.gov/app/details/BILLS-119s6088enr">登记稿</a></li>
+<li><strong>L3 组织判断。</strong> 更早统一证据可减少多轮交付确认，也可能扩大前置核验和异常处理的等待。暂无受影响企业审批周期、人员投入、违规风险或已采用内部工具的可比数据。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 国会通过、送呈及拟签表态均早于本窗。本期变化以公开处理方式为限，可能反映对立场表达或程序的考虑。正式登记日期和主管部门规则须另证。<strong>A+B／L2（公开表态）／高／核心结论。可公开限言辞与官方状态。</strong> <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s6088.xml">GovInfo 状态</a></li>
+</ul>
+<h3 id="地平线与比亚迪签署合作框架-拟把协作扩展至研发与交付">地平线与比亚迪签署合作框架，拟把协作扩展至研发与交付</h3>
+<ul>
+<li><strong>L1 事实。</strong> 双方 12 月 25 日签订五年框架，12 月 27 日港交所披露。公告描述继续扩大智能驾驶合作，探索具身技术，并拓展车规芯片供应保障、境外项目认证、供应和物流协作。公告称具体合作尚无落实业务的约束性协议，框架只有约定的部分法律条款具约束力。独立股份认购及认股权证安排另有条件。 <a href="https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1227/2026122700022_c.pdf">港交所公告</a> · <a href="https://emwap.eastmoney.com/a/202612273965278195.html">新华财经</a></li>
+<li><strong>L2 机制判断。</strong> 合作问题从提供芯片扩展至共同定义研发需求、验证和供应安排。若落实，芯片团队、整车研发、供应与区域合规需在同一项目中对齐。接口标准、验收归属、数据和知识产权、例外处理机制未公布。</li>
+<li><strong>L3 组织判断。</strong> 提前共享产能和认证约束可能减少后期更换与复验，双方各自保留的审批环节也可能拉长需求变更链条。实际项目进度、复验次数、责任归属及研发人员负荷尚无证据。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 双方 2021 年已签智能驾驶合作，地平线 2025 年披露已有比亚迪车型量产。框架扩大了约定合作议题，也可能主要表达供应保障与关系稳定，实施权仍依具体项目。<strong>A+B／L2（已签框架及其条款）／高／核心结论。可公开。</strong> <a href="https://www.horizon.auto/news/partnership/206">合作基线</a> · <a href="https://www.horizon.auto/news/partnership/326">量产基线</a></li>
+</ul>
+<h3 id="inclusionai-改变单一研究项目的外部资产授权-跨期补核">inclusionAI 改变单一研究项目的外部资产授权（跨期补核）</h3>
+<ul>
+<li><strong>L1 事实。</strong> 仓库版本记录显示，inclusionAI 的 RefineICL-2 项目 12 月 22 日已提交授权变更。12 月 26 日已有报道，12 月 27 日 16:59 媒体回读并补充报道。现行文本针对指定材料限制 Anthropic 及条款规定的关联主体使用，并区分单独授权的适配器和独立第三方自身使用。 <a href="https://huggingface.co/inclusionAI/LingSante-Pulse-RefineICL-2/commits/main/LICENSE">提交记录</a> · <a href="https://huggingface.co/inclusionAI/LingSante-Pulse-RefineICL-2/blob/main/LICENSE">许可文本</a> · <a href="https://www.scmp.com/tech/tech-war/article/3379446/some-chinese-developers-adopt-no-claude-licence-lock-anthropic-out-ai-models">南华早报</a></li>
+<li><strong>L2 机制判断。</strong> 对外发布时，谁可访问或使用何类资产，成为项目维护、合作评估与法务审查需要共同明确的问题。即使仓库仍公开，资产分层也会改变合作尽调和后续维护的事项。</li>
+<li><strong>L3 组织判断。</strong> 精确区分对象可能减少授权争议，但若合作方需要逐项判定适用范围，也可能提高核验与对接成本。实际访问、合作中止、项目迁移和管理负荷未核。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 变更可由项目版本对照。也可能是对外发布立场、单项目风险控制或特定合作争议的响应。证据范围为公开许可条款，蚂蚁集团工具政策、其他项目和员工使用均未核。<strong>A+B／L2（单项目条款，跨期补核）／高／核心结论。可公开仅限条款范围与证据。</strong></li>
+</ul>
+<h3 id="google-deepmind-分批推出-gemini-防护并拟明确使用政策">Google DeepMind 分批推出 Gemini 防护并拟明确使用政策</h3>
+<ul>
+<li><strong>L1 事实。</strong> 北京时间 12 月 27 日 22:50，Google DeepMind 表示已开始在限定的 Gemini 版本推出面向加密安全的防护，也计划在生成式 AI 使用政策中进一步明确限制。公告区分已经开始的产品动作和拟议的政策动作。 <a href="https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/">DeepMind 公告</a> · <a href="https://www.investing.com/news/stock-market-news/google-rolls-out-gemini-safeguards-to-curb-cryptography-risks-5104213">路透</a></li>
+<li><strong>L2 机制判断。</strong> 将用户可见的规则与产品防护对齐，会让模型安全、政策解释和支持运营面对同一适用范围。执行阶段能否处理合规用途被误拦、产品覆盖差异或申诉，需要运行数据验证。</li>
+<li><strong>L3 组织判断。</strong> 明确边界可能减少一线解释分歧，误拦或口径更新不同步也可能增加复核和用户支持负荷。没有可比的误拒、申诉、响应周期或内部授权数据。</li>
+<li><strong>历史基线、反向解释和边界。</strong> Google 已有通用使用规则。本次披露增加的是特定防护实施和政策明确化计划，也可能是受监管及行业关注后的有限版本措施。<strong>A+B／L2（披露及开始推出）／高／核心结论。公开限治理范围与发布阶段。</strong> <a href="https://policies.google.com/terms/generative-ai/use-policy">现有使用规则</a></li>
+</ul>
+<h2 id="不是新闻而是机制">不是新闻而是机制</h2>
+<p>四个样本涉及不同形式的工作交接。外部出口规则可能将许可与履约记录连接起来，联合研发框架预期连接项目需求、产能和认证，公开项目授权把资产范围和使用资格带入维护，Gemini 的分批防护则让规则与产品执行的同步成为可追踪的问题。共同的待核问题是哪些决定已落实、异常由谁处理、各环节实际增加或减少了多少等待和复核。现有证据只支持各案例的表态、框架、书面条款或分批推出声明。</p>
+<h2 id="组织情报结论卡">组织情报结论卡</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>已核事实及入库等级</th>
+<th>条件性机制判断</th>
+<th>适用边界与待核问题</th>
+</tr></thead><tbody>
+<tr>
+<td>S.6088 总统公开口径更新，L2 限表态</td>
+<td>若成法，合规、销售及履约的证据接口可能更紧密</td>
+<td>正式登记、规则适用与企业审批周期是否改变？</td>
+</tr>
+<tr>
+<td>地平线与比亚迪已签框架，L2 限签署及条款</td>
+<td>研发与供应合作若进入项目，跨公司验证和例外接口将更重要</td>
+<td>有无实施协议、联合决策权、实际投产和复验记录？</td>
+</tr>
+<tr>
+<td>inclusionAI 项目许可更新，L2 限单项目条款，跨期</td>
+<td>发布时区分资产与主体，可能改变合作尽调分工</td>
+<td>是否有实质合作影响、法务复核负荷或其他项目跟进？</td>
+</tr>
+<tr>
+<td>Google DeepMind 披露限定版本开始推出防护，L2 限披露阶段</td>
+<td>用户规则需要和实际产品执行对齐</td>
+<td>覆盖范围、规则更新、误拒和申诉处理如何核实？</td>
+</tr>
+</tbody></table></div>
+<h2 id="证据链与可信度">证据链与可信度</h2>
+<ul>
+<li>S.6088 以总统原帖、不同媒体对表态的直接阅读及独立国会程序记录，核对象、精确时间和法律状态。程序记录不能作为企业实施证据。</li>
+<li>地平线框架以港交所公告核法律约束范围和签署日期，以媒体回读核传播时点及市场背景。媒体与公告对交易事实共用披露原始文件，尚无独立执行记录。</li>
+<li>inclusionAI 以条款和版本历史核项目范围与生效线索，以媒体补充报道复核其公开含义。Scale AI 五岗位共用招聘源，各条职责清楚，实施置信度有限。</li>
+<li>Google DeepMind 的公告和路透回读支持推出阶段，政策文本定稿和实际防护成效须独立核验。</li>
+<li>已尝试事实、机制和趋势互证。卡片 L1 至 L3 表示分析层次，卡末等级表示入库强度。暂无足够证据将效率、净编制、实施结构或可迁移方法写成 L3 结论。</li>
+</ul>
+<h2 id="去伪存真记录">去伪存真记录</h2>
+<ul>
+<li>反查 S.6088 旧采访及法案状态。无签字拟放行、否决、正式成法和生效是不同状态。媒体对日期的测算有出入，本期采用官方记录。 <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s6088.xml">国会状态</a></li>
+<li>地平线框架已签与业务落实分别核查。认购及权证有单独条件，公示的既有量产关系不足以证明框架中的新增项目已经执行。</li>
+<li>蚂蚁项目许可提交在窗前，媒体报道属于本窗补核。项目授权、其他平台的数据访问限制和 Anthropic 的条款是不同对象。避免外推为全公司用工或工具制度。</li>
+<li>Scale AI 的岗位模板相近，多个职位共享同一雇主证据。既有策略项目岗位提供补招及职能细化的反向解释。 <a href="https://jobs.accel.com/companies/scale-ai/jobs/50355010-strategic-projects-lead-new-grad">既有岗位镜像</a></li>
+<li>荷兰年末周报回顾旧裁定。美国司法部企业 AI 合规框架的可核文件早于本窗，纽约州既有 AI 立法的预定生效节点不能作为本窗新立法。Mistral 与 Nvidia 的联合预训练分工已在 12 月 17 日披露。 <a href="https://www.justice.gov/opa/pr/department-justice-super-intelligence-task-force-issues-guidance-corporate-compliance">美国司法部</a> · <a href="https://mistral.ai/news/mistral-5/">Mistral 首发</a></li>
+</ul>
+<h2 id="渠道索引补充">渠道索引补充</h2>
+<ul>
+<li>正式法案记录确认程序状态，记者报道与公开原帖确认表态时间。 <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s6088.xml">GovInfo</a></li>
+<li>交易所公告核签约日期、约束条款和其他交易条件。对待实施项目需另看具体协议。 <a href="https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1227/2026122700022_c.pdf">港交所</a></li>
+<li>公开仓库的版本历史支持规则变更溯源，招聘站的首次发布日期支持窗口过滤。两者各有范围，实际组织执行需独立核对。 <a href="https://huggingface.co/inclusionAI/LingSante-Pulse-RefineICL-2/commits/main/LICENSE">项目版本</a> · <a href="https://boards-api.greenhouse.io/v1/boards/scaleai/jobs">官方招聘数据</a></li>
+</ul>
+<h2 id="观察池-待核验池">观察池／待核验池</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>观察</th>
+<th>证据／置信度／阅读价值</th>
+<th>待验证问题</th>
+</tr></thead><tbody>
+<tr>
+<td>Scale AI 五条策略项目负责人岗位</td>
+<td>A／L1（招聘）／高（岗位）／持续观察</td>
+<td>北京时间 12 月 27 日 11:48 至 11:51 集中刊发。科研、法律、金融及工程等专业项目拟协调领域质量与专家工作。实际任命、管理跨度、项目质量、合作专家负荷和权限如何变化？ <a href="https://job-boards.greenhouse.io/scaleai/jobs/4767068005">官方职位</a></td>
+</tr>
+<tr>
+<td>百度智能云探索与创业团队联合作业</td>
+<td>B／L1（直接采访）／中／持续观察</td>
+<td>公开口径涉及百度算力及操作环境与伙伴项目探索。是否有实际验证、验收、任务排程和责任分工的新增材料？ <a href="https://m.nbd.com.cn/articles/2026-12-27/4688563.html">直接采访</a></td>
+</tr>
+<tr>
+<td>Meta 荷兰执行</td>
+<td>A+B／L2（既有裁定）／高（裁定）／持续观察</td>
+<td>窗内未核见实质执行新增。是否有正式上诉、下游渠道或数据处理合规证明？ <a href="https://www.rechtspraak.nl/organisatie-en-contact/organisatie-rechtbanken/rechtbank-amsterdam/nieuws/2026/12/verkoop-meta-bril-in-nederland-verboden">法院公告</a></td>
+</tr>
+<tr>
+<td>国内大模型具身岗位与薪酬传闻</td>
+<td>A+B／L1（岗位或媒体线索）／中（岗位）／持续观察</td>
+<td>公开职位方向与传闻所称薪酬、团队规模和职级体系能否分别支持？ <a href="https://talent.deepseek.com/">DeepSeek 官方招聘</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="公开知识库入库判断">公开知识库入库判断</h2>
+<ul>
+<li>可公开保存 S.6088 表态与官方状态、地平线框架签署和业务未落实的范围，单项目许可变更及出处，以及 Gemini 的防护推出阶段。岗位线索限公开职责。实际组织效率、人员替代和可迁移方法暂无 L3 以上证据。</li>
+</ul>
+      </article>
+    </main>
+  </div>
+</body>
+</html>
