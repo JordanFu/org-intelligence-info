@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>组织情报信息</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f1;
+      --paper: #fffdf8;
+      --ink: #172033;
+      --muted: #697181;
+      --line: #ded8c9;
+      --soft: #ece6d7;
+      --accent: #1f6f68;
+      --accent-2: #b45a34;
+      --code: #f1eee6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.75;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 22px;
+      border-right: 1px solid var(--line);
+      background: #ebe5d7;
+      overflow: auto;
+    }
+    main {
+      max-width: 1040px;
+      width: 100%;
+      padding: 56px 56px 90px;
+    }
+    .eyebrow {
+      color: var(--accent-2);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+    h1 {
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.12;
+      margin: 0 0 18px;
+      letter-spacing: 0;
+    }
+    h2 {
+      font-size: 26px;
+      line-height: 1.32;
+      margin: 48px 0 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    h3 {
+      font-size: 20px;
+      margin: 34px 0 10px;
+      color: #23314d;
+    }
+    h4 {
+      font-size: 17px;
+      margin: 26px 0 8px;
+    }
+    p, li {
+      font-size: 16px;
+      color: #2b3343;
+    }
+    p { margin: 10px 0; }
+    ul { padding-left: 1.2rem; }
+    li { margin: 7px 0; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    code {
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: .92em;
+    }
+    pre {
+      overflow: auto;
+      background: #fff9ec;
+      color: #202838;
+      border: 1px solid #d8ccb8;
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: inset 4px 0 0 var(--accent);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    pre code {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    blockquote {
+      margin: 24px 0;
+      padding: 14px 18px;
+      border-left: 4px solid var(--accent);
+      background: #eef4ee;
+      color: #344033;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0 26px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+      font-size: 14px;
+    }
+    th {
+      background: #e7e0cf;
+      color: #26324a;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .topbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--paper);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 750;
+      font-size: 14px;
+    }
+    .primary { background: var(--accent); border-color: var(--accent); color: white; }
+    .toc-title {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 850;
+      color: #273247;
+    }
+    .toc a {
+      display: block;
+      padding: 7px 0;
+      color: #465064;
+      text-decoration: none;
+      font-size: 14px;
+      line-height: 1.45;
+      border-bottom: 1px solid rgba(23,32,51,.08);
+    }
+    .toc a.level-3 { padding-left: 14px; font-size: 13px; color: #626b78; }
+    .meta {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) {
+      .shell { display: block; }
+      aside { position: relative; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      main { padding: 34px 20px 70px; }
+      .toc { columns: 1; }
+      table { min-width: 640px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <p class="toc-title">目录</p>
+      <nav class="toc">
+        <a class="level-2" href="#今日结论">今日结论</a>
+        <a class="level-2" href="#今日组织机制信号">今日组织机制信号</a>
+        <a class="level-2" href="#传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</a>
+        <a class="level-2" href="#高价值变化卡片">高价值变化卡片</a>
+        <a class="level-3" href="#人工智能法草案初审提出分类治理与重点系统的特别安排">人工智能法草案初审提出分类治理与重点系统的特别安排</a>
+        <a class="level-3" href="#字节跳动披露纪律调查-处分和外部移送的季度口径">字节跳动披露纪律调查、处分和外部移送的季度口径</a>
+        <a class="level-3" href="#aws-与-openai-补充公开智能体预览中的运行责任边界">AWS 与 OpenAI 补充公开智能体预览中的运行责任边界</a>
+        <a class="level-3" href="#megaspeed-新增起诉-使供应链交付记录进入司法程序">Megaspeed 新增起诉，使供应链交付记录进入司法程序</a>
+        <a class="level-3" href="#美国四州诉讼的材料提出安全评估与发布授权的争议-跨期补核">美国四州诉讼的材料提出安全评估与发布授权的争议（跨期补核）</a>
+        <a class="level-2" href="#不是新闻而是机制">不是新闻而是机制</a>
+        <a class="level-2" href="#组织情报结论卡">组织情报结论卡</a>
+        <a class="level-2" href="#证据链与可信度">证据链与可信度</a>
+        <a class="level-2" href="#去伪存真记录">去伪存真记录</a>
+        <a class="level-2" href="#渠道索引补充">渠道索引补充</a>
+        <a class="level-2" href="#观察池-待核验池">观察池／待核验池</a>
+        <a class="level-2" href="#公开知识库入库判断">公开知识库入库判断</a>
+      </nav>
+    </aside>
+    <main>
+      <div class="topbar">
+        <a class="btn primary" href="../index.html">返回研究源</a>
+        <a class="btn" href="./2026-12-29.md">查看 Markdown 原文</a>
+      </div>
+      <p class="eyebrow">Daily Scan</p>
+      <h1>组织情报信息｜2026-12-29</h1>
+      <p class="meta">本页面由本地 Markdown 自动渲染生成，仍保留原始 md 文件作为知识库源文档。</p>
+      <article>
+        <ul>
+<li><strong>扫描窗口（北京时间）</strong>为 2026-12-28 08:31:40 之后至 2026-12-29 08:29:11，与上一期连续，缺失日报自然日 0 天。</li>
+<li>优先使用 AnySearch。分别记录事件发生、公开披露、规则生效与实际执行，跨期补证标明原始时点。</li>
+</ul>
+<h2 id="今日结论">今日结论</h2>
+<p>《中华人民共和国人工智能法（草案）》提请全国人大常委会初次审议。公开说明提出分级分类治理和关键人工智能特别规定。模型、产品和合规团队如何界定受覆盖的系统及分担举证工作，仍取决于后续文本和适用范围。 <a href="https://www1.xinhuanet.com/politics/20261228/cecb266678354c819fd48d442d3c0a62/c.html">新华社</a> · <a href="https://www.court.gov.cn/zixun/xiangqing/521381.html">会议记录</a> · <a href="https://m.yicai.com/news/103510407.html">第一财经</a></p>
+<p>字节跳动纪律与职业道德委员会披露了中国大陆第三季度的纪律处分及法律移送。新通报延续既有分级处置，并明确经营性求职辅导的利益冲突边界。案件数无法说明违规率、调查覆盖或员工的申诉体验发生变化。 <a href="https://www.thepaper.cn/newsDetail_forward_34802916">澎湃新闻</a> · <a href="https://www.bjnews.com.cn/detail/1798458100129088.html">新京报</a></p>
+<p>AWS 披露了与 OpenAI 共同提供的既有 Bedrock 智能体预览的部署分工。模型推理及会话由 AWS 托管，客户掌握其任务执行环境及资源访问权限。这使共享产品中各方掌握的控制范围可查，实际交付效率、故障归责和客户治理负担仍待验证。 <a href="https://aws.amazon.com/blogs/machine-learning/introducing-amazon-bedrock-managed-agents-for-openai-preview/">AWS 当期资料</a> · <a href="https://thenextweb.com/news/aws-bedrock-managed-agents-openai-codex-preview">独立媒体回读</a></p>
+<p>两项司法线索的程序与指控需分开读。新加坡确认起诉云计算服务商 Megaspeed。美国四州既有诉讼的宣誓材料在本窗获得媒体进一步核阅，反映安全意见、产品发布和外部评估之间存在争议。尚无裁判确认这些指控或企业内部制度被改变。 <a href="https://www.police.gov.sg/media-hub/news/2026/12/20261228_megaspeed_international_pte_ltd_charged_for_conspiring_to_illegally_transfer_servers_containing_nvidia_chips_which_were_benefits_of_criminal_conduct">新加坡警方</a> · <a href="https://riag.ri.gov/press-releases/attorney-general-neronha-bipartisan-coalition-sue-ai-companies-seeking-independent">罗得岛州检察长办公室</a> · <a href="https://www.investing.com/news/stock-market-news/formeropenai-anthropic-researchers-detail-effort-to-lower-safety-standards-court-documents-show-5104903">路透</a></p>
+<h2 id="今日组织机制信号">今日组织机制信号</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>范围</th>
+<th>本窗可核事实</th>
+<th>机制与影响边界</th>
+<th>来源／入库／置信度／阅读价值</th>
+</tr></thead><tbody>
+<tr>
+<td>中国人工智能领域综合立法草案</td>
+<td>12 月 28 日提请初审，公开说明分级分类治理和关键 AI 特别规定</td>
+<td>分类和取证可能影响研发布署审批，具体义务仍待核</td>
+<td>A+B／L2（初审及公开说明）／高／核心结论</td>
+</tr>
+<tr>
+<td>字节跳动中国大陆纪律治理</td>
+<td>委员会第 4 号通报披露三季度处分、移送及求职辅导边界</td>
+<td>纪律调查、招聘公平和法律追责间的分工可观察；基数、申诉和执行一致性未知</td>
+<td>A（经媒体转述的公司通报）+B／L2（通报披露）／高／核心结论</td>
+</tr>
+<tr>
+<td>AWS 与 OpenAI 企业交付</td>
+<td>AWS 发布既有预览的部署和权限安排说明，媒体本窗回读</td>
+<td>托管能力与客户的执行及资源权限分开，生产结果和实际支撑人力未知</td>
+<td>A+B／L2（公开部署边界）／高／核心结论</td>
+</tr>
+<tr>
+<td>Megaspeed 与芯片服务器渠道</td>
+<td>新加坡警方公告 12 月 28 日新增两项指控，媒体核阅司法文件</td>
+<td>采购、交接和合规记录的接口进入司法程序，责任认定与运维影响待核</td>
+<td>A+B／L2（程序事实）／高／核心结论</td>
+</tr>
+<tr>
+<td>美国四州 AI 诉讼</td>
+<td>路透在本窗进一步核阅前期提交的宣誓陈述并获取当事方口径</td>
+<td>发布权、内部异议与独立安全评估是争议事项。陈述尚待司法审查</td>
+<td>A+B／L2（举证与请愿，跨期补核）／高（程序）／核心结论</td>
+</tr>
+</tbody></table></div>
+<h2 id="传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</h2>
+<ul>
+<li><strong>国内传统互联网和科技公司。</strong> 字节新披露体现既有纪律机制的运行。人工智能法草案初审提供共同的外部治理观察。千问办公的一线案例有新媒体回读，类似生产与财务流程此前已经报道，现有样本不足以证实新的全公司权限制度或量化提效。阿里、腾讯和字节重组专题多回顾此前事项。 <a href="https://www.thepaper.cn/newsDetail_forward_34802916">字节通报报道</a> · <a href="https://finance.sina.com.cn/wm/2026-12-28/doc-inkftcne1605352.shtml">一线案例回读</a> · <a href="https://finance.eastmoney.com/a/202612193959755170.html">早期同类案例</a></li>
+<li><strong>国外传统科技与高制度透明度公司。</strong> AWS 与 OpenAI 预览的部署责任获本窗补证。英伟达系统级测试部门变动的报道主要追到同一匿名消息源。新加坡案件有程序新增，S.6088 仍未核实正式成法，荷兰 Meta 未见新增执行证据。 <a href="https://aws.amazon.com/blogs/machine-learning/introducing-amazon-bedrock-managed-agents-for-openai-preview/">AWS</a> · <a href="https://www.businessinsider.com/nvidia-reshuffles-chip-testing-team-gpu-designs-more-complex-2026-12">测试团队首报</a> · <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s6088.xml">法案状态</a></li>
+<li><strong>国内 AI 原生与模型公司。</strong> DeepSeek、Kimi、智谱、MiniMax 等本窗线索以历史招聘和媒体回顾为主；公开岗位支持需求方向，新增绩效、薪酬或管理权限未获独立核证。四州诉讼涉及部分国内公司，具体宣誓陈述不能从个别公司外推至其他被告。 <a href="https://talent.deepseek.com/">DeepSeek 招聘</a> · <a href="https://riag.ri.gov/press-releases/attorney-general-neronha-bipartisan-coalition-sue-ai-companies-seeking-independent">四州诉讼公告</a></li>
+<li><strong>国外 AI 原生与模型公司。</strong> OpenAI 的联合客户交付已有更早公开记录，12 月 28 日的资料细化预览分工。四州案的媒体复核提供安全评估与发布责任的争议线索。Perplexity 与 Anthropic 的日内岗位样本只支持拟议需求，详见观察池。 <a href="https://openai.com/index/openai-aws-reinvent-2026/">OpenAI 既有合作</a> · <a href="https://www.investing.com/news/stock-market-news/formeropenai-anthropic-researchers-detail-effort-to-lower-safety-standards-court-documents-show-5104903">路透</a></li>
+</ul>
+<h2 id="高价值变化卡片">高价值变化卡片</h2>
+<h3 id="人工智能法草案初审提出分类治理与重点系统的特别安排">人工智能法草案初审提出分类治理与重点系统的特别安排</h3>
+<ul>
+<li><strong>L1 事实。</strong> 12 月 28 日，《中华人民共和国人工智能法（草案）》提请十四届全国人大常委会第二十六次会议初次审议。公开说明称拟建立分级分类治理机制，提出覆盖生命周期的风险防治体系，并对关键人工智能另作规定。当期所核材料限公开说明和会议记录。 <a href="https://www1.xinhuanet.com/politics/20261228/cecb266678354c819fd48d442d3c0a62/c.html">新华社</a> · <a href="https://www.court.gov.cn/zixun/xiangqing/521381.html">会议记录</a></li>
+<li><strong>L2 机制判断。</strong> 如果后续立法保留该结构，研发、部署和法务可能需共用系统分类、风险证据和例外记录；不同风险级别可能适用不同审查过程。关键系统定义、企业角色责任及举证节点仍待公开材料确认。</li>
+<li><strong>L3 组织判断。</strong> 分类口径清晰有机会减少各应用重复解释，分类争议和跨部门取证也可能增加等待。尚无企业实施、审查周期、复核工作量或员工与用户风险变化的证据。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 此前已有面向生成式服务、拟人化互动等场景的规则。综合立法初审可能提供协调框架，既有分场景机制如何衔接仍待核。<strong>A+B／L2（初审与说明）／高／核心结论。公开限立法阶段与公开方向。</strong> <a href="https://m.yicai.com/news/103510407.html">第一财经历史梳理</a></li>
+</ul>
+<h3 id="字节跳动披露纪律调查-处分和外部移送的季度口径">字节跳动披露纪律调查、处分和外部移送的季度口径</h3>
+<ul>
+<li><strong>L1 事实。</strong> 12 月 28 日，两家媒体分别报道公司纪律与职业道德委员会第 4 号通报。按通报，第三季度中国大陆有 86 人因触犯公司纪律红线被辞退，其中 32 人被实名通报。通报称对其中涉及的 11 人作司法移送，对 9 人提起民事诉讼。两类人数是否有重叠未披露。公司明确员工不得从事经营性求职辅导。 <a href="https://www.thepaper.cn/newsDetail_forward_34802916">澎湃新闻</a> · <a href="https://www.bjnews.com.cn/detail/1798458100129088.html">新京报</a></li>
+<li><strong>L2 机制判断。</strong> 委员会把内部处分、面向员工的规则说明及外部追责放在一条处理链中。求职辅导的边界同时涉及公司信息、招聘公平与员工个人活动。规则解释、事实复核、申诉权限和救济处理尚未公开。</li>
+<li><strong>L3 组织判断。</strong> 更清楚的边界可能减少招聘利益冲突。若员工难以区分合规交流与违规使用，沟通或申诉负担也可能上升。暂无调查工时、误处置、申诉、员工信任或招聘质量的可比数据。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 9 月 22 日第 3 号通报已经使用内部处分与法律移送的做法。季度数字变化还可能来自调查覆盖、结案节奏和样本构成。<strong>A（公司通报经媒体）+B／L2（通报内容）／高／核心结论。公开仅限汇总事实和制度边界。</strong> <a href="https://www.thepaper.cn/newsDetail_forward_34124417">既有通报</a></li>
+</ul>
+<h3 id="aws-与-openai-补充公开智能体预览中的运行责任边界">AWS 与 OpenAI 补充公开智能体预览中的运行责任边界</h3>
+<ul>
+<li><strong>L1 事实。</strong> 北京时间 12 月 29 日 01:08（美西 12 月 28 日），AWS 发布 Bedrock Managed Agents for OpenAI 的预览说明，称模型推理和会话在 Bedrock 托管，需本地执行的工具可运行于客户控制的计算环境，企业资源的访问权限由客户控制。The Next Web 同日回读。本次公开资料注明预览阶段。 <a href="https://aws.amazon.com/blogs/machine-learning/introducing-amazon-bedrock-managed-agents-for-openai-preview/">AWS 说明</a> · <a href="https://thenextweb.com/news/aws-bedrock-managed-agents-openai-codex-preview">The Next Web</a></li>
+<li><strong>L2 机制判断。</strong> 产品把模型运行与企业资源访问分到不同控制范围。云平台侧、模型合作方和客户内部安全运营仍各有工作，尤其体现在授权、审计和故障移交。公开资料未确认实际客户的最终审批、支持响应时间或异常归责。</li>
+<li><strong>L3 组织判断。</strong> 企业如果能够复用既有授权，可能减少为模型另建账户和审查的工作。跨边界排障、审计和人工复核也可能增加。实际用户授权、个人负担、事故处置和上线速度缺少对照数据。</li>
+<li><strong>历史基线、反向解释和边界。</strong> AWS 9 月已宣布预览；re:Invent 已公布公开预览与多方联合交付工程支持。本窗增量可能主要是面向客户解释现有产品责任的文档。联合交付人数、稳定性和组织权力未核。<strong>A+B／L2（公开资料）／高／核心结论。公开限责任配置与预览阶段。</strong> <a href="https://aws.amazon.com/about-aws/whats-new/2026/09/bedrock-managed-agents-preview/">9 月预览</a> · <a href="https://openai.com/index/openai-aws-reinvent-2026/">既有联合交付</a></li>
+</ul>
+<h3 id="megaspeed-新增起诉-使供应链交付记录进入司法程序">Megaspeed 新增起诉，使供应链交付记录进入司法程序</h3>
+<ul>
+<li><strong>L1 事实。</strong> 12 月 28 日，新加坡警方确认 Megaspeed 就涉及配有英伟达芯片的服务器转移面临两项指控。美联社当日报道，《海峡时报》依据法院文件报道。指控涉及该云计算企业，司法程序尚待审理。 <a href="https://www.police.gov.sg/media-hub/news/2026/12/20261228_megaspeed_international_pte_ltd_charged_for_conspiring_to_illegally_transfer_servers_containing_nvidia_chips_which_were_benefits_of_criminal_conduct">新加坡警方</a> · <a href="https://apnews.com/article/98d10c6a918aaebd940a7efabb7768c2">美联社</a> · <a href="https://www.straitstimes.com/singapore/courts-crime/megaspeed-handed-2-charges-over-crime-benefits-involving-more-than-210-4-million">海峡时报</a></li>
+<li><strong>L2 机制判断。</strong> 监管或司法核查可把采购记录、交付证明和渠道授权关联起来，此类核查会同时涉及采购、渠道和履约留痕。该案没有给出芯片厂商、客户和渠道实际如何分配复核责任。</li>
+<li><strong>L3 组织判断。</strong> 共享订单与交接证据可能减少跨方查找，但对每笔交易追加复核也可能延长履约。暂无企业内部流程记录、实际审批周期或异常比例。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 新加坡此前已披露同一调查的其他程序。本次新增为对指定企业起诉；案件发生背景、跨国调查与美国 S.6088 各有独立程序，具体企业责任仍待审理。<strong>A+B／L2（新加坡起诉）／高／核心结论。公开限程序和业务接口判断。</strong> <a href="https://www.police.gov.sg/media-hub/news/2026/10/20261030_clarification_statement_on_wall_street_journals_article">此前警方说明</a></li>
+</ul>
+<h3 id="美国四州诉讼的材料提出安全评估与发布授权的争议-跨期补核">美国四州诉讼的材料提出安全评估与发布授权的争议（跨期补核）</h3>
+<ul>
+<li><strong>L1 事实。</strong> 12 月 16 日，罗得岛、肯塔基、新罕布什尔和新墨西哥四州向联邦法院提诉并申请禁令，目标之一是要求先进模型接受独立安全评估。北京时间 12 月 29 日 01:05，路透回读诉讼材料，报道多份宣誓陈述及企业回应。陈述涉及安全评估如何执行和意见如何升级，尚未经司法认定。 <a href="https://riag.ri.gov/press-releases/attorney-general-neronha-bipartisan-coalition-sue-ai-companies-seeking-independent">州检察长公告</a> · <a href="https://cdn.pacermonitor.com/public/case/68449937/State_of_Rhode_Island%2C_et_al_v_OpenAI_Foundation%2C_et_al">公开案卷索引</a> · <a href="https://www.investing.com/news/stock-market-news/formeropenai-anthropic-researchers-detail-effort-to-lower-safety-standards-court-documents-show-5104903">路透</a></li>
+<li><strong>L2 机制判断。</strong> 争议指向风险提出、评估证据、例外审批和最终发布是否由不同主体握权。若治理过程缺乏独立的复核或异议记录，公开安全承诺与实际决策可能难以核对。个别陈述不足以还原公司全程。</li>
+<li><strong>L3 组织判断。</strong> 独立评估可能增加发布前工作量，也可能减少上线后返工和风险。暂无各公司实际等待、例外率、上报反馈、员工权益或风险变化的可比数据。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 案件及部分证据于 12 月 16 日已进入记录。路透表示未能独立核实陈述中的指控，也无法确定检察长如何选择陈述者。OpenAI 否认与晋升有关的指控，Anthropic 否认仓促发布及相关指控，并公开支持对最先进模型设独立评估义务。相关公司回应与原告陈述均未形成司法认定。<strong>A+B／L2（诉讼和举证事实，跨期补核）／高（程序）／核心结论。公开限公开案卷、争议范围和来源。</strong> <a href="https://www.axios.com/2026/12/16/state-lawsuit-openai-anthropic-ai">前期报道及回应</a></li>
+</ul>
+<h2 id="不是新闻而是机制">不是新闻而是机制</h2>
+<p>公开记录中的分类治理草案涉及企业内部的风险分类与举证。纪律处分连接调查、招聘边界和追责，托管服务分配平台和客户的控制范围，服务器渠道需要连贯的采购与履约记录，模型安全争议涉及评估与发布之间的授权。各案例的效率未知量包括谁承担新增复核、异常是否更早暴露、员工及客户的实际负担，现有证据只支持各自明确的披露或程序阶段。</p>
+<h2 id="组织情报结论卡">组织情报结论卡</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>已核事实及入库等级</th>
+<th>条件性机制判断</th>
+<th>适用边界与待验证问题</th>
+</tr></thead><tbody>
+<tr>
+<td>人工智能法草案提请初审，L2 限阶段和公开说明</td>
+<td>分类口径若延续，可能影响法务、研发和产品的取证接口</td>
+<td>哪些系统受覆盖，谁判定分类及负责复核？</td>
+</tr>
+<tr>
+<td>字节中国大陆第三季度处分口径由委员会通报，L2 限披露</td>
+<td>分层处理将内部纪律与外部追责相连</td>
+<td>调查覆盖、申诉、招聘公平和员工工作负担是否变化？</td>
+</tr>
+<tr>
+<td>AWS 描述预览中的托管和客户控制，L2 限公开文档</td>
+<td>权限可沿用现有企业控制，跨边界排障需要清楚归责</td>
+<td>预览转生产后，审计、维护和支持成本由谁承担？</td>
+</tr>
+<tr>
+<td>新加坡警方确认 Megaspeed 被起诉，L2 限程序</td>
+<td>上游采购与下游交接记录可能需要共同佐证</td>
+<td>判决、供应链流程变更与交付等待如何出现独立证据？</td>
+</tr>
+<tr>
+<td>四州诉讼及宣誓材料获复核，L2 限举证，属跨期</td>
+<td>独立评估与发布决策的权力划分受到争议</td>
+<td>能否取得评估权限、发布例外与异议处理的可比记录？</td>
+</tr>
+</tbody></table></div>
+<h2 id="证据链与可信度">证据链与可信度</h2>
+<ul>
+<li>人工智能法草案以会议所记议程与新华社公开说明核初审和框架，媒体对具体内容主要引同一公开说明。</li>
+<li>字节公司口径以两家媒体的具名报道交叉核对，同一份通报无法提供独立的统计基数、员工陈述或司法结论。</li>
+<li>AWS、OpenAI 的前后公告和媒体回读分证预览阶段、协作安排与本期公开接口，公共资料并未测量实际生产组织成本。</li>
+<li>新加坡警方原件与媒体对司法文件的独立核阅支持起诉。四州案由政府公告、公开案卷和路透回读分别核起诉、材料与当事方回应。两案均没有被报道的指控已经裁定的证据。</li>
+<li>已尝试事实、机制和趋势互证。卡片 L1 至 L3 为分析层次，证据等级另列。暂未核得 L3 级别的组织效率、结构实施或岗位替代结论。</li>
+</ul>
+<h2 id="去伪存真记录">去伪存真记录</h2>
+<ul>
+<li>人工智能法草案处于初审阶段。分级分类方向可确认，具体适用范围、最终条文、生效和企业实际变更仍待核。</li>
+<li>字节披露的 86 人是按纪律红线处分汇总。不能换算裁员规模、违规率或季度治理强度。前期同机制和本期披露分别核证。</li>
+<li>AWS 本窗文章标题含预览，但 9 月已有相应预览公告，12 月初已有联合交付披露。把新文档回读成产品首次上线或新设团队会造成时间错配。</li>
+<li>Megaspeed 在新加坡被起诉的记录，和美国法案拟无签字成法属于不同证据链。当期可取得的国会索引仍显示已送呈，官方状态 XML 直读超时。媒体推算不作为正式记录。 <a href="https://www.congress.gov/bill/119th-congress/senate-bill/6088">国会索引</a></li>
+<li>四州起诉和部分宣誓附件早于本窗。本窗新增为媒体复核和回应，其余公开转载共用路透源。内部评估或晋升争议不能在无独立证据时写成公司事实。</li>
+<li>英伟达测试团队传闻多由 Business Insider 同一消息源传播。另有媒体核到相关职业履历变动，无法复核团队范围及汇报变更。字节、阿里、腾讯年度组织复盘也多引用窗前事项。</li>
+</ul>
+<h2 id="渠道索引补充">渠道索引补充</h2>
+<ul>
+<li>公司通报可用分别获取的记者稿核对口径，程序事实以法院文件或机关公开信息为准。 <a href="https://www.thepaper.cn/newsDetail_forward_34802916">字节报道</a> · <a href="https://www.police.gov.sg/media-hub/news/2026/12/20261228_megaspeed_international_pte_ltd_charged_for_conspiring_to_illegally_transfer_servers_containing_nvidia_chips_which_were_benefits_of_criminal_conduct">新加坡警方</a></li>
+<li>公开云文档可核运行权限，既有公告可核历史阶段。 <a href="https://aws.amazon.com/blogs/machine-learning/introducing-amazon-bedrock-managed-agents-for-openai-preview/">AWS 说明</a></li>
+<li>州检察长公告和案卷索引便于区分请求、附件、答复和裁定阶段。 <a href="https://riag.ri.gov/press-releases/attorney-general-neronha-bipartisan-coalition-sue-ai-companies-seeking-independent">官方公告</a></li>
+</ul>
+<h2 id="观察池-待核验池">观察池／待核验池</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>观察</th>
+<th>证据／置信度／阅读价值</th>
+<th>待验证问题</th>
+</tr></thead><tbody>
+<tr>
+<td>英伟达系统级测试团队职责调整报道</td>
+<td>B／L1（同源）／中／持续观察</td>
+<td>测试、工程、量产验收是否确有新的管理跨度、优先权和交接规则？ <a href="https://www.businessinsider.com/nvidia-reshuffles-chip-testing-team-gpu-designs-more-complex-2026-12">首发</a></td>
+</tr>
+<tr>
+<td>千问办公一线人员参与流程开发</td>
+<td>B+B／L2（跨期案例披露）／中／持续观察</td>
+<td>业务搭建、企业 IT 上线授权、维护和异常处理能否逐项核实？媒体与活动自报的效率数字缺对照。 <a href="https://finance.sina.com.cn/wm/2026-12-28/doc-inkftcne1605352.shtml">本窗回读</a> · <a href="https://finance.eastmoney.com/a/202612193959755170.html">前期案例</a></td>
+</tr>
+<tr>
+<td>Perplexity 两条政策与研究工程岗位、Anthropic 一条战略采购岗位</td>
+<td>A／L1（各自招聘）／高（公开职责）／持续观察</td>
+<td>拟议职责涉及给法务和人员系统提供工程支持、研究与产品协作以及采购例外协调。相关研究机构及同名岗位已有基线；是补招、重挂还是正式授权变化？ <a href="https://jobs.ashbyhq.com/Perplexity/7e730968-12e8-44b6-a8d6-2b9dbfeff725">Perplexity 政策岗位</a> · <a href="https://www.perplexity.ai/secure-intelligence-institute">既有机构</a> · <a href="https://job-boards.greenhouse.io/anthropic/jobs/5520359008">Anthropic 采购岗位</a></td>
+</tr>
+<tr>
+<td>Plaud 中国大陆战略收缩（AI 原生邻近样本）</td>
+<td>B+B（分别询证）／L2（公司回应，跨期补核）／高（披露）／持续观察</td>
+<td>12 月 28 日公司向澎湃明确提及相应组织调整，并称现有销售与用户服务保持。实际人岗、预算与渠道变动能否独立核实？ <a href="https://www.thepaper.cn/newsDetail_forward_34802563">本窗直接询证</a> · <a href="https://www.thepaper.cn/newsDetail_forward_34791699">此前直接询证</a></td>
+</tr>
+<tr>
+<td>荷兰 Meta 裁定执行与美国 S.6088 程序</td>
+<td>A+B／L2（既有文件）／高（文件）／持续观察</td>
+<td>是否有渠道、后台整改、正式上诉、成法或生效的新记录？ <a href="https://www.rechtspraak.nl/organisatie-en-contact/organisatie-rechtbanken/rechtbank-amsterdam/nieuws/2026/12/verkoop-meta-bril-in-nederland-verboden">荷兰裁定</a> · <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s6088.xml">美国法案</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="公开知识库入库判断">公开知识库入库判断</h2>
+<ul>
+<li>可公开保留人工智能法草案的初审边界、字节通报的汇总事实、AWS 预览责任范围、新加坡案件程序和四州案公开材料的证据索引。单源岗位与部门变化按各自边界留在观察层。效率、人效、实际结构变化与可迁移做法暂无 L3 以上证据。</li>
+</ul>
+      </article>
+    </main>
+  </div>
+</body>
+</html>
