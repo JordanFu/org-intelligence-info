@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>组织情报信息</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f1;
+      --paper: #fffdf8;
+      --ink: #172033;
+      --muted: #697181;
+      --line: #ded8c9;
+      --soft: #ece6d7;
+      --accent: #1f6f68;
+      --accent-2: #b45a34;
+      --code: #f1eee6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.75;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 22px;
+      border-right: 1px solid var(--line);
+      background: #ebe5d7;
+      overflow: auto;
+    }
+    main {
+      max-width: 1040px;
+      width: 100%;
+      padding: 56px 56px 90px;
+    }
+    .eyebrow {
+      color: var(--accent-2);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+    h1 {
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.12;
+      margin: 0 0 18px;
+      letter-spacing: 0;
+    }
+    h2 {
+      font-size: 26px;
+      line-height: 1.32;
+      margin: 48px 0 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    h3 {
+      font-size: 20px;
+      margin: 34px 0 10px;
+      color: #23314d;
+    }
+    h4 {
+      font-size: 17px;
+      margin: 26px 0 8px;
+    }
+    p, li {
+      font-size: 16px;
+      color: #2b3343;
+    }
+    p { margin: 10px 0; }
+    ul { padding-left: 1.2rem; }
+    li { margin: 7px 0; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    code {
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: .92em;
+    }
+    pre {
+      overflow: auto;
+      background: #fff9ec;
+      color: #202838;
+      border: 1px solid #d8ccb8;
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: inset 4px 0 0 var(--accent);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    pre code {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    blockquote {
+      margin: 24px 0;
+      padding: 14px 18px;
+      border-left: 4px solid var(--accent);
+      background: #eef4ee;
+      color: #344033;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0 26px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+      font-size: 14px;
+    }
+    th {
+      background: #e7e0cf;
+      color: #26324a;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .topbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--paper);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 750;
+      font-size: 14px;
+    }
+    .primary { background: var(--accent); border-color: var(--accent); color: white; }
+    .toc-title {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 850;
+      color: #273247;
+    }
+    .toc a {
+      display: block;
+      padding: 7px 0;
+      color: #465064;
+      text-decoration: none;
+      font-size: 14px;
+      line-height: 1.45;
+      border-bottom: 1px solid rgba(23,32,51,.08);
+    }
+    .toc a.level-3 { padding-left: 14px; font-size: 13px; color: #626b78; }
+    .meta {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) {
+      .shell { display: block; }
+      aside { position: relative; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      main { padding: 34px 20px 70px; }
+      .toc { columns: 1; }
+      table { min-width: 640px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <p class="toc-title">目录</p>
+      <nav class="toc">
+        <a class="level-2" href="#今日结论">今日结论</a>
+        <a class="level-2" href="#今日组织机制信号">今日组织机制信号</a>
+        <a class="level-2" href="#传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</a>
+        <a class="level-2" href="#高价值变化卡片">高价值变化卡片</a>
+        <a class="level-3" href="#anthropic-撤回-claude-desktop-反欺诈试验">Anthropic 撤回 Claude Desktop 反欺诈试验</a>
+        <a class="level-3" href="#alphabet-披露测试环境事件与业务连续口径">Alphabet 披露测试环境事件与业务连续口径</a>
+        <a class="level-3" href="#腾讯小元将受限试用扩至-android">腾讯小元将受限试用扩至 Android</a>
+        <a class="level-3" href="#联想酒泉项目明确算力供给网络拟议分工-邻近样本">联想酒泉项目明确算力供给网络拟议分工（邻近样本）</a>
+        <a class="level-2" href="#不是新闻而是机制">不是新闻而是机制</a>
+        <a class="level-2" href="#组织情报结论卡">组织情报结论卡</a>
+        <a class="level-2" href="#证据链与可信度">证据链与可信度</a>
+        <a class="level-2" href="#去伪存真记录">去伪存真记录</a>
+        <a class="level-2" href="#渠道索引补充">渠道索引补充</a>
+        <a class="level-2" href="#观察池-待核验池">观察池／待核验池</a>
+        <a class="level-2" href="#公开知识库入库判断">公开知识库入库判断</a>
+      </nav>
+    </aside>
+    <main>
+      <div class="topbar">
+        <a class="btn primary" href="../index.html">返回研究源</a>
+        <a class="btn" href="./2026-12-30.md">查看 Markdown 原文</a>
+      </div>
+      <p class="eyebrow">Daily Scan</p>
+      <h1>组织情报信息｜2026-12-30</h1>
+      <p class="meta">本页面由本地 Markdown 自动渲染生成，仍保留原始 md 文件作为知识库源文档。</p>
+      <article>
+        <ul>
+<li><strong>扫描窗口（北京时间）</strong>为 2026-12-29 08:29:11 之后至 2026-12-30 08:30:36，与上一期连续，缺失日报自然日 0 天。</li>
+<li>AnySearch 优先。事件、披露、上线与实施后结果各按对应时间记录。</li>
+</ul>
+<h2 id="今日结论">今日结论</h2>
+<p>Anthropic 确认移除 Claude Desktop 的反欺诈试验，并表示正在删除已收集数据，法定留存情形除外。公司承认试验代码可触及的范围宽于实际需要。此次撤回暴露了反欺诈评估、客户端发布和隐私授权之间的交接问题。实际采集与删除完成度仍待独立核实。 <a href="https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude">Claude 帮助中心</a> · <a href="https://www.marketscreener.com/news/anthropic-ends-fraud-prevention-test-after-privacy-concerns-update-ce7959d8da80f521">道琼斯报道</a></p>
+<p>Alphabet 对外披露 Google 在 12 月 24 至 25 日的测试环境事件。安全团队阻断后续访问，公司与执法机构合作，并称产品运营正常。公开材料说明了已披露的处置动作，长期影响与合作方的后续安排仍待独立确认。 <a href="https://www.sec.gov/Archives/edgar/data/1652044/000165204426000091/goog-20261224.htm">SEC 披露</a> · <a href="https://www.marketscreener.com/news/google-says-attacker-stole-code-of-two-gemini-ai-models-in-data-breach-ce7959d8da8cff20">路透</a></p>
+<p>国内公开线索落在两种交付边界。腾讯小元的 Android 版本进入邀请测试，平台披露限试用范围。联想公布算力供给网络的首个生产节点项目，分别定义技术验证、应用交付和生产供给的角色。两项披露均未提供实际组织效率数据。 <a href="https://www.ithome.com/1/049/362.htm">腾讯小元报道</a> · <a href="https://www.thepaper.cn/newsDetail_forward_34807321">联想现场报道</a></p>
+<h2 id="今日组织机制信号">今日组织机制信号</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>范围</th>
+<th>窗内可核事实</th>
+<th>机制与影响边界</th>
+<th>来源／入库／置信度／阅读价值</th>
+</tr></thead><tbody>
+<tr>
+<td>Anthropic Claude Desktop</td>
+<td>公司披露撤回有限样本反欺诈试验、启动删除并说明留存例外</td>
+<td>试验需求、客户端发布及隐私审查的交接进入公开核验范围，内部批准与实际删除待证</td>
+<td>A+B／L2（撤回及披露）／高／核心结论</td>
+</tr>
+<tr>
+<td>Google 的测试环境事件</td>
+<td>Alphabet 提交 8-K，公司通报处置及运营情况</td>
+<td>事件处置、对外披露与客户业务连续是不同责任对象，恢复成本待核</td>
+<td>A+B／L2（披露和公司口径）／高／核心结论</td>
+</tr>
+<tr>
+<td>腾讯小元</td>
+<td>媒体分别核到 Android 扩至邀请测试</td>
+<td>试用资格与跨服务任务授权相互关联，权限范围与异常交接尚未公开</td>
+<td>A（在架基线）+B+B／L2（受限测试）／高／核心结论</td>
+</tr>
+<tr>
+<td>联想酒泉项目（算力供应邻近样本）</td>
+<td>联想发布酒泉算力项目及网络分工</td>
+<td>技术验证与生产、应用交付拟分工，运行和项目授权待证</td>
+<td>A（公司公开发言）+B+B／L2（发布）／高／核心结论</td>
+</tr>
+</tbody></table></div>
+<h2 id="传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</h2>
+<ul>
+<li><strong>国内传统互联网和科技公司。</strong> 腾讯小元 Android 扩围限邀请码。蚂蚁支付宝内灵光的页面变化已见媒体报道，相关产研消息有 12 月上旬历史基线。本期另以联想算力网络为邻近样本核分工方案。 <a href="https://www.ithome.com/1/049/362.htm">腾讯小元报道</a> · <a href="https://finance.eastmoney.com/a/202612293966842434.html">蚂蚁本窗报道</a> · <a href="https://finance.eastmoney.com/a/202612083949977923.html">蚂蚁前期报道</a></li>
+<li><strong>国外传统科技与高制度透明度公司。</strong> Alphabet 有事件披露。路透访谈中客户谈及考虑英伟达替代方案，采购和组织实施仍待核。S.6088 的 GovInfo 公开记录仍为送呈。 <a href="https://www.sec.gov/Archives/edgar/data/1652044/000165204426000091/goog-20261224.htm">Alphabet 8-K</a> · <a href="https://in.marketscreener.com/news/nvidia-s-grip-on-ai-market-loosens-as-huang-s-troubles-persist-ce7959d8dd89fe25">采购访谈</a> · <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s6088.xml">GovInfo</a></li>
+<li><strong>国内 AI 原生与模型公司。</strong> DeepSeek、Kimi、智谱、MiniMax 等搜索结果以旧招聘、产品与案例披露为主。暂无相互独立的证据支持本窗实施新的岗位级别、绩效或晋升制度。 <a href="https://talent.deepseek.com/">DeepSeek 招聘</a></li>
+<li><strong>国外 AI 原生与模型公司。</strong> Anthropic 有产品治理撤回。Perplexity、Mistral、ElevenLabs 和 OpenAI 有官方岗位时间字段落在本窗，属职能需求观察。四州 AI 案的新转载沿用上期路透稿。 <a href="https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude">Claude 公告</a> · <a href="https://www.investing.com/news/stock-market-news/formeropenai-anthropic-researchers-detail-effort-to-lower-safety-standards-court-documents-show-5104903">四州案前期路透报道</a></li>
+</ul>
+<h2 id="高价值变化卡片">高价值变化卡片</h2>
+<h3 id="anthropic-撤回-claude-desktop-反欺诈试验">Anthropic 撤回 Claude Desktop 反欺诈试验</h3>
+<ul>
+<li><strong>L1 事实。</strong> Anthropic 帮助页于北京时间 12 月 29 日 08:52 标记更新，表示已经关闭 Claude Desktop 的反欺诈试验，并发布移除试验的客户端更新。公司称试验发生于 12 月 15 至 27 日，涉及使用桌面应用的 Free、Pro、Max 及 Ultra 账户中不到一成，未在 Team 和 Enterprise 账户运行。公司称未采集会话、文档内容或输入，并承认代码可接触的数据范围宽于试验需要。公司称正在删除收集的数据，并保留依法须留存的例外。实际更新覆盖仍待核。可核公开材料未独立确认实际检查对象、传输或留存的数据。 <a href="https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude">公司说明</a> · <a href="https://www.marketscreener.com/news/anthropic-ends-fraud-prevention-test-after-privacy-concerns-update-ce7959d8da80f521">道琼斯报道</a> · <a href="https://www.upi.com/Top_News/US/2026/12/29/anthropic-claude-privacy/2311798562677/">UPI</a></li>
+<li><strong>L2 机制判断。</strong> 反欺诈任务定义与软件可访问范围出现可核差距。用户知情、访问范围与留存，分别涉及产品试验、隐私审查和发布验证。谁批准试验、用户如何知情及谁复核撤回，公开证据仍不完整。</li>
+<li><strong>L3 组织判断。</strong> 试验前确认权限与采集范围可能减少事后撤回和解释，也会增加发布前的核验工作。暂无试验审批、客户支持工时、误判、删除审计或用户信任的对照。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 公司将试验起因归于账户滥用增多。撤回也可能是针对单次试验范围错误和舆情的补救。<strong>A+B／L2（撤回及公司披露）／高／核心结论。公开限时间、人群范围、处置及证据缺口。</strong></li>
+</ul>
+<h3 id="alphabet-披露测试环境事件与业务连续口径">Alphabet 披露测试环境事件与业务连续口径</h3>
+<ul>
+<li><strong>L1 事实。</strong> 北京时间 12 月 29 日 22:24，SEC 接收 Alphabet 的申报。Alphabet 披露 Google 的独立测试环境于 12 月 24 至 25 日发生安全事件。公司称安全团队阻断后续访问、正配合执法调查，并表示产品与运营继续正常。当时调查未发现客户、用户或训练数据被未授权访问的迹象。 <a href="https://www.sec.gov/Archives/edgar/data/1652044/000165204426000091/goog-20261224.htm">SEC 8-K</a> · <a href="https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/">Google 说明</a> · <a href="https://elpais.com/tecnologia/2026-12-29/google-anuncia-que-unos-hackers-le-han-robado-codigo-de-sus-modelos-mas-recientes-de-ia-en-navidad.html">《国家报》</a></li>
+<li><strong>L2 机制判断。</strong> 测试环境事件处置、生产服务连续性、伙伴沟通及法定披露是不同工作。公司公开表述让外部能够追踪这些接口，实际由谁负责联合决策、依据什么标准通知伙伴仍未知。</li>
+<li><strong>L3 组织判断。</strong> 如果测试与生产责任能够明确区分，或能降低影响排查和恢复成本。若合作方仍需逐一核验资产范围，沟通负担和等待仍可能增加。暂无实际恢复时长、合作方反馈与调查完成度数据。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 事实增量是本窗首次公开披露及正在进行的处置。业务正常为当期公司口径，独立传播无法确认无影响范围或调查结论。<strong>A+B／L2（披露与响应）／高／核心结论。可公开限事件、处置职责和披露范围。</strong></li>
+</ul>
+<h3 id="腾讯小元将受限试用扩至-android">腾讯小元将受限试用扩至 Android</h3>
+<ul>
+<li><strong>L1 事实。</strong> 12 月 29 日多家媒体报道称小元 Android 版上架并采用邀请码，iOS 版已于 12 月 25 日上架。产品介绍和媒体观察涉及沟通、生活服务等任务。公开描述中的下单、拨打电话需用户确认。 <a href="https://apps.apple.com/cn/app/id6826061699">Apple 上架页</a> · <a href="https://www.ithome.com/1/049/362.htm">IT之家</a> · <a href="https://finance.eastmoney.com/a/202612293967242394.html">新京报贝壳财经转刊</a></li>
+<li><strong>L2 机制判断。</strong> 增加一个客户端让更多设备进入同一受限发布制度。需要核实的是试用准入、用户明确授权、第三方服务提供方与异常处理之间如何交接。公开材料没有说明相关团队的审批权，也没有给出各服务的实际覆盖。</li>
+<li><strong>L3 组织判断。</strong> 受限发布可能把用户反馈与权限问题提前暴露，同时增加客户端、外部服务和客服共同复核的工作。暂无任务完成率、误操作、申诉或人力负担的可比数据。</li>
+<li><strong>历史基线、反向解释和边界。</strong> iOS 已早于本窗。同一应用双平台的正常发行也可解释观察结果。<strong>A（在架基线）+B+B／L2（受限发布）／高／核心结论。公开限平台、试用范围及职责假设。</strong></li>
+</ul>
+<h3 id="联想酒泉项目明确算力供给网络拟议分工-邻近样本">联想酒泉项目明确算力供给网络拟议分工（邻近样本）</h3>
+<ul>
+<li><strong>L1 事实。</strong> 12 月 29 日，联想在酒泉发布混合词元工厂项目，联想与当地签署合作协议。公开说明把张家口母本项目定义为技术验证与模式验证，把靠近应用的节点用于服务需求，把生产节点与资源供给关联。酒泉是公司所称首个生产侧节点项目。 <a href="https://www.cnfin.com/gs-lb/detail/20261229/4515505_1.html">新华财经现场报道</a> · <a href="https://www.thepaper.cn/newsDetail_forward_34807321">澎湃报道</a> · <a href="https://finance.eastmoney.com/a/202612293966740389.html">证券日报现场稿</a> · <a href="https://www.cs.com.cn/ssgs/01/2026/12/29/detail_2026122910062820.html">中证报</a></li>
+<li><strong>L2 机制判断。</strong> 技术验证、应用适配和产能供给拟由不同节点承接。项目若运行，供给优先级、故障责任、服务承诺和需求预测会成为跨节点交接问题。</li>
+<li><strong>L3 组织判断。</strong> 复用验证结果可能减少重复工程，跨地域调度与需求变更也可能增加等待。暂无实际产量、交付等待、运行可靠性、跨节点人力或单客户成本的核证。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 11 月已有张家口母本发布，12 月中旬公司已谈及与酒泉合作。本窗补的是项目正式发布及区域分工的公开说明，宣传目标与实际运行分别核验。<strong>A（公开发言）+B+B／L2（发布）／高／核心结论。公开限公司公布的分工与项目阶段。</strong> <a href="https://brand.lenovo.com.cn/brand/ppn04194.html">公司历史资料</a> · <a href="https://brand.lenovo.com.cn/brand/ppn04239.html">此前酒泉计划</a></li>
+</ul>
+<h2 id="不是新闻而是机制">不是新闻而是机制</h2>
+<p>Anthropic 和 Google 的公开记录把内部操作、用户侧影响及对外说明变成了可分别核实的问题。腾讯试用与联想项目说明服务入口和供给分工可以提前公开。这些案例都缺少可比较的运行数据。授权落到具体环节后，原有工作量与复核、申诉、跨团队交接的新增工作量分别如何变化？</p>
+<h2 id="组织情报结论卡">组织情报结论卡</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>已核事实及入库等级</th>
+<th>条件性机制判断</th>
+<th>适用边界与待验证问题</th>
+</tr></thead><tbody>
+<tr>
+<td>Anthropic 披露撤回及删除安排，L2 限披露</td>
+<td>试验需求与数据使用权限需要可核对</td>
+<td>谁确认实际采集边界、用户告知和删除状态？</td>
+</tr>
+<tr>
+<td>Alphabet 披露测试环境事件，L2 限事件和公司口径</td>
+<td>处置、业务连续和伙伴通知的责任不同</td>
+<td>伙伴通知时点、业务影响和后续调查如何独立核验？</td>
+</tr>
+<tr>
+<td>小元 Android 采用邀请测试，L2 限受限发布</td>
+<td>试用准入与任务授权共同影响上线范围</td>
+<td>实际交付边界、异常转接和客服工作量如何变化？</td>
+</tr>
+<tr>
+<td>联想公开酒泉生产节点项目，L2 限项目与设计</td>
+<td>验证、生产和使用分工改变上下游接口</td>
+<td>运行后谁分配产能、负责缺货和服务承诺？</td>
+</tr>
+</tbody></table></div>
+<h2 id="证据链与可信度">证据链与可信度</h2>
+<ul>
+<li>Anthropic 公司说明支持撤回与拟删除，独立报道补充软件访问范围的外部观察，实际采集和保留均缺外部核证。</li>
+<li>Alphabet 公告及 SEC 申报同属公司口径，外部报道核对披露时间及对象。持续运营和调查范围依公司当期表述。</li>
+<li>腾讯多家媒体分别回看试用与发行。联想的媒体现场报道与公开发言互证项目发布，量化目标仍共用公司来源。</li>
+<li>卡片 L1 至 L3 表示分析层次，卡末等级为入库强度。本期尝试事实、机制及跨例趋势核对，未获得足以支持 L3 组织效率、减编或结构实施的证据。</li>
+</ul>
+<h2 id="去伪存真记录">去伪存真记录</h2>
+<ul>
+<li>阿里云 JVS Claw 公告日期为 12 月 8 日，迁移目的产品为 QoderWake。后来的汇总容易把旧公告和其他产品线混在一起。 <a href="https://www.aliyun.com/notice/118522">原公告</a></li>
+<li>蚂蚁灵光与阿宝的产研整合报道可追至 12 月上旬，本窗报道的是端内入口进展。尚未找到独立集团公告，人数和实际管理跨度留待核。 <a href="https://finance.eastmoney.com/a/202612083949977923.html">历史稿</a></li>
+<li>英伟达外部搜寻报告指首席合规官，源头在 12 月 7 日。供应商替代意向也不提供已执行采购的数量或内部岗位变动。 <a href="https://finance.yahoo.com/markets/stocks/articles/nvidia-taps-russell-reynolds-first-175811013.html">早期报道</a></li>
+<li>国内人工智能法草案 12 月 28 日已提请初审，本窗转引仍属前期程序。四州案的多家转载归于上期路透。S.6088 当期官方记录仍显示已送呈。 <a href="https://www1.xinhuanet.com/politics/20261228/cecb266678354c819fd48d442d3c0a62/c.html">新华社</a> · <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s6088.xml">GovInfo</a></li>
+</ul>
+<h2 id="渠道索引补充">渠道索引补充</h2>
+<ul>
+<li>产品帮助中心、监管申报与独立报道分别补足服务变更、公司披露和外部核对。 <a href="https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude">Claude 帮助中心</a> · <a href="https://www.sec.gov/Archives/edgar/data/1652044/000165204426000091/goog-20261224.htm">Alphabet 8-K</a></li>
+<li>公司新闻档案和具名现场报道可对照项目意向、正式发布及运行结果。 <a href="https://brand.lenovo.com.cn/brand/ppn04194.html">联想历史资料</a></li>
+<li>美国众院与参院委员会各有自己的消息入口，邀请、出席确认与形成规则分别核对。 <a href="https://democrats-energycommerce.house.gov/media/press-releases/pallone-announces-february-9-hearing-ai-ceos">众院委员会公告</a> · <a href="https://www.sanders.senate.gov/wp-content/uploads/Letter-from-Senator-Sanders-to-AI-CEOs.pdf">参院候任主席原函</a></li>
+</ul>
+<h2 id="观察池-待核验池">观察池／待核验池</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>观察</th>
+<th>证据／置信度／阅读价值</th>
+<th>待验证问题</th>
+</tr></thead><tbody>
+<tr>
+<td>美国众院预告 AI 听证与参院独立邀请意向</td>
+<td>A+B／L2（预告及意向）／高／持续观察</td>
+<td>众院候任主席公布听证安排，参院 HELP 候任主席披露拟邀请函。受邀出席、听证实际举行及企业内部分工是否有后续证据？ <a href="https://democrats-energycommerce.house.gov/media/press-releases/pallone-announces-february-9-hearing-ai-ceos">众院公告</a> · <a href="https://www.sanders.senate.gov/wp-content/uploads/Letter-from-Senator-Sanders-to-AI-CEOs.pdf">参院原函</a> · <a href="https://ca.marketscreener.com/news/us-house-panel-sets-february-hearing-with-leading-ai-executives-ce7959d8da80f626">路透</a></td>
+</tr>
+<tr>
+<td>支付宝内灵光入口报道</td>
+<td>B／L1（可见入口报道）／中／持续观察</td>
+<td>是否有官方和独立客户端证据支持覆盖、权限和承接责任？ <a href="https://finance.eastmoney.com/a/202612293966842434.html">当期报道</a></td>
+</tr>
+<tr>
+<td>Perplexity 工程、Mistral 采购、ElevenLabs 行业交付及 OpenAI 收入运营岗位</td>
+<td>A／L1（各自公开招聘）／高（字段）／持续观察</td>
+<td>Mistral 品类经理拟汇总不同团队的算力需求并协同合同和容量管理，ElevenLabs 行业岗位拟把行业需求带入产品与工程。是否有独立材料确认到岗、授权和负担？ <a href="https://jobs.ashbyhq.com/mistral.ai/9f640e4c-0834-49da-a30f-38fe368474ab">Mistral 招聘</a> · <a href="https://jobs.ashbyhq.com/ElevenLabs/0a4415c0-d16e-4ae2-9e65-1c77f9dbdedf">ElevenLabs 招聘</a></td>
+</tr>
+<tr>
+<td>MiniMax 企业安全服务案例（跨期）</td>
+<td>B／L1（公司披露经转述）／中／持续观察</td>
+<td>12 月 29 日回读 28 日的产品及内部复盘披露。产品交付与内部防御是否共用责任接口？独立成效及实际团队待证。 <a href="https://www.thepaper.cn/newsDetail_forward_34806537">澎湃报道</a></td>
+</tr>
+<tr>
+<td>英伟达采购多元化访谈与 S.6088</td>
+<td>B 或 A／L1（采购迹象）、L2（既有法案状态）／中或高／持续观察</td>
+<td>客户是否实际变更采购及供给责任，法案是否正式成法？ <a href="https://in.marketscreener.com/news/nvidia-s-grip-on-ai-market-loosens-as-huang-s-troubles-persist-ce7959d8dd89fe25">采购报道</a> · <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s6088.xml">法案记录</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="公开知识库入库判断">公开知识库入库判断</h2>
+<ul>
+<li>公开保留 Anthropic 试验撤回及来源、Alphabet 事件响应披露、腾讯受限发布、联想项目分工。招聘及单源产品线索留在观察层。人效、人员增减、结构实施和可迁移方法暂无 L3 以上证据。</li>
+</ul>
+      </article>
+    </main>
+  </div>
+</body>
+</html>
