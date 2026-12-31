@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>组织情报信息</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f1;
+      --paper: #fffdf8;
+      --ink: #172033;
+      --muted: #697181;
+      --line: #ded8c9;
+      --soft: #ece6d7;
+      --accent: #1f6f68;
+      --accent-2: #b45a34;
+      --code: #f1eee6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.75;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 22px;
+      border-right: 1px solid var(--line);
+      background: #ebe5d7;
+      overflow: auto;
+    }
+    main {
+      max-width: 1040px;
+      width: 100%;
+      padding: 56px 56px 90px;
+    }
+    .eyebrow {
+      color: var(--accent-2);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+    h1 {
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.12;
+      margin: 0 0 18px;
+      letter-spacing: 0;
+    }
+    h2 {
+      font-size: 26px;
+      line-height: 1.32;
+      margin: 48px 0 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    h3 {
+      font-size: 20px;
+      margin: 34px 0 10px;
+      color: #23314d;
+    }
+    h4 {
+      font-size: 17px;
+      margin: 26px 0 8px;
+    }
+    p, li {
+      font-size: 16px;
+      color: #2b3343;
+    }
+    p { margin: 10px 0; }
+    ul { padding-left: 1.2rem; }
+    li { margin: 7px 0; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    code {
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: .92em;
+    }
+    pre {
+      overflow: auto;
+      background: #fff9ec;
+      color: #202838;
+      border: 1px solid #d8ccb8;
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: inset 4px 0 0 var(--accent);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    pre code {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    blockquote {
+      margin: 24px 0;
+      padding: 14px 18px;
+      border-left: 4px solid var(--accent);
+      background: #eef4ee;
+      color: #344033;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0 26px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+      font-size: 14px;
+    }
+    th {
+      background: #e7e0cf;
+      color: #26324a;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .topbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--paper);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 750;
+      font-size: 14px;
+    }
+    .primary { background: var(--accent); border-color: var(--accent); color: white; }
+    .toc-title {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 850;
+      color: #273247;
+    }
+    .toc a {
+      display: block;
+      padding: 7px 0;
+      color: #465064;
+      text-decoration: none;
+      font-size: 14px;
+      line-height: 1.45;
+      border-bottom: 1px solid rgba(23,32,51,.08);
+    }
+    .toc a.level-3 { padding-left: 14px; font-size: 13px; color: #626b78; }
+    .meta {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) {
+      .shell { display: block; }
+      aside { position: relative; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      main { padding: 34px 20px 70px; }
+      .toc { columns: 1; }
+      table { min-width: 640px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <p class="toc-title">目录</p>
+      <nav class="toc">
+        <a class="level-2" href="#今日结论">今日结论</a>
+        <a class="level-2" href="#今日组织机制信号">今日组织机制信号</a>
+        <a class="level-2" href="#传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</a>
+        <a class="level-2" href="#高价值变化卡片">高价值变化卡片</a>
+        <a class="level-3" href="#京沪外卖平台处罚与承诺明确商家经营授权">京沪外卖平台处罚与承诺明确商家经营授权</a>
+        <a class="level-3" href="#网络交易平台资质国标强化全过程核验">网络交易平台资质国标强化全过程核验</a>
+        <a class="level-3" href="#snap-多州和解把产品默认保护和执法响应纳入外部监督">Snap 多州和解把产品默认保护和执法响应纳入外部监督</a>
+        <a class="level-3" href="#spacex-与-anthropic-使用争议涉及企业访问边界">SpaceX 与 Anthropic 使用争议涉及企业访问边界</a>
+        <a class="level-2" href="#不是新闻而是机制">不是新闻而是机制</a>
+        <a class="level-2" href="#组织情报结论卡">组织情报结论卡</a>
+        <a class="level-2" href="#证据链与可信度">证据链与可信度</a>
+        <a class="level-2" href="#去伪存真记录">去伪存真记录</a>
+        <a class="level-2" href="#渠道索引补充">渠道索引补充</a>
+        <a class="level-2" href="#观察池-待核验池">观察池／待核验池</a>
+        <a class="level-2" href="#公开知识库入库判断">公开知识库入库判断</a>
+      </nav>
+    </aside>
+    <main>
+      <div class="topbar">
+        <a class="btn primary" href="../index.html">返回研究源</a>
+        <a class="btn" href="./2026-12-31.md">查看 Markdown 原文</a>
+      </div>
+      <p class="eyebrow">Daily Scan</p>
+      <h1>组织情报信息｜2026-12-31</h1>
+      <p class="meta">本页面由本地 Markdown 自动渲染生成，仍保留原始 md 文件作为知识库源文档。</p>
+      <article>
+        <ul>
+<li><strong>扫描窗口（北京时间）</strong>为 2026-12-30 08:30:36 之后至 2026-12-31 08:25:23，与上一期连续，缺失日报自然日 0 天。</li>
+<li>优先使用 AnySearch。分别记录事件发生、披露和适用时间，跨期补证标明原始日期。</li>
+</ul>
+<h2 id="今日结论">今日结论</h2>
+<p>京沪市场监管部门披露对两家外卖平台的处罚，以及美团外卖、淘宝闪购、京东外卖共同发布的商家自主经营承诺。市场监管总局同日另外发布全国补贴规范。处罚材料涉及未经商家授权的商品和价格操作。承诺将明确授权放回营销、定价和代运营流程中，实际权限、留痕和商家申诉仍待验证。 <a href="https://scjgj.beijing.gov.cn/zwxx/scjgdt/202612/t20261230_5029270.html">处罚通报</a> · <a href="https://www1.xinhuanet.com/20261230/21cb239bcde84df8a16b9f362860b3f1/c.html">新华社核访</a> · <a href="https://scjgj.beijing.gov.cn/zwxx/scjgdt/202612/t20261230_5029285.html">约谈与承诺</a> · <a href="https://finance.eastmoney.com/a/202612303968423440.html">平台回应</a></p>
+<p>市场监管总局公开网络交易平台资质审核公示强制标准 GB 48952-2026。商家资质从入驻核验延伸到定期复核、持续公示和异常分级处置。证据已覆盖标准与适用阶段，各平台新增的复核、商户支持和申诉工作量仍待验证。 <a href="https://www.samr.gov.cn/xw/zj/art/2026/art_8d91529c840b42d387532f5feade1fd5.html">市场监管总局</a> · <a href="https://openstd.samr.gov.cn/bzgk/std/std_list?p.p1=0&amp;p.p2=GB&amp;p.p90=circulation_date&amp;p.p91=desc">全国标准全文公开系统</a></p>
+<p>Snap 披露未成年人保护多州和解协议。拟议义务触及产品默认设置、年龄核验、执法请求处理和独立监督。具体生效受法院批准等条件约束，人员配置、运营成本和保护效果仍待验证。 <a href="https://www.sec.gov/Archives/edgar/data/1564408/000119312526514090/d194242d8k.htm">Snap SEC 申报</a> · <a href="https://oag.ca.gov/news/press-releases/attorney-general-bonta-secures-settlement-parent-company-snapchat-continues">加州检察长办公室</a></p>
+<p>纽约时报报道和 SpaceX 领导者经路透报道的公开说法均支持 SpaceX 与 Tesla 曾短暂停用 Anthropic 模型访问。用途争议、恢复范围和合同状态仍缺相互独立的证据。 <a href="https://www.nytimes.com/2026/12/30/technology/ai-elon-musk-spacex-anthropic-openai.html">纽约时报</a> · <a href="https://www.marketscreener.com/news/musk-says-he-cut-off-anthropic-at-spacex-tesla-over-tainted-data-dispute-ce7959d8d08ff324">路透转刊</a></p>
+<h2 id="今日组织机制信号">今日组织机制信号</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>范围</th>
+<th>本窗可核事实</th>
+<th>机制与影响边界</th>
+<th>来源／入库／置信度／阅读价值</th>
+</tr></thead><tbody>
+<tr>
+<td>京沪外卖平台治理</td>
+<td>美团外卖、淘宝闪购被处罚，三家平台作出商家经营自主权承诺</td>
+<td>商品、价格与促销操作须区分平台协助和商家授权，运行仍待核</td>
+<td>A+B／L2（处罚与承诺）／高／核心结论</td>
+</tr>
+<tr>
+<td>中国境内适用的网络交易平台</td>
+<td>市场监管总局发布国标说明，覆盖入驻核验、动态监测、持续公示及异常处理</td>
+<td>资质进入持续治理，接口跨越入驻、平台产品和商家支持</td>
+<td>A+A+B／L2（公开标准与适用阶段）／高／核心结论</td>
+</tr>
+<tr>
+<td>Snap 与参与和解的美国辖区（平台治理邻近样本）</td>
+<td>Snap 公布已签协议及内华达单独拟议同意判决</td>
+<td>产品默认保护与执法合作拟纳入和解义务，部分义务设独立监督</td>
+<td>A+A+B／L2（协议与拟议义务）／高／核心结论</td>
+</tr>
+<tr>
+<td>SpaceX 旗下 AI 团队与外部模型供应商</td>
+<td>媒体报道及领导者公开说法均支持曾有访问暂停</td>
+<td>外部授权、技术团队用途与采购关系可能有分别的决策链，实际限制范围待核</td>
+<td>B+B／L2（曾暂停）／高（表述）／核心结论</td>
+</tr>
+</tbody></table></div>
+<h2 id="传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</h2>
+<ul>
+<li><strong>国内传统互联网和科技公司。</strong> 平台资质国标对适用电商、外卖及其他网络交易业务具有治理意义。京沪外卖平台已有特定处罚与承诺，暂无公司级执行记录支持团队增减或新授权已落实。字节、腾讯和阿里的多篇年末组织回顾涉及较早事件。 <a href="https://www.samr.gov.cn/xw/zj/art/2026/art_8d91529c840b42d387532f5feade1fd5.html">监管说明</a> · <a href="https://m.21jingji.com/article/20261217/herald/0dbb9e543dc8b6fc268eadf0ba4afa34.html">既有组织回顾</a></li>
+<li><strong>国外传统科技与高制度透明度公司。</strong> Snap 作为平台治理邻近样本，同类未成年人保护约束已有 Meta 历史基线。加州 AB1709 有临时司法程序新进展，详见观察池。美国 S.6088 最新官方记录仍为送呈总统。 <a href="https://www.mass.gov/news/ag-campbell-co-leads-multistate-settlement-with-snapchat-to-protect-young-people-online">马萨诸塞州检察长办公室</a> · <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s6088.xml">GovInfo</a></li>
+<li><strong>国内 AI 原生与模型公司。</strong> 年末具身人才报道包含猎头观察与旧岗位回顾，采购、薪酬和实际到岗仍待独立验证。蚂蚁灵波融资在 12 月 29 日已公布，后续资金安排、组织权限与持股实施需要分证。 <a href="https://finance.eastmoney.com/a/202612293966730020.html">蚂蚁灵波前期报道</a></li>
+<li><strong>国外 AI 原生与模型公司。</strong> Mistral 与 Harvey 出现带本窗时间字段的公开岗位。外部模型使用争议涉及 SpaceX 旗下 AI 团队与 Anthropic，报道及回应的证据边界见观察池。 <a href="https://jobs.ashbyhq.com/mistral.ai/f92c29ea-8101-4dd0-a0a6-df4f2b05c592">Mistral 岗位</a> · <a href="https://jobs.ashbyhq.com/harvey/42937ad1-06d5-46ec-999a-cb7b1fe7752a">Harvey 岗位</a></li>
+</ul>
+<h2 id="高价值变化卡片">高价值变化卡片</h2>
+<h3 id="京沪外卖平台处罚与承诺明确商家经营授权">京沪外卖平台处罚与承诺明确商家经营授权</h3>
+<ul>
+<li><strong>L1 事实。</strong> 京沪市场监管部门于 12 月 29 日联合约谈美团外卖、淘宝闪购和京东外卖，12 月 30 日公开。两份处罚决定日期均为 12 月 28 日。北京、上海监管部门分别对美团外卖的运营主体北京三快科技、淘宝闪购的运营主体上海拉扎斯信息科技处以 200 万元罚款。材料涉及未经商家授权的商品活动或价格操作。三家共同公布 12 项承诺，涉及拒绝笼统授权、未获明示同意的代操作、强制自动跟价和强迫促销。总局同日 20:00 单独公布全国补贴规范，明确平台不得强制商家或骑手分担补贴成本。 <a href="https://scjgj.beijing.gov.cn/zwxx/scjgdt/202612/t20261230_5029270.html">监管处罚</a> · <a href="https://finance.sina.com.cn/roll/2026-12-30/doc-inkfwyuh5234187.shtml">处罚决定书回读</a> · <a href="https://scjgj.beijing.gov.cn/zwxx/scjgdt/202612/t20261230_5029285.html">约谈与承诺</a> · <a href="https://finance.eastmoney.com/a/202612303968423440.html">各方回应</a> · <a href="https://www.samr.gov.cn/xw/zj/art/2026/art_351c7447805047c38ab0ac4e529852a0.html">总局补贴规范</a></li>
+<li><strong>L2 机制判断。</strong> 商家能否选择并确认营销和价格操作，成为平台产品、商户运营与合规复核共同面对的控制点。执行层需要区分谁发起、谁确认、谁可撤回。补贴规则还会触及活动审批、结算和成本归属。企业尚未披露新的实际权限表或操作轨迹。</li>
+<li><strong>L3 组织判断。</strong> 明确确认权可能减少商家事后纠纷，也可能增加活动准备、客服与例外沟通。缺少授权有效率、活动周期、纠纷解决、商家工作负担和骑手收益的前后对照。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 京沪 6 月已有外卖平台食品安全及资质监管协作。本轮侧重经营自主权。行业承诺也可能是对当前执法的补救，不能将其视为各团队已普遍实施。<strong>A+B／L2（处罚及公开承诺）／高／核心结论。公开限监管程序、承诺范围和已披露机制。</strong> <a href="https://scjgj.sh.gov.cn/602/20260601/2c984ad69e3f4833019e828c29435d72.html">历史基线</a></li>
+</ul>
+<h3 id="网络交易平台资质国标强化全过程核验">网络交易平台资质国标强化全过程核验</h3>
+<ul>
+<li><strong>L1 事实。</strong> 市场监管总局于 12 月 30 日 10:00 公布《网络交易平台履行主体资质审核公示义务基本要求》（GB 48952-2026）。标准登记发布日期为 12 月 28 日，实施日期为 2027 年 7 月 1 日。标准把入驻核验、定期与动态复核、持续公示、异常梯次处置纳入同一套要求。 <a href="https://www.samr.gov.cn/xw/zj/art/2026/art_8d91529c840b42d387532f5feade1fd5.html">监管原文</a> · <a href="https://openstd.samr.gov.cn/bzgk/std/std_list?p.p1=0&amp;p.p2=GB&amp;p.p90=circulation_date&amp;p.p91=desc">全国标准全文公开系统</a></li>
+<li><strong>L2 机制判断。</strong> 资质有效性成为入驻后的持续责任。商家运营、平台治理、展示页面和申诉处理需要使用可相互核对的记录。若状态核验与异常处理权分属不同团队，授权及转接会直接影响处置节奏。</li>
+<li><strong>L3 组织判断。</strong> 定期复核可能较早发现证照或公示问题，也可能把原来集中在入驻阶段的负担移到持续复核与申诉。自动化准确率、商家重复提交、消费者可见性和处置耗时暂无公司级对照。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 电子商务法与网络交易监督管理办法已有核验、公示义务，新增可核范围是强制标准的具体化与适用时点。部分平台可能已有相近做法，新增工作量取决于各自基线。<strong>A+A+B／L2（国标发布与内容）／高／核心结论。公开限标准、日期和条件性影响。</strong> <a href="https://www.thepaper.cn/expressNews/2026-12-30">澎湃当日报道</a></li>
+</ul>
+<h3 id="snap-多州和解把产品默认保护和执法响应纳入外部监督">Snap 多州和解把产品默认保护和执法响应纳入外部监督</h3>
+<ul>
+<li><strong>L1 事实。</strong> Snap 的 SEC 申报载明，12 月 29 日签署多州和解协议，并另达成内华达拟议同意判决。12 月 30 日公开披露。协议涉及 13 至 17 岁青少年账号体验、年龄核验、说明义务、执法请求响应及部分义务的独立监督。北卡检方说明包括由独立审计员核查、反馈执行缺口。协议仍需相应法院批准，实施范围依有关司法辖区。 <a href="https://www.sec.gov/Archives/edgar/data/1564408/000119312526514090/d194242d8k.htm">SEC 申报</a> · <a href="https://www.sec.gov/Archives/edgar/data/1564408/000119312526514090/d194242dex101.htm">协议原件</a> · <a href="https://newsroom.snap.com/snap-attorneys-general-new-protections-for-teens-on-snapchat">Snap 公开说明</a> · <a href="https://ncdoj.gov/attorney-general-jeff-jackson-reaches-settlement-with-snapchat-to-protect-children-from-online-predators-up-to-500-million-for-states/">北卡罗来纳州司法部</a> · <a href="https://apnews.com/article/b7345f402eefab22db924a130f759070">美联社</a></li>
+<li><strong>L2 机制判断。</strong> 产品默认保护、年龄判定、执法响应与监督举证由不同岗位和系统承接。若协议实施，产品、安全、法务及支持团队需要共同说明适用对象、处理结果及异常交接。具体部门权限尚未公开。</li>
+<li><strong>L3 组织判断。</strong> 默认保护和可追踪请求有可能减少遗漏，也可能增加误判复核、跨地区配置及数据保护的负担。当前无产品实际覆盖、请求处理时间、用户影响及独立监督结果的基线。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 多州此前与 Meta 达成相关和解。此次签约可反映法律风险管理和未成年人保护承诺，实际履行及效果待后续核查。协议本身没有责任认定。<strong>A+A+B／L2（协议条款和待批准状态）／高／核心结论。公开限已披露治理条款与司法阶段。</strong> <a href="https://www.mass.gov/news/ag-campbell-co-leads-multistate-settlement-with-snapchat-to-protect-young-people-online">州检察长历史对照</a></li>
+</ul>
+<h3 id="spacex-与-anthropic-使用争议涉及企业访问边界">SpaceX 与 Anthropic 使用争议涉及企业访问边界</h3>
+<ul>
+<li><strong>L1 事实。</strong> 12 月 30 日，纽约时报报道有关 SpaceX 及 Tesla 员工访问 Anthropic 模型的争议。SpaceX 领导者公开表示自己曾短暂停用访问，归因为数据权属争议，并称随后恢复。媒体另有关于研发用途和恢复范围的说法，双方完整政策与合同并未公开。 <a href="https://www.nytimes.com/2026/12/30/technology/ai-elon-musk-spacex-anthropic-openai.html">纽约时报</a> · <a href="https://www.marketscreener.com/news/musk-says-he-cut-off-anthropic-at-spacex-tesla-over-tainted-data-dispute-ce7959d8d08ff324">路透转刊</a></li>
+<li><strong>L2 机制判断。</strong> 外部模型的通用员工访问、项目使用授权和两家企业间的算力合作可能由不同角色管理。同一供应关系中，技术用途、采购合同及内部账户权限不必同步变动。谁执行暂停与恢复、适用到哪些团队仍待核。 <a href="https://support.claude.com/en/articles/12326764-can-i-use-my-outputs-to-train-an-ai-model">Anthropic 既有授权说明</a> · <a href="https://www.sec.gov/Archives/edgar/data/2130357/000162828026072484/anthropicpbc-sx1ax2.htm">Anthropic 招股文件</a></li>
+<li><strong>L3 组织判断。</strong> 若发生跨团队访问中断，可能影响日常研发支持和交付节奏。特定项目中断、替代成本、争议解决时间与人员影响暂无独立记录。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 既有服务条款和算力合作早于本窗。暂停也可能是单次商业争议和许可证审查。<strong>B+B／L2（访问曾暂停的公开交叉表述）／高（表述）／核心结论。研发用途、恢复范围及新合同仍待核。</strong></li>
+</ul>
+<h2 id="不是新闻而是机制">不是新闻而是机制</h2>
+<p>外卖承诺把商家确认放到具体的营销和定价操作上，资质标准把核验延伸到经营者状态变化，Snap 协议则把产品默认保护和外部请求响应写入监督范围。外部模型访问争议提出了类似的边界问题。各环节新增的确认、复核和异常交接会由谁承担，仍缺运行数据。</p>
+<h2 id="组织情报结论卡">组织情报结论卡</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>已核事实及入库等级</th>
+<th>条件性机制判断</th>
+<th>适用边界与待验证问题</th>
+</tr></thead><tbody>
+<tr>
+<td>京沪处罚与三家共同承诺已公开，L2 限监管程序和承诺</td>
+<td>平台代操作、商家确认与价格控制需要可区分</td>
+<td>哪些后台操作需要明示授权？授权撤回和申诉实际耗时多少？</td>
+</tr>
+<tr>
+<td>网络交易平台国标公布，L2 限标准及程序</td>
+<td>持续核验把入驻资料、公示与异常处置连接起来</td>
+<td>实施后哪些部门承担复核和申诉？商家与消费者实际负担如何变化？</td>
+</tr>
+<tr>
+<td>Snap 签署多州和解并披露拟议保护，L2 限协议及司法状态</td>
+<td>产品保护与对执法请求举证并行，部分义务有独立监督</td>
+<td>法院批准、产品覆盖、误判、响应时长及资源变化如何核证？</td>
+</tr>
+<tr>
+<td>SpaceX 领导者承认曾短暂停用外部模型访问，L2 限访问暂停</td>
+<td>采购、授权及执行权限可能有不同的归属</td>
+<td>受影响团队、恢复范围及合同变化是否公开确认？</td>
+</tr>
+</tbody></table></div>
+<h2 id="证据链与可信度">证据链与可信度</h2>
+<ul>
+<li>京沪事项以监管处罚、约谈与平台分别回应互证。两家处罚主体和三家承诺主体各有明确范围。</li>
+<li>国内平台标准以市场监管总局公开说明和标准数据库核时间及范围，媒体回读用于核公开传播。实施与公司实际调整仍待独立材料。</li>
+<li>Snap 以 SEC 申报及协议核签署、条件和适用义务，以州检方公开说明及报道核对应辖区。报道中的金额口径可能分别纳入单独判决或未来参与辖区。</li>
+<li>L1 至 L3 是事实、机制和影响分析层次，卡末证据等级单独标注。事实、机制与跨例趋势均尝试核验，本期无足够证据支持 L3 的实际组织效率、编制或结构实施结论。</li>
+</ul>
+<h2 id="去伪存真记录">去伪存真记录</h2>
+<ul>
+<li>平台国标登记发布日期、总局公开说明日和正式实施日分别核对。征求意见阶段的拟实施日期不采用为最终日期。 <a href="https://std.samr.gov.cn/gb/search/gbDetailed?id=558A5B599E88C47DE06397BE0A0AB03C">原计划</a></li>
+<li>Snap 公布协议后仍需法院批准。SEC 所列约 3.5 亿美元含内华达协议，目前的预计责任与最高情形分开。 <a href="https://www.sec.gov/Archives/edgar/data/1564408/000119312526514090/d194242d8k.htm">SEC 申报</a></li>
+<li>12 月 30 日论文、年度回顾和转载不作为字节、腾讯大范围重组或 AI 公司新岗位的独立证据。S.6088 官方数据发布更新仍不意味着成法。 <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s6088.xml">GovInfo</a></li>
+<li>京沪处罚与约谈承诺分别核对，两家处罚不可套用于第三家承诺主体。</li>
+<li>多家媒体转述同一外部模型使用指控。公司有关访问恢复的公开说法与媒体所述范围不完全一致，实际内部处理和影响仍保留为待核。 <a href="https://finance.yahoo.com/technology/ai/articles/spacex-covertly-used-anthropic-ai-165400431.html">路透转刊</a> · <a href="https://news.bloomberglaw.com/artificial-intelligence/spacex-tesla-lose-anthropic-ai-access-over-misuse-nyt-says-1">彭博</a></li>
+</ul>
+<h2 id="渠道索引补充">渠道索引补充</h2>
+<ul>
+<li>标准数据库记录登记及实施时间，监管解读解释适用职责。 <a href="https://openstd.samr.gov.cn/bzgk/std/std_list?p.p1=0&amp;p.p2=GB&amp;p.p90=circulation_date&amp;p.p91=desc">全国标准全文公开系统</a></li>
+<li>SEC 条款、州检方公开文本和裁判文件分别支持不同程序事实。 <a href="https://www.sec.gov/Archives/edgar/data/1564408/000119312526514090/d194242dex101.htm">Snap 协议</a> · <a href="https://oag.ca.gov/system/files/attachments/press-docs/proposed-stipulated-judgment.pdf">加州拟议裁定</a></li>
+<li>正式招聘以官方字段确认刊发与职责，实际到岗及管理权另核。 <a href="https://jobs.ashbyhq.com/mistral.ai">Mistral 招聘</a> · <a href="https://jobs.ashbyhq.com/harvey">Harvey 招聘</a></li>
+</ul>
+<h2 id="观察池-待核验池">观察池／待核验池</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>观察</th>
+<th>证据／置信度／阅读价值</th>
+<th>待验证问题</th>
+</tr></thead><tbody>
+<tr>
+<td>加州 AB1709 的临时司法程序</td>
+<td>A+B+B／L2（法律文本与临时裁定）／高（阶段）／持续观察</td>
+<td>媒体核到法院拒绝 Google、Meta 与 TikTok 提出的临时禁令请求。适用平台、未满 16 岁用户及指定功能有边界。终局裁判、产品实施和使用者负担仍待核。 <a href="https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202520260AB1709">加州成文法</a> · <a href="https://www.investing.com/news/stock-market-news/judge-rejects-google-meta-tiktok-bid-to-block-california-youth-social-media-law-5108249">路透</a> · <a href="https://news.bloomberglaw.com/us-law-week/social-media-giants-cant-block-california-addictive-feeds-law-25">Bloomberg Law</a></td>
+</tr>
+<tr>
+<td>SpaceX 与 Anthropic 使用争议中的未决事项</td>
+<td>B／L1（用途及恢复范围）／中／持续观察</td>
+<td>哪些项目确实停用？两家公司是否公开确认恢复群体与新合同？ <a href="https://finance.yahoo.com/technology/ai/articles/spacex-covertly-used-anthropic-ai-165400431.html">路透转刊</a> · <a href="https://news.bloomberglaw.com/artificial-intelligence/spacex-tesla-lose-anthropic-ai-access-over-misuse-nyt-says-1">彭博</a></td>
+</tr>
+<tr>
+<td>Mistral 北美解决方案运营与 Harvey 法律工程岗位</td>
+<td>A／L1（各自职位）／高（拟议职责）／持续观察</td>
+<td>岗位连接客户问题、交付流程和产品反馈，实际协作负担与决定权能否确认？Mistral 已有更早的项目配置职责，当前职位拟负责北美供需预测及交付评估。 <a href="https://jobs.ashbyhq.com/mistral.ai/f92c29ea-8101-4dd0-a0a6-df4f2b05c592">Mistral</a> · <a href="https://jobs.ashbyhq.com/harvey/42937ad1-06d5-46ec-999a-cb7b1fe7752a">Harvey</a></td>
+</tr>
+<tr>
+<td>行云科技与 Video Rebirth 的合作框架（邻近样本）</td>
+<td>B／L1（公开报道引公司）／中／持续观察</td>
+<td>拟议分工为模型支持与推理交付，并探索合适的收入分配。股权交割、订单承诺和交付责任是否能从协议或实施中核证？ <a href="https://finance.sina.com.cn/roll/2026-12-30/doc-inkfxmka5139393.shtml">上证报具名报道</a></td>
+</tr>
+<tr>
+<td>具身人才招聘与蚂蚁灵波融资</td>
+<td>B／L1（招聘访谈与既有融资口径）／中／持续观察</td>
+<td>已有团队、资金投向和员工持股方案是否出现可独立核实的执行记录？ <a href="https://finance.eastmoney.com/a/202612293966730020.html">前期融资报道</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="公开知识库入库判断">公开知识库入库判断</h2>
+<ul>
+<li>可公开保存京沪外卖平台监管事实、国标及实施日期、Snap 和解条款与待批准状态，以及 SpaceX 访问曾暂停的公开表述。单源争议、待实施的组织判断和招聘线索按各自范围留在观察池。</li>
+</ul>
+      </article>
+    </main>
+  </div>
+</body>
+</html>
