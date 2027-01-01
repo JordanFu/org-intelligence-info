@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>组织情报信息</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f1;
+      --paper: #fffdf8;
+      --ink: #172033;
+      --muted: #697181;
+      --line: #ded8c9;
+      --soft: #ece6d7;
+      --accent: #1f6f68;
+      --accent-2: #b45a34;
+      --code: #f1eee6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.75;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 22px;
+      border-right: 1px solid var(--line);
+      background: #ebe5d7;
+      overflow: auto;
+    }
+    main {
+      max-width: 1040px;
+      width: 100%;
+      padding: 56px 56px 90px;
+    }
+    .eyebrow {
+      color: var(--accent-2);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+    h1 {
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.12;
+      margin: 0 0 18px;
+      letter-spacing: 0;
+    }
+    h2 {
+      font-size: 26px;
+      line-height: 1.32;
+      margin: 48px 0 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    h3 {
+      font-size: 20px;
+      margin: 34px 0 10px;
+      color: #23314d;
+    }
+    h4 {
+      font-size: 17px;
+      margin: 26px 0 8px;
+    }
+    p, li {
+      font-size: 16px;
+      color: #2b3343;
+    }
+    p { margin: 10px 0; }
+    ul { padding-left: 1.2rem; }
+    li { margin: 7px 0; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    code {
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: .92em;
+    }
+    pre {
+      overflow: auto;
+      background: #fff9ec;
+      color: #202838;
+      border: 1px solid #d8ccb8;
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: inset 4px 0 0 var(--accent);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    pre code {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    blockquote {
+      margin: 24px 0;
+      padding: 14px 18px;
+      border-left: 4px solid var(--accent);
+      background: #eef4ee;
+      color: #344033;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0 26px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+      font-size: 14px;
+    }
+    th {
+      background: #e7e0cf;
+      color: #26324a;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .topbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--paper);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 750;
+      font-size: 14px;
+    }
+    .primary { background: var(--accent); border-color: var(--accent); color: white; }
+    .toc-title {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 850;
+      color: #273247;
+    }
+    .toc a {
+      display: block;
+      padding: 7px 0;
+      color: #465064;
+      text-decoration: none;
+      font-size: 14px;
+      line-height: 1.45;
+      border-bottom: 1px solid rgba(23,32,51,.08);
+    }
+    .toc a.level-3 { padding-left: 14px; font-size: 13px; color: #626b78; }
+    .meta {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) {
+      .shell { display: block; }
+      aside { position: relative; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      main { padding: 34px 20px 70px; }
+      .toc { columns: 1; }
+      table { min-width: 640px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <p class="toc-title">目录</p>
+      <nav class="toc">
+        <a class="level-2" href="#今日结论">今日结论</a>
+        <a class="level-2" href="#今日组织机制信号">今日组织机制信号</a>
+        <a class="level-2" href="#传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</a>
+        <a class="level-2" href="#高价值变化卡片">高价值变化卡片</a>
+        <a class="level-3" href="#美团董事会任职调整与股份类别转换">美团董事会任职调整与股份类别转换</a>
+        <a class="level-3" href="#飞书顾问与宏观政策研究形成拟议兼任">飞书顾问与宏观政策研究形成拟议兼任</a>
+        <a class="level-3" href="#腾讯全员信标明-ai-业务协作与管理方向">腾讯全员信标明 AI 业务协作与管理方向</a>
+        <a class="level-3" href="#anthropic-反欺诈试验诉状的当期补证">Anthropic 反欺诈试验诉状的当期补证</a>
+        <a class="level-2" href="#不是新闻而是机制">不是新闻而是机制</a>
+        <a class="level-2" href="#组织情报结论卡">组织情报结论卡</a>
+        <a class="level-2" href="#证据链与可信度">证据链与可信度</a>
+        <a class="level-2" href="#去伪存真记录">去伪存真记录</a>
+        <a class="level-2" href="#渠道索引补充">渠道索引补充</a>
+        <a class="level-2" href="#观察池-待核验池">观察池／待核验池</a>
+        <a class="level-2" href="#公开知识库入库判断">公开知识库入库判断</a>
+      </nav>
+    </aside>
+    <main>
+      <div class="topbar">
+        <a class="btn primary" href="../index.html">返回研究源</a>
+        <a class="btn" href="./2027-01-01.md">查看 Markdown 原文</a>
+      </div>
+      <p class="eyebrow">Daily Scan</p>
+      <h1>组织情报信息｜2027-01-01</h1>
+      <p class="meta">本页面由本地 Markdown 自动渲染生成，仍保留原始 md 文件作为知识库源文档。</p>
+      <article>
+        <ul>
+<li><strong>扫描窗口（北京时间）</strong>为 2026-12-31 08:25:23 之后至 2027-01-01 08:25:17，与上一期连续，缺失日报自然日 0 天。</li>
+<li>优先使用 AnySearch。公告、媒体披露、组织动作和实施结果按各自时点记录。</li>
+</ul>
+<h2 id="今日结论">今日结论</h2>
+<p>美团披露一名联合创始人辞任执行董事和薪酬委员会委员，继续担任高级副总裁。同日，其所持 A 类股份转为 B 类股份。董事会席位、委员会职责、股东投票权和管理职务各有不同的证据范围，业务授权及决策节奏的变化仍待核。 <a href="https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1231/2026123101766_c.pdf">美团任职公告</a> · <a href="https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1231/2026123101810_c.pdf">股份转换公告</a></p>
+<p>多家媒体分别获悉飞书前负责人拟转入字节宏观政策研究团队，继续兼任飞书首席顾问。这为政策研究与产品客户之间的联系提供了岗位线索，顾问职责、正式签批权限和具体交接时间仍待核。 <a href="https://m.thepaper.cn/newsDetail_forward_34825950">澎湃</a> · <a href="https://finance.eastmoney.com/a/202612313969197422.html">时代财经</a></p>
+<p>腾讯总办的年末全员信提出把 AI 与核心业务结合，并要求管理团队精简不必要的层级和流程。多家报道支持管理方向已经传达，尚无按业务披露的层级、授权和工作量数据。 <a href="https://finance.eastmoney.com/a/202612313969060472.html">中新经纬</a> · <a href="https://finance.eastmoney.com/a/202612313969066682.html">北京商报</a></p>
+<p>本窗公开报道核对了 Anthropic 反欺诈试验相关的拟议集体诉讼文件，用户告知、同意证据与数据删除成为待审问题。 <a href="https://www.hallattorneys.com/dockets/anthropic">案卷公开索引</a> · <a href="https://reskillreport.com/news/customers-sue-anthropic-alleging-claude-app-secretly-installed-a-data/">本窗报道</a></p>
+<h2 id="今日组织机制信号">今日组织机制信号</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>范围</th>
+<th>本窗可核事实</th>
+<th>机制与影响边界</th>
+<th>来源／入库／置信度／阅读价值</th>
+</tr></thead><tbody>
+<tr>
+<td>美团董事会与管理层</td>
+<td>辞任执行董事及薪酬委员会席位，保留高级副总裁职务，个人 A 类股已转 B 类</td>
+<td>委员会表决、股东投票权和经营管理职务各有范围，委托权限与运营影响待核</td>
+<td>A（公告）+B／L2（职务和股份类别）／高／核心结论</td>
+</tr>
+<tr>
+<td>字节宏观政策研究、飞书</td>
+<td>多家记者核到内部转岗方向及兼任顾问</td>
+<td>研究岗位与产品顾问可以形成跨职能联系，实权、继任及交接时间未确认</td>
+<td>B+B／L2（转岗报道）／中／核心结论</td>
+</tr>
+<tr>
+<td>腾讯总办与各核心业务</td>
+<td>媒体核到年末全员信的 AI 与内部协作方向</td>
+<td>业务与 AI 资源之间的协作成本成为管理目标，层级与绩效办法待核</td>
+<td>B+B／L2（媒体所见全员信）／高（方向）／核心结论</td>
+</tr>
+<tr>
+<td>Anthropic Claude Desktop 个人计划的隐私治理</td>
+<td>拟议集体诉讼已有带法院登记的诉状，本窗公开补证</td>
+<td>产品撤回之后仍需处理同意与删除的举证，实际采集及责任未判</td>
+<td>A（法院登记）+B／L2（程序）／高／核心结论</td>
+</tr>
+</tbody></table></div>
+<h2 id="传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</h2>
+<ul>
+<li><strong>国内传统互联网和科技公司。</strong> 美团披露公司治理职务与股份类别变更，字节出现政策研究与业务顾问并行的岗位线索，腾讯全员信提出内部协作方向。部分京东、阿里和快手报道为旧制度及事例回顾。 <a href="https://finance.eastmoney.com/a/202612313969377086.html">美团公告转述</a> · <a href="https://finance.eastmoney.com/a/202612313969060472.html">腾讯管理方向</a></li>
+<li><strong>国外传统科技与高制度透明度公司。</strong> 美国芯片出口法案 S.6088 的 GovInfo 记录仍显示送呈。加州检察长本窗综合确认两起平台法的临时禁令请求被驳回。相关条款于加州当地 1 月 1 日开始适用，对应北京时间当日 16:00，晚于本期截点。各公司上线另核。 <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s6088.xml">GovInfo</a> · <a href="https://www.oag.ca.gov/news/press-releases/attorney-general-bonta-secures-critical-early-wins-defending-social-media-safety">加州检察长公告</a> · <a href="https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202520260AB1709">加州 AB1709 成文法</a></li>
+<li><strong>国内 AI 原生与模型公司。</strong> DeepSeek、Kimi、智谱、MiniMax 的组织与招聘检索包含旧岗位和年度回顾。产品、融资与既有人才名单不足以确认本窗调整绩效、晋升或岗位级别。 <a href="https://talent.deepseek.com/">DeepSeek 招聘</a></li>
+<li><strong>国外 AI 原生与模型公司。</strong> Anthropic 反欺诈争议有拟议集体诉讼的新公开核证。自愿安全协议的年末节点由行业论坛较早公布，企业内部团队、外部机构实际任命、审计结果和董事会审阅各有证据缺口。外部模型访问争议后续稿多回看上期报道。 <a href="https://www.frontiermodelforum.org/updates/progress-update-fmf-technical-committee-advances-implementation-of-white-house-accord-commitments/">Frontier Model Forum</a></li>
+</ul>
+<h2 id="高价值变化卡片">高价值变化卡片</h2>
+<h3 id="美团董事会任职调整与股份类别转换">美团董事会任职调整与股份类别转换</h3>
+<ul>
+<li><strong>L1 事实。</strong> 公司 12 月 31 日披露，一名联合创始人辞任执行董事和薪酬委员会委员，继续担任高级副总裁。该人士所持带不同投票权的 A 类普通股已转换为 B 类普通股。董事会及薪酬委员会辞任当日生效。转换公告记明，对于若干保留事项以外的股东决议，控股股东投票权比例被动上升，仍介于 30% 与 50% 之间。公告所列董事会现有一名执行董事及四名独立董事，薪酬委员会由两名独立董事组成。相关执行人员裁定该次转换不触发强制全面要约。 <a href="https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1231/2026123101766_c.pdf">任职公告</a> · <a href="https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1231/2026123101810_c.pdf">股份转换公告</a> · <a href="https://cn.investing.com/news/stock-market-news/article-3733771">智通财经</a> · <a href="https://www.caiwennews.cn/article/1775014.shtml">财闻</a></li>
+<li><strong>L2 机制判断。</strong> 管理层任职保留，董事会和薪酬委员会参与范围改变。股份转换通过表决权规则影响股东会一侧。评估经营决策需另看内部授权、是否继续主持原业务和跨部门审批。</li>
+<li><strong>L3 组织判断。</strong> 管理职责聚焦可能减少兼任带来的协调，委员会也可能需要重新分配工作和取得运营信息。没有改组后的审批周期、管理跨度、薪酬审议负担等记录。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 当事人此前兼任董事及高级管理职务，公司给出的原因是投入更多时间处理业务与经营。后续业务人岗、绩效制度及实际控制力变化仍待证。<strong>A（公告）+B／L2（披露职务、股份类别）／高／核心结论。公开限公告事实与条件性影响。</strong> <a href="https://www.hkexnews.hk/listedco/listconews/sehk/2026/1127/2026112700342_c.pdf#page=24">此前季报董事会名单</a></li>
+</ul>
+<h3 id="飞书顾问与宏观政策研究形成拟议兼任">飞书顾问与宏观政策研究形成拟议兼任</h3>
+<ul>
+<li><strong>L1 事实。</strong> 12 月 31 日，界面、澎湃及时代财经记者分别报道，飞书前负责人拟在字节内部转岗至宏观政策研究团队，关注 AI 相关议题，并继续兼任飞书首席顾问，服务产品及客户。尚未见公司公告列出交接日期、正式汇报关系和最终权限。 <a href="https://www.jiemian.com/index.php?a=tags&amp;m=lists&amp;tagid=1482">界面新闻</a> · <a href="https://m.thepaper.cn/newsDetail_forward_34825950">澎湃</a> · <a href="https://finance.eastmoney.com/a/202612313969197422.html">时代财经</a></li>
+<li><strong>L2 机制判断。</strong> 从直接经营职责转向政策研究，同时保留产品和客户联系，可能把外部政策信息与客户反馈引入同一个人承担的两类工作。顾问权限、政策研究向业务反馈的渠道及继任者职责仍未知。</li>
+<li><strong>L3 组织判断。</strong> 双重联系可能保留组织记忆和客户连续性，也可能增加角色优先级冲突及信息回流负担。暂无交接周期、决策权、客服反馈或经营负责人的管理跨度证据。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 飞书先前的重点是协作产品与企业业务，政策研究属不同职能。此举也可能是单一个人的安排，尚无材料支持整个政策团队或飞书组织重组。<strong>B+B／L2（多媒体分采口径）／中／核心结论。公开仅记录报道所及职责与证据缺口。</strong></li>
+</ul>
+<h3 id="腾讯全员信标明-ai-业务协作与管理方向">腾讯全员信标明 AI 业务协作与管理方向</h3>
+<ul>
+<li><strong>L1 事实。</strong> 多家媒体于 12 月 31 日报道腾讯总办年末全员信，内容包括在核心业务中推进 AI，管理团队减少不必要的层级和流程，推动跨部门技术、知识和人才流动。 <a href="https://finance.eastmoney.com/a/202612313969060472.html">中新经纬</a> · <a href="https://finance.eastmoney.com/a/202612313969066682.html">北京商报</a></li>
+<li><strong>L2 机制判断。</strong> 管理层将业务采用 AI 与内部资源流动放在同一战略表达中。这把需求审批、人才调配和业务反馈列入可观察的管理目标。尚未核见对应部门的授权规则、绩效权重或内部系统变化。</li>
+<li><strong>L3 组织判断。</strong> 一线反馈若更快进入决策，可能缩短资源等待。跨部门需求增加也可能把负荷集中到共享团队。实际审批周期、管理跨度、员工负担和风险指标均缺前后对照。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 本月已有公司关于 AI 业务及研发调整的较早报道。本窗新增是管理层方向的公开可核报道，年末信件也可能是战略动员与沟通。<strong>B+B／L2（方向表达）／高／核心结论。公开仅概述媒体报道，不转载内部信件。</strong> <a href="https://m.21jingji.com/article/20261217/herald/0dbb9e543dc8b6fc268eadf0ba4afa34.html">较早组织回顾</a></li>
+</ul>
+<h3 id="anthropic-反欺诈试验诉状的当期补证">Anthropic 反欺诈试验诉状的当期补证</h3>
+<ul>
+<li><strong>L1 事实。</strong> 美国加州北区联邦法院诉状首页显示，美西时间 12 月 30 日登记 No. 3:26-cv-17205 号拟议集体诉讼。第三方案卷目录时点早于本窗，北京时间 12 月 31 日 09:30 有当期媒体回读。公开索引另收录当地同日提交的一宗相关诉状。诉状就告知、同意和数据采集提出主张。Anthropic 此前称试验已移除、正按规定删除数据。未见法院认证集体或确认指控。 <a href="https://www.hallattorneys.com/dockets/anthropic">案卷索引</a> · <a href="https://reskillreport.com/news/customers-sue-anthropic-alleging-claude-app-secretly-installed-a-data/">当日报道</a> · <a href="https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude">公司此前说明</a></li>
+<li><strong>L2 机制判断。</strong> 试验撤回与后续举证由不同环节承担。产品、防欺诈、隐私与法务可能分别掌握采集目的、用户同意、权限记录及删除流程。诉状提供争议对象，实际审批和责任边界仍待核。</li>
+<li><strong>L3 组织判断。</strong> 能否复用同意和删除记录，可能改变后续调查、用户答复及工程复核耗时。目前缺少实际采集、删除覆盖、内部整改与员工负担的独立记录。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 公司撤回说明在较早的扫描期。新证据支持程序已启动，也可能只是对单一试验的争议。<strong>A（法院登记）+B／L2（诉讼程序）／高／核心结论。公开限程序及已披露的治理争议。</strong></li>
+</ul>
+<h2 id="不是新闻而是机制">不是新闻而是机制</h2>
+<p>美团公开了董事会与经营角色变动的具体动作，飞书消息提供了政策研究与顾问职责的并行线索，腾讯的年度沟通则给出管理方向。这些消息分别支持职务变动、拟议安排和战略表达。要判断决策链是否变化，仍须核查决定权、资源调配、复核责任及实际工作量。Anthropic 线索另显示，已撤回的产品试验仍可产生后续举证工作。</p>
+<h2 id="组织情报结论卡">组织情报结论卡</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>已核事实及入库等级</th>
+<th>条件性机制判断</th>
+<th>适用边界与待验证问题</th>
+</tr></thead><tbody>
+<tr>
+<td>美团披露辞任董事及委员会席位并保留经营职务，L2</td>
+<td>董事会及经营层职责发生可核的席位变化</td>
+<td>委员会后续构成及授权，原高管的业务范围和审批时长是否改变？</td>
+</tr>
+<tr>
+<td>飞书前负责人拟转岗且保留顾问，L2 限报道</td>
+<td>研究、产品和客户可以通过顾问职责共享信息</td>
+<td>顾问是否有正式授权，经营交接及政策反馈是否已运行？</td>
+</tr>
+<tr>
+<td>腾讯总办传达 AI 与精简层级流程方向，L2 限表态</td>
+<td>资源流动和一线决策反馈成为管理关注点</td>
+<td>哪些业务实际减少环节，协作成本与员工负担如何比较？</td>
+</tr>
+<tr>
+<td>Anthropic 试验进入拟议集体诉讼，L2 限程序</td>
+<td>告知和删除需要可追踪记录</td>
+<td>是否出现认证、答辩、整改及独立删除证据？</td>
+</tr>
+</tbody></table></div>
+<h2 id="证据链与可信度">证据链与可信度</h2>
+<ul>
+<li>美团以交易所公告对应职务、股份和时间，媒体独立回读。公司给出的经营理由不代表运营效果获证。</li>
+<li>飞书以媒体分别采访的共同表述为事实边界，未见公司任命文件或组织权限记录。腾讯的不同媒体都指向同一份公司沟通，可核方向与来源范围。</li>
+<li>Anthropic 以带法院登记的公开诉状与本窗媒体回读核程序，既有公司说明只支持其披露的处置。</li>
+<li>海外政策以监管原件及行业组织公开安排复核。本窗尝试事实、机制与跨案例趋势核验，尚无 L3 的组织效率、减员或管理结构实施证据。</li>
+</ul>
+<h2 id="去伪存真记录">去伪存真记录</h2>
+<ul>
+<li>美团的执行董事、薪酬委员会席位、高级副总裁职务及股份类别分别复核，外部并未核到相应经营职权变化。</li>
+<li>飞书不同报道对过往职衔描述不完全一致，当前共同部分为拟转岗并任顾问，未把经营继任和生效时点外推。</li>
+<li>腾讯信件表达管理方向。公开报道缺少已取消层级或已调整绩效制度的正式证据。</li>
+<li>Anthropic 负责人提到近数月把部分研发人员调配至安全职能。原帖早于本窗起点，不能当本窗新生效或公司改组。</li>
+<li>美国自愿协议的外部审计节点来自较早披露。北京时间截点所对应的美国当地日期仍为 12 月 31 日，实际任命有待另核。S.6088 仍显示 12 月 21 日呈送总统。 <a href="https://www.frontiermodelforum.org/updates/progress-update-fmf-technical-committee-advances-implementation-of-white-house-accord-commitments/">行业论坛</a> · <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s6088.xml">GovInfo</a></li>
+</ul>
+<h2 id="渠道索引补充">渠道索引补充</h2>
+<ul>
+<li>交易所公告用来追踪生效日期、公司治理席位和不同投票权。媒体采访补充公开报道时间。 <a href="https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1231/2026123101810_c.pdf">美团股份转换公告</a></li>
+<li>行业论坛公开的自愿协议进展用于核节点、参加方与审核层级，企业实际任命和外部报告另核。 <a href="https://www.frontiermodelforum.org/updates/progress-update-fmf-technical-committee-advances-implementation-of-white-house-accord-commitments/">Frontier Model Forum</a></li>
+</ul>
+<h2 id="观察池-待核验池">观察池／待核验池</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>观察</th>
+<th>证据／置信度／阅读价值</th>
+<th>待验证问题</th>
+</tr></thead><tbody>
+<tr>
+<td>白宫自愿安全协议的年末节点</td>
+<td>A+B／L2（既有节点）／高（公开计划）／持续观察</td>
+<td>哪些企业已建立内部团队、选聘外部机构、有审计范围及独立董事会审阅安排？ <a href="https://www.frontiermodelforum.org/updates/progress-update-fmf-technical-committee-advances-implementation-of-white-house-accord-commitments/">行业公告</a></td>
+</tr>
+<tr>
+<td>Mistral 基础设施解决方案、Perplexity 区域销售、Anthropic SOX 控制岗位</td>
+<td>A／L1（各岗位公开职责）／高（刊发与描述）／持续观察</td>
+<td>交付、客户覆盖和会计控制的拟议职责能否从到岗或组织文件确认？ <a href="https://jobs.ashbyhq.com/mistral.ai/b70211bb-1941-4e9b-87fc-004bf045cf4b">Mistral</a> · <a href="https://jobs.ashbyhq.com/Perplexity/72c3d982-2a58-4ef0-8d1b-d9cbcb7f6539">Perplexity</a> · <a href="https://job-boards.greenhouse.io/anthropic/jobs/5514304008">Anthropic</a></td>
+</tr>
+<tr>
+<td>加州社媒规则与美国 S.6088</td>
+<td>A+B／L2（法律文件与程序）／高（文件）／持续观察</td>
+<td>当地适用起点、成法状态、判决及实际产品实施是否出现更新？ <a href="https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202520260AB1709">加州成文法</a> · <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s6088.xml">GovInfo</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="公开知识库入库判断">公开知识库入库判断</h2>
+<ul>
+<li>可公开保存美团公告的治理事实、飞书转岗报道、腾讯管理意向与 Anthropic 司法程序的事实及来源。未核的岗位实施、组织效率和员工影响保留为问题。</li>
+</ul>
+      </article>
+    </main>
+  </div>
+</body>
+</html>
