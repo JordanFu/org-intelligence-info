@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>组织情报信息</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f1;
+      --paper: #fffdf8;
+      --ink: #172033;
+      --muted: #697181;
+      --line: #ded8c9;
+      --soft: #ece6d7;
+      --accent: #1f6f68;
+      --accent-2: #b45a34;
+      --code: #f1eee6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.75;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 22px;
+      border-right: 1px solid var(--line);
+      background: #ebe5d7;
+      overflow: auto;
+    }
+    main {
+      max-width: 1040px;
+      width: 100%;
+      padding: 56px 56px 90px;
+    }
+    .eyebrow {
+      color: var(--accent-2);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+    h1 {
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.12;
+      margin: 0 0 18px;
+      letter-spacing: 0;
+    }
+    h2 {
+      font-size: 26px;
+      line-height: 1.32;
+      margin: 48px 0 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    h3 {
+      font-size: 20px;
+      margin: 34px 0 10px;
+      color: #23314d;
+    }
+    h4 {
+      font-size: 17px;
+      margin: 26px 0 8px;
+    }
+    p, li {
+      font-size: 16px;
+      color: #2b3343;
+    }
+    p { margin: 10px 0; }
+    ul { padding-left: 1.2rem; }
+    li { margin: 7px 0; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    code {
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: .92em;
+    }
+    pre {
+      overflow: auto;
+      background: #fff9ec;
+      color: #202838;
+      border: 1px solid #d8ccb8;
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: inset 4px 0 0 var(--accent);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    pre code {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    blockquote {
+      margin: 24px 0;
+      padding: 14px 18px;
+      border-left: 4px solid var(--accent);
+      background: #eef4ee;
+      color: #344033;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 18px 0 26px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+      font-size: 14px;
+    }
+    th {
+      background: #e7e0cf;
+      color: #26324a;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .topbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--paper);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 750;
+      font-size: 14px;
+    }
+    .primary { background: var(--accent); border-color: var(--accent); color: white; }
+    .toc-title {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 850;
+      color: #273247;
+    }
+    .toc a {
+      display: block;
+      padding: 7px 0;
+      color: #465064;
+      text-decoration: none;
+      font-size: 14px;
+      line-height: 1.45;
+      border-bottom: 1px solid rgba(23,32,51,.08);
+    }
+    .toc a.level-3 { padding-left: 14px; font-size: 13px; color: #626b78; }
+    .meta {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) {
+      .shell { display: block; }
+      aside { position: relative; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      main { padding: 34px 20px 70px; }
+      .toc { columns: 1; }
+      table { min-width: 640px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <p class="toc-title">目录</p>
+      <nav class="toc">
+        <a class="level-2" href="#今日结论">今日结论</a>
+        <a class="level-2" href="#今日组织机制信号">今日组织机制信号</a>
+        <a class="level-2" href="#传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</a>
+        <a class="level-2" href="#高价值变化卡片">高价值变化卡片</a>
+        <a class="level-3" href="#前沿模型事件升级成为限时跨职能接口">前沿模型事件升级成为限时跨职能接口</a>
+        <a class="level-3" href="#加州平台保护规则进入产品运行条件">加州平台保护规则进入产品运行条件</a>
+        <a class="level-2" href="#不是新闻而是机制">不是新闻而是机制</a>
+        <a class="level-2" href="#组织情报结论卡">组织情报结论卡</a>
+        <a class="level-2" href="#证据链与可信度">证据链与可信度</a>
+        <a class="level-2" href="#去伪存真记录">去伪存真记录</a>
+        <a class="level-2" href="#渠道索引补充">渠道索引补充</a>
+        <a class="level-2" href="#观察池-待核验池">观察池／待核验池</a>
+        <a class="level-2" href="#公开知识库入库判断">公开知识库入库判断</a>
+      </nav>
+    </aside>
+    <main>
+      <div class="topbar">
+        <a class="btn primary" href="../index.html">返回研究源</a>
+        <a class="btn" href="./2027-01-02.md">查看 Markdown 原文</a>
+      </div>
+      <p class="eyebrow">Daily Scan</p>
+      <h1>组织情报信息｜2027-01-02</h1>
+      <p class="meta">本页面由本地 Markdown 自动渲染生成，仍保留原始 md 文件作为知识库源文档。</p>
+      <article>
+        <ul>
+<li><strong>扫描窗口（北京时间）</strong>为 2027-01-01 08:25:17 之后至 2027-01-02 08:31:05，与上一期连续，缺失日报自然日 0 天。</li>
+<li>以 AnySearch 检索并复核成文法、监管入口、媒体原文和招聘页。跨期补录按原始披露时间标记。</li>
+</ul>
+<h2 id="今日结论">今日结论</h2>
+<p>纽约与伊利诺伊的前沿 AI 法规于当地 1 月 1 日生效。对符合定义的开发商，关键安全事件的认定、升级与对外报告进入有时限的硬性流程。两州另有不同的公开披露要求，伊州针对大型开发商的框架及独立审计义务从 2028 年开始。纽约监管名册已列出六家提交披露的大型前沿开发商。企业实际汇报线、审计权限、工作量和决策速度尚缺证据。 <a href="https://www.nysenate.gov/legislation/bills/2025/S8828">纽约州参议院</a> · <a href="https://www.dfs.ny.gov/digit/public-reporting">纽约监管登记</a> · <a href="https://ilga.gov/Documents/Legislation/PublicActs/104/PDF/104-0538.pdf">伊州成文法</a> · <a href="https://iemaohs.illinois.gov/hs/ai-safety-measures-act.html">伊州执行入口</a></p>
+<p>加州社交产品的两套新规也进入适用期。年龄或使用时间可直接触发产品规则，产品、工程、隐私与合规之间因而多了一项共同验证的责任。此前临时禁令请求被驳回，后续诉讼及各平台的实际功能覆盖仍待核。 <a href="https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202520260AB1709">AB 1709</a> · <a href="https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202520260AB56">AB 56</a> · <a href="https://www.oag.ca.gov/news/press-releases/attorney-general-bonta-secures-critical-early-wins-defending-social-media-safety">加州检察长公告</a></p>
+<h2 id="今日组织机制信号">今日组织机制信号</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>范围</th>
+<th>本窗事实</th>
+<th>效率与组织含义</th>
+<th>来源／证据／置信度／阅读价值</th>
+</tr></thead><tbody>
+<tr>
+<td>纽约与伊州，法定范围内的前沿模型开发商</td>
+<td>两州法律生效，关键安全事件接入限时报告，纽约公开六个已提交披露的法律实体</td>
+<td>研发、安全与法务之间的事件认定和交接形成时限约束，实际响应成本待核</td>
+<td>A+B／L3（法定机制）／高／核心结论</td>
+</tr>
+<tr>
+<td>加州，符合定义的社交平台和相关功能</td>
+<td>未成年人部分功能规则及特定状态下的警示条款进入适用期</td>
+<td>产品发布涉及年龄判定、触发逻辑和合规复核，实际功能覆盖及审核周期待核</td>
+<td>A（两部成文法、司法与监管材料）／L3（生效及程序）／高／核心结论</td>
+</tr>
+</tbody></table></div>
+<h2 id="传统大厂与-ai-原生组织分组观察">传统大厂与 AI 原生组织分组观察</h2>
+<ul>
+<li><strong>国内传统大厂。</strong> 绩效、晋升、预算、调岗和 AI 组织类查询主要命中年终复述。腾讯全员信、飞书角色安排已记入上期。腾讯模型预算传闻有前期口径变化，本窗未核见覆盖范围、默认设置或预算实际执行记录。 <a href="https://finance.eastmoney.com/a/202612313969060472.html">腾讯上期全员信报道</a> · <a href="https://news.ifeng.com/c/8ybkHtKj1io">此前预算口径报道</a></li>
+<li><strong>国外传统科技。</strong> 加州新规对符合定义的社交产品形成新的功能与验证边界。Meta、YouTube 和 TikTok 的诉讼口径提供范围线索，不能据此确认逐平台上线。Google、Amazon、Nvidia 等参与较早自愿协议的事实，亦不足以推定逐家完成外部机构聘任。 <a href="https://www.oag.ca.gov/news/press-releases/attorney-general-bonta-secures-critical-early-wins-defending-social-media-safety">加州检察长公告</a> · <a href="https://www.frontiermodelforum.org/updates/progress-update-fmf-technical-committee-advances-implementation-of-white-house-accord-commitments/">行业论坛实施进度</a></li>
+<li><strong>国内 AI 原生与模型公司。</strong> DeepSeek、Kimi、智谱、MiniMax 等查询中，既有招聘、产品及融资线索不足以判定本窗发生岗位族、职级或绩效制度变化。扩展样本元戎启行有在窗补采，见观察池。 <a href="https://talent.deepseek.com/">DeepSeek 招聘</a> · <a href="https://www.jiemian.com/article/15513388.html">界面新闻</a></li>
+<li><strong>国外 AI 原生与模型公司。</strong> 本窗硬信号来自州法生效。OpenAI、Anthropic 等公司的公开招聘和自愿安全承诺仍提供职责线索。对可读取的公开招聘接口按其披露时间字段抽样，未核到在窗新发布的相关岗位；部分公司或岗位板缺乏可用时间字段或可达入口。 <a href="https://openai.com/careers/search/">OpenAI 招聘</a> · <a href="https://www.anthropic.com/careers/jobs">Anthropic 招聘</a> · <a href="https://www.frontiermodelforum.org/updates/progress-update-fmf-technical-committee-advances-implementation-of-white-house-accord-commitments/">行业论坛实施进度</a></li>
+</ul>
+<h2 id="高价值变化卡片">高价值变化卡片</h2>
+<h3 id="前沿模型事件升级成为限时跨职能接口">前沿模型事件升级成为限时跨职能接口</h3>
+<ul>
+<li><strong>L1 事实。</strong> 纽约 RAISE Act 及修订条文与伊州 Artificial Intelligence Safety Measures Act 于当地 1 月 1 日生效。纽约要求法定范围内前沿开发商限时报告关键安全事件，大型前沿开发商还面临框架披露及内部使用风险评估摘要等要求。伊州适用前沿开发商有事件报告义务，适用的大型开发商在该州部分或全部开发、部署或运营时须持有效披露。伊州的大型开发商公开框架和独立审计要求另从 2028 年起适用。纽约金融服务部公开名册列出 Anthropic、Google、Meta、Microsoft、OpenAI 和 SpaceX Super Intelligence 对应的六个法律实体，均已提交披露。名单未载各家提交日期或审查结果。两州具体定义、适用地域和提交对象各有条文。 <a href="https://www.dfs.ny.gov/digit/public-reporting">纽约监管登记</a> · <a href="https://www.securities.io/new-yorks-raise-act-takes-effect-for-frontier-ai-developers/">同期独立报道对照</a> · <a href="https://www.nysenate.gov/legislation/bills/2025/S8828">纽约成文修订</a> · <a href="https://ilga.gov/Documents/Legislation/PublicActs/104/PDF/104-0538.pdf">伊州成文法第 10、15、20、25 条</a></li>
+<li><strong>L2 机制判断。</strong> 对符合条文定义的事件，两州均设通常 72 小时的报告窗口，并对迫近的死亡或严重身体伤害另设 24 小时披露要求。时限把事件信号、性质认定、证据整理及向外提交连成一条可追溯的责任链。纽约有专门的监管门户，伊州公开了披露表和递交方式，并向已登记主体另行提供事件报告指引。企业内部对应工具、分工和升级层级未知。 <a href="https://www.dfs.ny.gov/digit/Frontier-Developers">纽约开发商指引</a> · <a href="https://iemaohs.illinois.gov/hs/ai-safety-measures-act.html">伊州执行入口</a> · <a href="https://www.nysenate.gov/legislation/bills/2025/S8828">纽约第 1422 条</a> · <a href="https://ilga.gov/Documents/Legislation/PublicActs/104/PDF/104-0538.pdf">伊州第 15 条</a> · <a href="https://iemaohs.illinois.gov/hs/ai-safety-measures-act.html">伊州 IEMA-OHS</a></li>
+<li><strong>L3 组织判断。</strong> 明确时限提高了事件确认与交接速度的可观察性。既有安全值班、取证和法务响应可承接一部分工作，不同州的口径也可能引入平行复核、重复录入与等待。暂无企业层面的报告时效、决策权变动、员工额外负担或风险控制结果。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 自愿协议此前由企业和行业论坛推进内部保障、外部评估及董事会审阅。州法生效的增量是法定义务及接收渠道，也可能由已有合规职能吸收。州法适用与自愿协议履约各有独立证据链。<strong>A+B／L3（法定机制和分期）／高／核心结论。可公开的是条文事实与条件性影响。</strong> <a href="https://www.frontiermodelforum.org/updates/progress-update-fmf-technical-committee-advances-implementation-of-white-house-accord-commitments/">行业论坛较早基线</a> · <a href="https://www.cooley.com/api/downloadpdf?contextItemId=%7B41D7FA80-6A73-436A-B8B5-022FEF374F98%7D#page=3">Cooley 法规比较</a></li>
+</ul>
+<h3 id="加州平台保护规则进入产品运行条件">加州平台保护规则进入产品运行条件</h3>
+<ul>
+<li><strong>L1 事实。</strong> 1 月 1 日起，加州 AB 1709 对法定范围内、平台实际知悉未满 16 岁的用户限制个性化成瘾信息流和自动播放等特定功能，条文设有适用条件和例外。AB 56 对符合定义的平台规定首次使用、达到规定累计使用时长等情形的警示触发要求。此前两部法律遭遇的临时禁令请求已被驳回，警示案存在上诉。 <a href="https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202520260AB1709">AB 1709</a> · <a href="https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202520260AB56">AB 56</a> · <a href="https://www.oag.ca.gov/news/press-releases/attorney-general-bonta-secures-critical-early-wins-defending-social-media-safety">加州检察长公告</a> · <a href="https://www.govinfo.gov/content/pkg/USCOURTS-cand-5_26-cv-13201/pdf/USCOURTS-cand-5_26-cv-13201-0.pdf#page=35">警示案裁定</a></li>
+<li><strong>L2 机制判断。</strong> 保护义务会表现为可检查的产品状态，对应年龄判定、信息流与播放设置、使用时长计数、警示展示及例外路径。产品、工程、隐私与法务可能共同核对状态及留痕。个别平台诉讼陈述只支持既有能力或计划的观察。 <a href="https://www.oag.ca.gov/news/press-releases/attorney-general-bonta-secures-critical-early-wins-defending-social-media-safety">加州检察长公告</a></li>
+<li><strong>L3 组织判断。</strong> 共用的规则实现可能减少各产品线重复判断，也可能带来年龄误判、复核与申诉负荷。局部产品适配同样能够满足部分范围。实际决策速度、工程投入、用户风险、隐私成本和员工负担尚无法评价。</li>
+<li><strong>历史基线、反向解释和边界。</strong> 上一期确认的是禁令请求遭驳回。本期新增为加州当地日期进入适用期。平台既有青少年模式可能吸收部分变化，诉讼结果及适用范围仍可能改变。<strong>A（成文法、法院、监管）／L3（适用日期和程序）／高／核心结论。公开限规则和司法节点。</strong></li>
+</ul>
+<h2 id="不是新闻而是机制">不是新闻而是机制</h2>
+<p>限时报告把判断权、响应时钟和证据交接绑定到一个事件。产品保护规则则把若干责任落实为可检查的功能状态。前者影响事件响应节奏，后者影响功能验证边界。两类机制的净效率都有待比较等待时间、重复工作、误报或误判以及风险控制结果。</p>
+<h2 id="组织情报结论卡">组织情报结论卡</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>结论</th>
+<th>证据边界</th>
+<th>待验证问题</th>
+</tr></thead><tbody>
+<tr>
+<td>前沿模型安全事件在两州有可追踪的外部报告时限</td>
+<td>L3／高／核心结论，限法定义务</td>
+<td>同类事件的首次判定至提交耗时、重复报送比例、内部参与角色如何变化？</td>
+</tr>
+<tr>
+<td>加州部分社交功能的保护要求进入产品状态</td>
+<td>L3／高／核心结论，限规定及诉讼程序</td>
+<td>州别、年龄类别和功能覆盖如何验证？误判与申诉负荷由哪些环节吸收？</td>
+</tr>
+<tr>
+<td>本窗企业内部机制证据仍稀疏</td>
+<td>本轮公开检索范围内的观察，实际采用、绩效和人才密度缺少前后对照</td>
+<td>哪些企业披露显示组织分工、授权或员工负担实际变化？</td>
+</tr>
+</tbody></table></div>
+<h2 id="证据链与可信度">证据链与可信度</h2>
+<ul>
+<li><strong>纽约与伊州。</strong> 事实核对成文法和生效条款，机制核对披露对象、事件时限和州级入口，趋势核对较早自愿协议与伊州分期。外部责任的证据为 A+B、L3、高。逐公司履约和企业效率均缺独立、连续记录。 <a href="https://www.nysenate.gov/legislation/bills/2025/S8828">纽约州参议院</a> · <a href="https://iemaohs.illinois.gov/hs/ai-safety-measures-act.html">伊州 IEMA-OHS</a></li>
+<li><strong>加州平台。</strong> 生效条款、司法裁定、监管公告相互校验。法律约束为 A、L3、高。诉讼第三方说法和平台陈述最多支持能力或预计动作。 <a href="https://www.oag.ca.gov/news/press-releases/attorney-general-bonta-secures-critical-early-wins-defending-social-media-safety">加州检察长公告</a> · <a href="https://www.govinfo.gov/content/pkg/USCOURTS-cand-5_26-cv-13201/pdf/USCOURTS-cand-5_26-cv-13201-0.pdf#page=35">警示案裁定</a></li>
+<li><strong>企业观察。</strong> 公开报道按首发、独立采访及二次引用辨识。多个媒体引用同一采访只计一条证据链。岗位页能证明公开岗位描述，可读取日期的样本支持有限的时间核对。</li>
+</ul>
+<h2 id="去伪存真记录">去伪存真记录</h2>
+<ul>
+<li><strong>时间错配。</strong> 元戎启行的研发体系整合已于 12 月 31 日公开；外部安全评估机构聘任的 Semafor 报道刊头也早于本窗，北京时间 1 月 1 日 06:19。本窗增量分别为新一轮采访和中文转述。 <a href="https://finance.sina.com.cn/jjxw/2026-12-31/doc-inkfziza8883132.shtml">元戎启行公司回应报道</a> · <a href="https://www.semafor.com/article/12/31/2026/ai-labs-hire-outside-safety-auditors-under-white-house-accord">Semafor 原文</a></li>
+<li><strong>生效和履约。</strong> 伊州框架及独立审计分期避免被提前计算，加州法规进入适用期后各平台的上线仍缺证据。 <a href="https://ilga.gov/Documents/Legislation/PublicActs/104/PDF/104-0538.pdf">伊州成文法</a> · <a href="https://www.oag.ca.gov/news/press-releases/attorney-general-bonta-secures-critical-early-wins-defending-social-media-safety">加州检察长公告</a></li>
+<li><strong>联邦成法传闻。</strong> S.6088 的 GovInfo 截至本窗仍显示送呈总统，未能核实公开法律编号或成法时点。媒体的预计日期只留背景。<strong>A（程序）／L1（当前记录）／中／持续观察。</strong> <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s6088.xml">GovInfo 状态</a></li>
+<li><strong>模型默认与强制采用。</strong> 腾讯全员信中鼓励采用 AI，与较早报道中的试点暂停及按部门分配模型用量预算可以并存。本窗未证实全员强制使用某模型，也无实际协作效率数据。<strong>B／L1（执行传闻）／低／暂不采纳。</strong> <a href="https://news.ifeng.com/c/8ybkHtKj1io">此前预算口径</a></li>
+</ul>
+<h2 id="渠道索引补充">渠道索引补充</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>公开入口</th>
+<th>可核验范围</th>
+<th>证据级别</th>
+</tr></thead><tbody>
+<tr>
+<td><a href="https://www.nysenate.gov/legislation/bills/2025/S8828">纽约州议会修订记录</a></td>
+<td>条文版本、签署状态与生效时间</td>
+<td>A</td>
+</tr>
+<tr>
+<td><a href="https://www.dfs.ny.gov/digit/public-reporting">纽约监管登记</a></td>
+<td>已申报的大型开发商名册和公众报告入口</td>
+<td>A</td>
+</tr>
+<tr>
+<td><a href="https://iemaohs.illinois.gov/hs/ai-safety-measures-act.html">伊州安全措施项目</a></td>
+<td>公开实施说明和申报渠道</td>
+<td>A</td>
+</tr>
+<tr>
+<td><a href="https://www.govinfo.gov/content/pkg/USCOURTS-cand-5_26-cv-13201/pdf/USCOURTS-cand-5_26-cv-13201-0.pdf">联邦法院公开裁定</a></td>
+<td>加州警示案程序及当事方陈述</td>
+<td>A（程序）</td>
+</tr>
+<tr>
+<td><a href="https://www.semafor.com/article/12/31/2026/ai-labs-hire-outside-safety-auditors-under-white-house-accord">Semafor 原报道</a></td>
+<td>具名消息源和原始刊头时点</td>
+<td>B</td>
+</tr>
+</tbody></table></div>
+<h2 id="观察池-待核验池">观察池／待核验池</h2>
+<ul>
+<li><strong>Shopify 工程高管流动与接收方职责合并。</strong> Wealthsimple 于 12 月 1 日宣布，来自 Shopify 的首任首席技术运营官按公告于 1 月 1 日上任，负责原属不同职能的工程与运营。Shopify 此前向 BetaKit 表示 CTO 职责由多名工程高管分担。新岗位可把工程优先级和运营压力放在同一管理跨度，也可能增加优先级冲突。旧公告的生效安排和接收方组织设计可观察，本窗尚无实质交接、Shopify 后续改组或两家公司效率证据。<strong>A+B／L2（任命与既有职责表述）／高（公告）／持续观察。</strong> <a href="https://newsroom.wealthsimple.com/farhan-thawar-joins-wealthsimple-as-chief-technical-operating-officer">Wealthsimple 公告</a> · <a href="https://betakit.com/jean-michel-lemieux-rejoins-shopify-after-exec-stint-at-spellbook/">BetaKit 与 Shopify 回应</a></li>
+<li><strong>外部安全评估进入企业流程。</strong> Semafor 引述具名官员称，OpenAI、Anthropic、Meta 等已选定外部机构。它区分了被点名的已聘企业和更广的签署方名单。中文在窗转载与原文同源。外部机构可能形成对内部风险判断的独立复核，也可能只完成采购签约。实际审计方、访问权限、报告产物和董事会审阅均未验证。<strong>B／L1（聘任口径，跨期补录）／中／持续观察。</strong> <a href="https://www.semafor.com/article/12/31/2026/ai-labs-hire-outside-safety-auditors-under-white-house-accord">Semafor 原文</a> · <a href="https://www.jwview.com/jingwei/html/01-01/702707.shtml">在窗转述</a> · <a href="https://www.frontiermodelforum.org/updates/progress-update-fmf-technical-committee-advances-implementation-of-white-house-accord-commitments/">协议基线</a></li>
+<li><strong>元戎启行研发交付与评价，扩展样本。</strong> 12 月 31 日公开报道引公司确认，超流体实验室和纯视觉预训练主线已并入统一研发体系。本窗界面另访知情人士，称合并团队共担现有量产与下一代模型研发，并拟使用统一的员工贡献评价标准。此前证据支持整合范围，本窗单源只支持评价口径线索。集中数据、算力和优先级可能减少重复投入，也可能把量产与研究的冲突集中到同一管理链，或让长期研究承受短周期交付压力。评价标准、资源裁决权、算力等待、迭代周期和员工负担均待核。<strong>B／L1（增量评价安排）／中／持续观察。</strong> <a href="https://finance.sina.com.cn/jjxw/2026-12-31/doc-inkfziza8883132.shtml">公司回复报道</a> · <a href="https://www.nbd.com.cn/articles/2026-12-31/4692541.html">每经早期信源</a> · <a href="https://www.jiemian.com/article/15513388.html">本窗界面补采</a></li>
+<li><strong>岗位与激励。</strong> 相关关键词检索及 12 个可读取的境外公开岗位板样本，未核实在窗首次公开的指定岗位族变化。新增聘用、职级定义、汇报线与薪酬激励均待具体招聘原件或公司材料。<strong>A（可达公司入口）／L1（样本观察）／中／背景参考。</strong> <a href="https://openai.com/careers/search/">OpenAI 招聘</a> · <a href="https://www.anthropic.com/careers/jobs">Anthropic 招聘</a></li>
+</ul>
+<h2 id="公开知识库入库判断">公开知识库入库判断</h2>
+<ul>
+<li>可沉淀纽约、伊州与加州的法定责任变化、时间分期和公开来源索引。企业执行、管理跨度、工作强度、风险或效率因果等待独立的后续证据。</li>
+<li>外部机构聘任和元戎启行评价口径保留为公开来源的观察摘要，暂缓作为主题结论或方法入库。</li>
+</ul>
+      </article>
+    </main>
+  </div>
+</body>
+</html>
